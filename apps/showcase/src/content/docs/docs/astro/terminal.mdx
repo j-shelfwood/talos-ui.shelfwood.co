@@ -1,0 +1,69 @@
+---
+title: Terminal
+description: Astro wrapper for a .talos-terminal transcript, from a lines array or slotted line elements.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import Terminal from "@j_shelfwood/talos-ui/astro/Terminal.astro";
+
+`Terminal` renders the [terminal transcript](/docs/components/terminal/): a
+focusable `<div class="talos-terminal" role="region">` of
+`.talos-terminal__line` rows. Pass `lines` for a static transcript, or put
+`.talos-terminal__line` elements in the default slot (for lines a script
+appends). Command lines draw the prompt glyph as generated content, so copying
+a command copies only the command. The CSS lives in `talos-terminal.css` (in
+`all.css`); see the [Terminal CSS page](/docs/components/terminal/) for the
+class reference.
+
+## Default
+
+<Demo>
+  <div style="width:100%;max-width:560px">
+    <Terminal label="Build" cursor lines={[
+      { type: "cmd", text: "bun run build" },
+      { type: "out", text: "dist/wc/index.js  42 kB" },
+      { type: "dim", text: "3 files skipped" },
+      { type: "warn", text: "1 deprecated class in use" },
+      { type: "err", text: "lint: 1 error" },
+      { type: "hl", text: "retrying with --fix" },
+      { type: "ok", text: "build complete" },
+    ]} />
+  </div>
+</Demo>
+
+## Wrapped
+
+<Demo>
+  <div style="width:100%;max-width:360px">
+    <Terminal wrap lines={[
+      { type: "cmd", text: "curl -s https://talos-ui.shelfwood.co/llms.txt | head -n 20" },
+      { type: "out", text: "A long output line that wraps inside the transcript instead of scrolling it sideways." },
+    ]} />
+  </div>
+</Demo>
+
+```astro
+---
+import Terminal from "@j_shelfwood/talos-ui/astro/Terminal.astro";
+---
+<Terminal label="Build" cursor lines={[
+  { type: "cmd", text: "bun run build" },
+  { type: "out", text: "dist/wc/index.js  42 kB" },
+  { type: "ok", text: "build complete" },
+]} />
+```
+
+## Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `lines` | `TerminalLine[]` | none | the transcript; without it the default slot renders |
+| `wrap` | `boolean` | `false` | wraps long lines instead of scrolling them sideways |
+| `cursor` | `boolean` | `false` | appends a prompt line with a blinking cursor |
+| `label` | `string` | `"Terminal"` | accessible name of the region |
+| `class` | `string` | none | extra classes on the `<div>` |
+| `...rest` | `HTMLAttributes<"div">` | none | forwarded to the `<div>` |
+
+`TerminalLine` is `{ type, text }` with `type` one of `"cmd"`, `"out"`,
+`"ok"`, `"warn"`, `"err"`, `"dim"` or `"hl"`; each renders
+`.talos-terminal__line--<type>`.
