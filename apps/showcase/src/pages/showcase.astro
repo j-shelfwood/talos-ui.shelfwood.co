@@ -207,7 +207,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       <div class="console-scope con-scope">
         <div class="view-c">
           <div class="vc-ring">
-            <talos-plane id="c-ring" slots="22" plane-label="P00"></talos-plane>
+            <talos-plane id="c-ring" slots="22" label="P00"></talos-plane>
             <span class="con-sub" style="text-align:center;margin-top:.5rem">Click a satellite to focus it · fore/aft = in-plane ISL · radial stubs = cross-plane links</span>
           </div>
           <div class="vc-slots-col">
@@ -258,7 +258,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
             <div class="vd-orbital-cell">
               <span class="con-k">ISL neighbourhood</span>
               <div class="vd-orbital">
-                <talos-orbital id="d-orb" rings="2" warn="70" crit="88" core-label="SAT" core-sub="ISL NEIGHBOURHOOD" size="300"></talos-orbital>
+                <talos-orbital id="d-orb" rings="2" warn="70" crit="88" label="SAT" core-sub="ISL NEIGHBOURHOOD" size="300"></talos-orbital>
               </div>
             </div>
           </div>
@@ -563,7 +563,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
     import type { TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, OrbitalNode } from "@j_shelfwood/talos-ui/wc";
     // Showcase-local 3D anatomy console (CONSOLE 5). Self-registers
     // <talos-spacecraft-3d>; consumes Three.js, so it lives in the site, not the pack.
-    import { TalosSpacecraft3D } from "../components/spacecraft-3d/talos-spacecraft-3d";
+    import "../components/spacecraft-3d/talos-spacecraft-3d";
 
     // ════ ONE CONSTELLATION MODEL · one selection threads through it ══════════
     const PLANES = 72, SLOTS = 22, N = PLANES * SLOTS, INCL = 53;
@@ -720,7 +720,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       slotRows.forEach((r, s) => r.toggleAttribute("data-sel", s === selSlot));
       if (aMatrix) aMatrix.highlight = { col: selPlane };
       if (dLoc) dLoc.highlight = { index: idxOf(selPlane, selSlot) };
-      if (cRing) cRing.setAttribute("plane-label", `P${pad2(selPlane)}`);
+      if (cRing) cRing.setAttribute("label", `P${pad2(selPlane)}`);
     }
     aMatrix?.addEventListener("talos:cell", (e) => {
       const { col, row } = (e as CustomEvent).detail;   // col = plane, row = slot
