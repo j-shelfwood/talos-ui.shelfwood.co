@@ -251,6 +251,14 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         scrollbar-width: thin;
         scrollbar-color: var(--talos-edge-default) transparent;
       }
+      /* Shiki makes every <pre> focusable (tabindex="0") for keyboard
+         scrolling. The chamfer clip-path cuts the UA outline, so focus
+         rebinds the edge and draws an inset ring, as the button does. */
+      .docs-prose pre:not(.not-content *):focus-visible {
+        outline: none;
+        --_edge: var(--talos-focus-ring);
+        box-shadow: inset 0 0 0 calc(var(--talos-focus-ring-width) - 1px) var(--talos-focus-ring);
+      }
       .docs-prose pre:not(.not-content *) > code {
         position: relative;
         z-index: 0;

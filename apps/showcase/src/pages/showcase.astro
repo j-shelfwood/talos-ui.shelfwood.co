@@ -64,7 +64,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
           <span>CORE <b id="spine-temp">—</b></span>
           <span>BATT <b id="spine-batt">—</b></span>
         </span>
-        <talos-status id="sc-rollup" label="GROUND STATION" channels="ok,ok,ok,ok" scan style="min-width:230px"></talos-status>
+        <talos-status id="sc-rollup" label="GROUND STATION" channels="ok,ok,ok,ok" scan></talos-status>
       </div>
 
   <!-- ════ CONSOLE 1 — FLEET (all 1,584) ══════════════════════════════════════ -->
@@ -424,6 +424,9 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
     .spine-spacer { flex: 1 1 auto; }
     .spine-status { display: inline-flex; align-items: center; gap: 1rem; font-family: var(--talos-font-display); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--talos-muted-foreground); }
     .spine-status b { color: var(--talos-foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
+    /* The single-row spine has no room for the temp/batt cluster and the full
+       rollup (about 330px) below 1000px: drop the cluster, as below 720px. */
+    @media (max-width: 1000px) { .spine-status { display: none; } }
     @media (max-width: 720px) {
       .ops-wall { grid-template-columns: 1fr; }
       .ops-rail { display: none; }
@@ -899,8 +902,13 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
         }
       }
 
-      requestAnimationFrame(frame);
+      scheduleFrame();
     }
+    // Under reduced motion the fleet still advances, at live-driver's slow
+    // cadence: satellites and bars step every few seconds instead of gliding.
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const scheduleFrame = () =>
+      reduceMotion.matches ? window.setTimeout(() => requestAnimationFrame(frame), 3200) : requestAnimationFrame(frame);
     requestAnimationFrame(frame);
 
     // ── "You are here": light the rail node + spine lens for the console in view.

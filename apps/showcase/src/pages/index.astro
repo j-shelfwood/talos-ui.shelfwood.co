@@ -346,7 +346,12 @@ const description =
         .wall-block:nth-child(4n){border-right:1px solid var(--talos-edge-subtle);}
         .wall-block:nth-child(2n){border-right:0;} }
 
-      @media (prefers-reduced-motion: reduce) { .scroll-cue { animation:none; } }
+      /* Reduced motion: the simulated vitals still change (at a slower cadence,
+         see the sim interval), but bars and dials jump to the new value. */
+      @media (prefers-reduced-motion: reduce) {
+        .scroll-cue { animation:none; }
+        .metric .mbar > i, .radial, .rcon-foot-bar > i { transition:none; }
+      }
       @media (max-width: 720px) { .mini-console { grid-template-columns: 1fr; } }
       /* Phones: grid tracks may shrink below their content's min width, flex
          rows wrap, and the wall drops to one column, so no scene panel is wider
@@ -1440,7 +1445,7 @@ const description =
               + `<span class="ma">${r2(n.rate)}</span></div>`;
           }).join("");
         }
-      }, 280);
+      }, reduce ? 3200 : 280); // same slow cadence as live-driver under reduced motion
 
       // ---- HUD: real vitals (frame rate, JS heap) ----
       const hudFps = $("ro-fps"), hudHeap = $("ro-heap"), hudSig = $("ro-sig");
