@@ -4,6 +4,7 @@ description: "The distribution of one value across many units: bar height is the
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-histogram>` shows the **shape of a population**: how battery charge is
 spread across a fleet, how latency is distributed across gateways, where the mass
@@ -43,16 +44,10 @@ the raw population itself; give the host a height.
 
 `invert` flips the bands: the low buckets are the red ones.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `bins` | `24` | number of buckets |
-| `min` / `max` | `0` / `100` | value range to bucket across |
-| `warn` / `crit` | — | band thresholds for bar colour |
-| `invert` | — | flag: low = bad |
-| `label` | — | accessible label |
+## Behaviour
 
 `el.values = ArrayLike<number>` sets the population and re-renders. Colour and
 bar position carry the meaning in a static frame; there is no motion-only
 information.
+
+<ElementApi tag="talos-histogram" />

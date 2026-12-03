@@ -4,6 +4,7 @@ description: A dot-matrix count — value-of-total lit marks whose colour rides 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-dots>` is a dot-matrix: a discrete count shown as filled-of-total marks.
@@ -64,16 +65,10 @@ accent glow.
 below* the threshold (reserve depth, free slots). A dangerously low count reads
 red without a separate inverted element.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `value` | number of lit dots (default `0`, clamped to `0…total`, rounded) |
-| `total` | number of dots drawn (default `8`) |
-| `warn` | threshold on `value` for the warning band (`--talos-warning`); absent = never trips |
-| `crit` | threshold on `value` for the critical band (`--talos-danger`); absent = never trips |
-| `invert` | low = bad — bands trip when `value` drops to/below the threshold |
+## Behaviour
 
 Dot size and gap are tunable via `--talos-dots-size` (default `5px`) and
 `--talos-dots-gap` (default `2px`). The lit/unlit fills come from the band tokens
 (`--talos-success` / `--talos-warning` / `--talos-danger`) and `--talos-surface-3`.
+
+<ElementApi tag="talos-dots" />

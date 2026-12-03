@@ -4,6 +4,7 @@ description: "A dense cell grid where each cell's colour is a banded value: the 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-matrix>` is the honest form for "the health of many identical units": a
 satellite shell (planes × slots), a disk array, a rack, a sensor wall. Each cell
@@ -43,16 +44,12 @@ el.addEventListener("talos:cell", (e) => {
 A click emits `talos:cell` with the cell's `col`, `row` and `index`. The
 `highlight` property (`{ col }` or `{ index }`) outlines a column or one cell.
 
-## Attributes
+Keyboard focus goes to a `role="listbox"` inside the shadow root, not to the
+host: arrow keys move between cells and Enter or Space emits `talos:cell` for
+the focused one. The host carries no `role`, `aria-label` or `tabindex`.
 
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `cols` / `rows` | `72` / `22` | grid dimensions |
-| `warn` / `crit` | `70` / `90` | band thresholds on each cell value |
-| `invert` | — | flag: low = bad |
-| `terminator` | — | shadow-band centre, `0..1`; absent = no shadow |
-| `terminator-width` | `0.35` | shadow-band width as a fraction of the grid |
-| `gap` | `1` | px between cells |
-| `label` | — | accessible label; `aria-label` summarises the band counts |
+## Behaviour
 
 `el.cells` takes an array or TypedArray of `cols × rows` values, row-major.
+
+<ElementApi tag="talos-matrix" />

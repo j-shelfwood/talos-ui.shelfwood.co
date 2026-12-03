@@ -4,6 +4,7 @@ description: A scramble-decode telemetry value — text resolves from glyph nois
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-readout>` is a text value that *decodes* when it changes. The resolved
@@ -87,18 +88,10 @@ readings are the alarm (battery, headroom, uptime margin).
 `prefers-reduced-motion: reduce` the scramble is skipped entirely and the new
 value snaps in — the meaning is the text, and a static frame is always correct.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `value` | `""` | the text/number to display; resolved characters are the value exactly |
-| `label` | — | uppercase HUD caption above the readout |
-| `unit` | — | appended after the value at a smaller muted size |
-| `warn` | — | numeric value at/after which the band tints `--talos-warning` |
-| `crit` | — | numeric value at/after which the band tints `--talos-danger` |
-| `invert` | flag | band trips as the value *falls* (low = bad) |
-| `duration` | `420` | scramble length in ms |
+## Behaviour
 
 All attributes are reactive — changing `value` fires the decode; writing the
 same value is a no-op (stable value, stable text). Bands apply only when `value`
 parses as a number.
+
+<ElementApi tag="talos-readout" />

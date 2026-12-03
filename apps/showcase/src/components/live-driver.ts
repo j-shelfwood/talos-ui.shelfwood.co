@@ -112,6 +112,16 @@ const TICKER_MSGS = [
 const drivers: Record<string, Driver> = {
   "talos-gauge": valueWalker,
   "talos-meter": valueWalker,
+  "talos-range": valueWalker,
+  "talos-status": (el) => {
+    // Re-roll one channel per tick; most report ok, so the rollup moves
+    // between NOMINAL, DEGRADED and ALARMED rather than sitting at the worst.
+    const channels = (el.getAttribute("channels") ?? "").split(",").map((s) => s.trim());
+    if (!channels.length || channels[0] === "") return;
+    const pool = ["ok", "ok", "ok", "ok", "ok", "warn", "warn", "crit", "idle"];
+    channels[Math.floor(Math.random() * channels.length)] = pool[Math.floor(Math.random() * pool.length)];
+    el.setAttribute("channels", channels.join(","));
+  },
   "talos-readout": valueWalker,
   "talos-stat": valueWalker,
   "talos-led": (el) => {

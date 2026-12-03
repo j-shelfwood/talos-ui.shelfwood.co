@@ -4,6 +4,7 @@ description: Segmented control where the lit segment IS the current value — a 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-toggle>` is a segmented control where the *selection is the state*. A row
@@ -55,15 +56,11 @@ Use `value:Label` tokens when the displayed text differs from the underlying
 value — the segment shows `1 Day` while `value` stays the terse `1d` that drives
 your code.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `options` | comma-separated list; each token is `value` or `value:Label` (required) |
-| `value` | the selected option value; reflects, defaults to the first option |
-| `label` | accessible group label (sets `aria-label`) |
+## Behaviour
 
 `value` is also a property (`el.value`) — get/set; setting reflects to the
 attribute. User selection fires a bubbling `talos:change` event with
 `detail = { value }`. All attributes are reactive — re-set any of them and the
 control re-renders.
+
+<ElementApi tag="talos-toggle" />

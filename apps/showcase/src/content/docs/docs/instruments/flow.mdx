@@ -4,6 +4,7 @@ description: A throughput edge whose dash travels at a speed bound to rate — t
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-flow>` is the link primitive for pipeline diagrams: a dashed stroke
@@ -109,20 +110,10 @@ the edge renders static directional chevrons and exposes the rate via
 direction, this health — survives without the animation. No flag to set; it
 reads the OS preference.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `rate` | throughput; `0` = idle, no motion (default `0`) |
-| `max` | rate at which speed saturates (default `100`) |
-| `warn` | warning band threshold on `rate` (optional) |
-| `crit` | critical band threshold on `rate` (optional) |
-| `invert` | flag — band trips as `rate` *falls* (low = bad) |
-| `reverse` | flag — reverses dash travel direction |
-| `curve` | bow height for a curved path, px (default `0` = straight) |
-| `x1` `y1` `x2` `y2` | endpoints in viewBox units (default a horizontal line) |
-| `width` `height` | viewBox px (default `200` / `40`) |
+## Behaviour
 
 Bands use the same threshold + `invert` logic as
 [`<talos-gauge>`](/docs/instruments/gauge/), [`<talos-meter>`](/docs/instruments/meter/),
 and [`<talos-trend>`](/docs/instruments/trend/).
+
+<ElementApi tag="talos-flow" />

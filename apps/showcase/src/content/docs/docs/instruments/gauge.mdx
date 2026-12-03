@@ -4,6 +4,7 @@ description: Radial gauge that renders a value's meaning — needle is the value
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-gauge>` is a data-binding instrument: the needle angle *is* the value
@@ -115,20 +116,10 @@ arc opens at the bottom and fills left→right across the top.
 `size` is the px square of the dial (default `160`). Stroke, readout text, hub
 and the needle keep-out all scale from it, so the gauge stays legible at any size.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `value` | current value; sets needle angle + readout (default `0`) |
-| `min` / `max` | domain range the needle maps across (default `0` / `100`) |
-| `warn` | value at/after which band = warning (omit → never warns) |
-| `crit` | value at/after which band = critical (omit → never crits) |
-| `invert` | flip thresholds to "low = bad" — bands trip as value falls |
-| `label` | caption under the dial; also sets `aria-label` |
-| `unit` | appended to the readout (e.g. `%`) |
-| `sweep` | arc span in degrees, clamped `180–300` (default `240`) |
-| `size` | px square of the dial (default `160`) |
+## Behaviour
 
 All attributes are reactive — re-set any of them and the gauge re-renders.
 Exposes `role="meter"` with live `aria-valuenow`/`min`/`max`. Shares its band
-model (`warn`/`crit`/`invert`) with [`<talos-meter>`](/docs/data/meter/).
+model (`warn`/`crit`/`invert`) with [`<talos-meter>`](/docs/instruments/meter/).
+
+<ElementApi tag="talos-gauge" />

@@ -4,6 +4,7 @@ description: "A rolling running total where the digit motion is the throughput: 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-odometer>` is a big running counter (requests served, bytes moved,
 events processed) where every digit that changes **rolls** from its old glyph to
@@ -43,17 +44,10 @@ columns do not shift as the total grows.
 - [`<talos-readout>`](/docs/instruments/readout/) scrambles to mark the arrival of new telemetry.
 - `<talos-odometer>` rolls **per digit, on every change**: the cadence of the roll is the cadence of the data.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `value` | `0` | current total |
-| `digits` | — | minimum digit count, zero-padded |
-| `group` | — | flag: insert thousands separators |
-| `label` | — | caption above the counter |
-| `unit` | — | suffix after the number |
-| `duration` | `400` | roll duration in ms |
+## Behaviour
 
 A running total has no health band, so there is no `warn` / `crit`. Under
 `prefers-reduced-motion` digits snap to the new value with no roll. The roll is a
 CSS transform transition per changed digit; there is no rAF loop.
+
+<ElementApi tag="talos-odometer" />

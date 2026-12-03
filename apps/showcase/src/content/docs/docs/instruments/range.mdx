@@ -1,0 +1,118 @@
+---
+title: Range
+description: "A min-max-current tolerance band: the safe window is drawn on the rail, the marker is where the value is now, and the colour says whether it sits inside."
+---
+
+import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
+
+`<talos-range>` answers a different question from
+[`<talos-meter>`](/docs/instruments/meter/). A meter fills from `min` to the
+value: a level. A range asks **where the value sits inside an operating
+window**: a temperature between a safe low and high, a pressure within
+tolerance, a sample inside p5 to p95. The window and the marker are both drawn,
+so the contract lives on the instrument, not in config.
+
+## Default
+
+<Demo live>
+  <talos-range value="52" low="40" high="60" setpoint="50" label="Coolant" unit="°C" width="300"></talos-range>
+</Demo>
+
+```html
+<talos-range value="52" low="40" high="60" setpoint="50"
+             label="Coolant" unit="°C" width="300"></talos-range>
+```
+
+The rail spans `min` to `max` (default `0` / `100`). The shaded band is the
+window from `low` to `high`, the thin line is the marker at `value`, and the
+faint tick is the optional `setpoint`, the target the value is meant to hold.
+The demo walks `value` across the rail every second: the marker eases to each
+reading, while the colour and the readout change at once.
+
+## Bands: inside, outside, far outside
+
+<Demo>
+  <div style="display:flex;flex-direction:column;gap:1.25rem">
+    <talos-range value="50" low="40" high="60" crit="15" label="Inside" unit="°C" width="300"></talos-range>
+    <talos-range value="68" low="40" high="60" crit="15" label="Outside" unit="°C" width="300"></talos-range>
+    <talos-range value="82" low="40" high="60" crit="15" label="Far outside" unit="°C" width="300"></talos-range>
+  </div>
+</Demo>
+
+```html
+<talos-range value="50" low="40" high="60" crit="15" label="Inside" unit="°C"></talos-range>
+<talos-range value="68" low="40" high="60" crit="15" label="Outside" unit="°C"></talos-range>
+<talos-range value="82" low="40" high="60" crit="15" label="Far outside" unit="°C"></talos-range>
+```
+
+The band rule is the window, not a single threshold:
+
+| Value | Band |
+| --- | --- |
+| inside `low` to `high` | nominal |
+| outside the window, on the rail | warning |
+| `crit` (or `warn`) or more beyond a window edge | critical |
+| off the rail (below `min`, above `max`) | critical |
+
+`warn` and `crit` here are **distances outside the window**, not positions on
+the scale: with `high="60" crit="15"` a reading of 75 or more is critical.
+Without them, only leaving the rail escalates to critical. Without `low` and
+`high` there is no window to violate, so the marker reads nominal.
+
+## Off the rail
+
+<Demo>
+  <talos-range value="112" low="40" high="60" label="Overrun" unit="°C" width="300"></talos-range>
+</Demo>
+
+```html
+<talos-range value="112" low="40" high="60" label="Overrun" unit="°C"></talos-range>
+```
+
+A reading past `max` pins the marker to the rail end, reads critical, and the
+readout shows the true value. The rail never pretends the value fits.
+
+## Inverted: a keep-out zone
+
+<Demo>
+  <div style="display:flex;flex-direction:column;gap:1.25rem">
+    <talos-range value="1550" min="0" max="3000" low="1400" high="1700" invert label="Rotor (in resonance)" unit="rpm" width="300"></talos-range>
+    <talos-range value="2200" min="0" max="3000" low="1400" high="1700" invert label="Rotor (clear)" unit="rpm" width="300"></talos-range>
+  </div>
+</Demo>
+
+```html
+<talos-range value="1550" min="0" max="3000" low="1400" high="1700" invert
+             label="Rotor" unit="rpm"></talos-range>
+```
+
+With `invert` the window is a band to stay **out** of: a resonance range, a
+forbidden setting. Inside it reads warning, outside nominal; off the rail is
+still critical. The accessible summary says "in band" or "clear of band" to
+match.
+
+## No data
+
+<Demo>
+  <talos-range low="40" high="60" label="Coolant" unit="°C" width="300"></talos-range>
+</Demo>
+
+```html
+<talos-range low="40" high="60" label="Coolant" unit="°C"></talos-range>
+```
+
+A missing or non-numeric `value` reads `—`, parks the marker at `min` and shows
+no band colour; the host gets `data-state="unknown"`. The next real value eases
+up from `min`. A range with no reading never draws a nominal marker it has no
+evidence for.
+
+## Behaviour
+
+All attributes are reactive. The marker eases toward a new value, or snaps under
+`prefers-reduced-motion` or with `static`; position, colour, number and window
+are complete in any single frame. A band change fires `talos:band`. The host is
+`role="meter"` with `aria-valuenow` / `min` / `max` and a summary carrying the
+verdict ("in band", "out of band", "critical").
+
+<ElementApi tag="talos-range" />

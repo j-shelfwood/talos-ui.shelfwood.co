@@ -4,6 +4,7 @@ description: Linear level/threshold instrument — fill length is the value, fil
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-meter>` is the horizontal analog of [`<talos-gauge>`](/docs/instruments/gauge/):
@@ -113,21 +114,11 @@ that stretches to its container — the honest replacement for a hand-rolled min
 "progress" bar inside a dense readout row. Width follows `--talos-meter-w`
 (default `100%`).
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `value` | current value (default `0`); the fill length tweens toward it |
-| `min` / `max` | domain bounds (default `0` / `100`) |
-| `warn` / `crit` | band thresholds; also drawn as ticks on the rail |
-| `invert` | flip band direction — bands trip when value falls to/below thresholds |
-| `label` | caption above the bar (also sets `aria-label`) |
-| `unit` | string appended to the readout |
-| `width` | rail width in px (default `200`) |
-| `ticks` | `"off"` suppresses the warn/crit tick marks (on by default) |
-| `compact` | bare 3px micro-bar, no caption/readout; width from `--talos-meter-w` |
+## Behaviour
 
 `setAttribute("value", v)` re-renders live; the fill eases toward the new value
 (each frame closes 18% of the remaining gap, an exponential approach) or
 snaps under `prefers-reduced-motion`. Exposes `role="meter"` with
 `aria-valuenow/min/max`. For the radial form see [`<talos-gauge>`](/docs/instruments/gauge/).
+
+<ElementApi tag="talos-meter" />

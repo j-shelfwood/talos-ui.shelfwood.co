@@ -4,6 +4,7 @@ description: "The five-number summary of a value's spread on one rail: the p25�
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-percentile>` draws what latency dashboards live on: p50 / p90 / p99
 (and optionally p25 / p75 / p05) of a metric as markers on a horizontal scale. It
@@ -47,18 +48,8 @@ to the right edge.
 Attributes render whichever percentiles are present. The box needs both `p25`
 and `p75`.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `p50` / `p90` / `p99` | — | the canonical percentiles |
-| `p25` / `p75` | — | interquartile box bounds |
-| `p05` | — | low whisker end |
-| `min` / `max` | auto-fit | scale domain |
-| `warn` / `crit` | — | band thresholds, applied to p99 |
-| `invert` | — | flag: low = bad |
-| `label` | — | caption above the rail |
-| `unit` | — | appended to the percentile labels |
-| `width` | `240` | px |
+## Behaviour
 
 `el.stats = { p50, p90, p99, p25?, p75?, p05? }` replaces the set and re-renders.
+
+<ElementApi tag="talos-percentile" />
