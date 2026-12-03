@@ -1,0 +1,136 @@
+---
+// API reference for one <talos-*> element, generated at build time from the
+// pinned package's Custom Elements Manifest, so the tables cannot drift from
+// the installed version. Sections with no entries are omitted.
+import manifest from "@j_shelfwood/talos-ui/custom-elements.json";
+
+interface Props {
+  /** The element's tag name, e.g. "talos-gauge". */
+  tag: string;
+  /** Also list the --talos-* custom properties the element reads. */
+  cssProperties?: boolean;
+}
+const { tag, cssProperties = false } = Astro.props;
+
+type Named = { name: string; description?: string; default?: string; type?: { text?: string } };
+const decl = (manifest as any).modules
+  .flatMap((m: any) => m.declarations ?? [])
+  .find((d: any) => d.tagName === tag);
+if (!decl) throw new Error(`ElementApi: ${tag} is not in custom-elements.json`);
+
+// The instrument-contract attributes are shared across elements and carry no
+// per-element description in the manifest; describe them once here.
+const contract: Record<string, string> = {
+  format: "number | compact | percent | bytes | duration | currency; the readout's number format",
+  precision: "fraction digits of the formatted value",
+  currency: "ISO 4217 code when format=currency",
+  locale: "BCP 47 locale for formatting; defaults to the page locale",
+  state: "live | loading | stale | offline | unknown; sets data-state on the host",
+  "updated-at": "time of the last sample (ISO or epoch ms); drives the age caption",
+  "stale-after": "seconds after updated-at at which the element reads stale",
+  static: "boolean; turns motion off for this element only",
+  duration: "transition length in ms",
+  label: "caption and accessible name",
+};
+
+const attributes: Named[] = (decl.attributes ?? []).map((a: Named) => ({
+  ...a,
+  description: a.description ?? contract[a.name],
+}));
+const members: Named[] = (decl.members ?? []).filter((m: any) => !m.privacy || m.privacy === "public");
+const events: Named[] = decl.events ?? [];
+const parts: Named[] = decl.cssParts ?? [];
+const slots: Named[] = decl.slots ?? [];
+const props: Named[] = cssProperties ? decl.cssProperties ?? [] : [];
+const contractHref = "/docs/instruments/contract/";
+---
+
+<div class="element-api">
+  <h2 id="attributes">Attributes</h2>
+  <p>
+    Generated from <code>custom-elements.json</code> in the installed package.
+    Shared attributes (<code>state</code>, <code>format</code>, <code>static</code>…) behave as the
+    <a href={contractHref}>instrument contract</a> describes.
+  </p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      {attributes.map((a) => (
+        <tr>
+          <td><code>{a.name}</code></td>
+          <td>{a.type?.text ? <code>{a.type.text}</code> : "—"}</td>
+          <td>{a.default ? <code>{a.default}</code> : "—"}</td>
+          <td>{a.description ?? ""}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  {members.length > 0 && (
+    <>
+      <h3 id="properties">Properties and methods</h3>
+      <table>
+        <thead><tr><th>Member</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          {members.map((m: any) => (
+            <tr>
+              <td><code>{m.kind === "method" ? `${m.name}()` : `.${m.name}`}</code></td>
+              <td>{m.type?.text ? <code>{m.type.text}</code> : m.kind}</td>
+              <td>{m.description ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+
+  {events.length > 0 && (
+    <>
+      <h3 id="events">Events</h3>
+      <table>
+        <thead><tr><th>Event</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          {events.map((e) => (
+            <tr>
+              <td><code>{e.name}</code></td>
+              <td>{e.type?.text ? <code>{e.type.text}</code> : "—"}</td>
+              <td>{e.description ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+
+  {slots.length > 0 && (
+    <>
+      <h3 id="slots">Slots</h3>
+      <ul>{slots.map((s) => <li><code>{s.name || "(default)"}</code>{s.description ? `: ${s.description}` : ""}</li>)}</ul>
+    </>
+  )}
+
+  {parts.length > 0 && (
+    <>
+      <h3 id="parts">CSS parts</h3>
+      <p>{parts.map((p, i) => <>{i > 0 && ", "}<code>::part({p.name})</code></>)}</p>
+    </>
+  )}
+
+  {props.length > 0 && (
+    <>
+      <h3 id="css-properties">Custom properties read</h3>
+      <table>
+        <thead><tr><th>Property</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          {props.map((p) => (
+            <tr>
+              <td><code>{p.name}</code></td>
+              <td>{p.default ? <code>{p.default}</code> : "—"}</td>
+              <td>{p.description ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+</div>

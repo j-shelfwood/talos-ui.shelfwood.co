@@ -38,6 +38,11 @@ export const docsNav: DocsNavGroup[] = [
       { label: "Chamfer & flag", slug: "docs/components/chamfer" },
       { label: "Notched panel", slug: "docs/components/notched-panel" },
       { label: "Console shell", slug: "docs/components/console" },
+      { label: "Window & tree", slug: "docs/components/window" },
+      { label: "Terminal", slug: "docs/components/terminal" },
+      { label: "Chip", slug: "docs/components/chip" },
+      { label: "Popover", slug: "docs/components/popover" },
+      { label: "Sheen", slug: "docs/components/sheen" },
     ],
   },
   {
@@ -97,14 +102,18 @@ export const docsNav: DocsNavGroup[] = [
     items: [
       { label: "Timeline", slug: "docs/views/timeline" },
       { label: "Graph canvas", slug: "docs/views/graph" },
+      { label: "Canvas module", slug: "docs/views/canvas" },
     ],
   },
   {
     label: "Instruments",
     items: [
       { label: "Overview", slug: "docs/instruments/overview" },
+      { label: "Instrument contract", slug: "docs/instruments/contract" },
+      { label: "States gallery", slug: "docs/instruments/states" },
       { label: "Gauge", slug: "docs/instruments/gauge" },
       { label: "Meter", slug: "docs/instruments/meter" },
+      { label: "Range", slug: "docs/instruments/range" },
       { label: "Trend", slug: "docs/instruments/trend" },
       { label: "Flow", slug: "docs/instruments/flow" },
       { label: "Orbital", slug: "docs/instruments/orbital" },
@@ -124,6 +133,20 @@ export const docsNav: DocsNavGroup[] = [
       { label: "Ground track", slug: "docs/instruments/groundtrack" },
       { label: "Plane", slug: "docs/instruments/plane" },
       { label: "Spacecraft", slug: "docs/instruments/spacecraft" },
+      { label: "Status rollup", slug: "docs/instruments/status" },
+    ],
+  },
+  {
+    label: "Astro components",
+    items: [
+      { label: "BentoGrid", slug: "docs/astro/bento-grid" },
+      { label: "LinkCard", slug: "docs/astro/link-card" },
+      { label: "Tag", slug: "docs/astro/tag" },
+      { label: "BackButton", slug: "docs/astro/back-button" },
+      { label: "BrandMark", slug: "docs/astro/brand-mark" },
+      { label: "Footer", slug: "docs/astro/footer" },
+      { label: "Window", slug: "docs/astro/window" },
+      { label: "Terminal", slug: "docs/astro/terminal" },
     ],
   },
 ];
