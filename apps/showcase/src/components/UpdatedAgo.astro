@@ -1,0 +1,10 @@
+---
+// Script-only: sets `updated-at` on every `[data-updated-ago]` element of the
+// page (see updated-ago.ts). A bundled script, because an inline script in MDX
+// gets its quotes rewritten by SmartyPants (see Demo.astro).
+---
+
+<script>
+  import { applyUpdatedAgo } from "./updated-ago";
+  applyUpdatedAgo();
+</script>

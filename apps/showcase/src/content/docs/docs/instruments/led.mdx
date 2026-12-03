@@ -4,6 +4,7 @@ description: A single status light — colour is the state, pulse means live. Th
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-led>` is the smallest instrument: one dot whose *colour* is a state and
@@ -103,20 +104,11 @@ strength — a dangerously low reading reads red. Same semantics as the gauge.
 
 `size` is the px diameter of the dot (default `10`). The pulse glow scales from it.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `state` | qualitative state: `ok` / `warn` / `crit` / `idle` (default `ok`) |
-| `value` | numeric reading; banded by `warn`/`crit` — wins over `state` if both set |
-| `warn` | value at/after which band = warning (omit → never warns) |
-| `crit` | value at/after which band = critical (omit → never crits) |
-| `invert` | flip thresholds to "low = bad" — bands trip as value falls |
-| `live` | pulse the dot to signal an actively-reporting channel |
-| `label` | accessible label / state caption; prefixes the `aria-label` |
-| `size` | px diameter of the dot (default `10`) |
+## Behaviour
 
 All attributes are reactive — re-set any of them and the light re-renders.
 Exposes `role="status"` with an `aria-label` carrying the resolved state, so the
 meaning survives without colour or motion. Shares its band model
 (`warn`/`crit`/`invert`) with [`<talos-gauge>`](/docs/instruments/gauge/).
+
+<ElementApi tag="talos-led" />

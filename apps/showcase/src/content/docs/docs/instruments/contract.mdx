@@ -1,0 +1,245 @@
+---
+title: Instrument contract
+description: "The vocabulary every instrument shares: data state, the missing value, number formatting, static motion, the talos:band event and the severity words."
+---
+
+import Demo from "../../../../components/Demo.astro";
+import BandEventDemo from "../../../../components/BandEventDemo.astro";
+import UpdatedAgo from "../../../../components/UpdatedAgo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
+
+<UpdatedAgo />
+
+Since 0.13 the instruments speak one vocabulary. Learn an attribute on the gauge
+and it means the same thing on the meter, the readout and the orbital. This page
+shows each shared attribute live; the [states gallery](/docs/instruments/states/)
+shows all of them on every instrument at once.
+
+| Attribute | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `state` | `live` `loading` `stale` `offline` `unknown` | `live` | the data state, reflected on the host as `data-state` |
+| `updated-at` | ISO 8601 or epoch ms | none | when the reading was taken |
+| `stale-after` | seconds | none | age at which the reading turns stale |
+| `format` | `number` `compact` `percent` `bytes` `duration` `currency` | `number` | how the number is written |
+| `precision` | fraction digits | per instrument | decimals of the number |
+| `currency` | ISO 4217 code | `EUR` | with `format="currency"` |
+| `locale` | BCP 47 tag | nearest `lang`, then the browser | grouping, decimal mark, currency position |
+| `static` | flag | off | no tween, no scramble, no orbit on this element |
+
+## Data state
+
+`state` says how much to trust the reading. The host reflects the effective
+state as `data-state`, so your own CSS can follow it.
+
+<Demo>
+  <talos-gauge value="72" warn="60" crit="85" unit="%" label="live" size="120" static></talos-gauge>
+  <talos-gauge value="72" warn="60" crit="85" unit="%" label="loading" size="120" state="loading" static></talos-gauge>
+  <talos-gauge value="72" warn="60" crit="85" unit="%" label="stale" size="120" stale-after="60" data-updated-ago="240" static></talos-gauge>
+  <talos-gauge value="72" warn="60" crit="85" unit="%" label="offline" size="120" state="offline" static></talos-gauge>
+  <talos-gauge value="72" warn="60" crit="85" unit="%" label="unknown" size="120" state="unknown" static></talos-gauge>
+</Demo>
+
+```html
+<talos-gauge value="72" warn="60" crit="85" unit="%"></talos-gauge>
+<talos-gauge value="72" warn="60" crit="85" unit="%" state="loading"></talos-gauge>
+<talos-gauge value="72" warn="60" crit="85" unit="%"
+  updated-at="2026-12-03T09:00:00Z" stale-after="60"></talos-gauge>
+<talos-gauge value="72" warn="60" crit="85" unit="%" state="offline"></talos-gauge>
+<talos-gauge value="72" warn="60" crit="85" unit="%" state="unknown"></talos-gauge>
+```
+
+| State | Rendering | Accessibility |
+| --- | --- | --- |
+| `live` | band colour, full contrast | the reading |
+| `loading` | diagonal hatch on the host, band colour suppressed, text dimmed | `aria-busy="true"` on the host, label ends ", loading" |
+| `stale` | last reading kept with its band, host dimmed, age caption in `part="age"` | label ends ", stale" |
+| `offline` | text and graphic in the tertiary text colour, band suppressed | label ends ", offline" |
+| `unknown` | band suppressed | the instrument reads "no data" |
+
+The effective state is resolved in this order: an explicit `loading`, `stale`,
+`offline` or `unknown` wins; then a missing value makes it `unknown`; then an
+`updated-at` older than `stale-after` makes it `stale`; otherwise `live`.
+
+### Stale, with an age
+
+Give the instrument the time of its reading and a budget. Once the reading is
+older than `stale-after` seconds the host turns stale and shows the age (`12s`,
+`4m`, `2h`, `3d`) in `part="age"`. One shared 1 Hz timer, started only while some
+element on the page has `stale-after`, keeps every age current and flips a live
+reading to stale when its budget runs out.
+
+<Demo>
+  <talos-stat value="1042" unit="req/s" label="ingest, 4 min old" stale-after="60" data-updated-ago="240" static></talos-stat>
+  <talos-stat value="86" unit="%" warn="70" crit="90" label="saturation, 40 s old" stale-after="30" data-updated-ago="40" static></talos-stat>
+  <talos-readout value="12.4" unit="ms" label="p50, 3 h old" stale-after="600" data-updated-ago="10800" static></talos-readout>
+</Demo>
+
+```html
+<talos-stat value="1042" unit="req/s" label="ingest"
+  updated-at="2026-12-03T09:00:00Z" stale-after="60"></talos-stat>
+<style>
+  talos-stat::part(age) { font-size: 0.65rem; }
+</style>
+```
+
+The demo sets `updated-at` from a script when the page loads, so the ages are
+real: the 40 second reading counts up while you watch.
+
+## Missing value
+
+A missing or non-numeric `value` is not zero. Scalar instruments write `—`,
+park the graphic at its minimum, drop the band colour and read "no data" to a
+screen reader; the host reads `data-state="unknown"`.
+
+<Demo>
+  <talos-stat label="no value" unit="%"></talos-stat>
+  <talos-readout label="no value" unit="ms"></talos-readout>
+  <talos-gauge label="no value" unit="%" warn="60" crit="85" size="120"></talos-gauge>
+  <talos-meter label="no value" unit="%" warn="60" crit="85" width="160"></talos-meter>
+  <talos-delta label="no value"></talos-delta>
+</Demo>
+
+```html
+<talos-stat label="no value" unit="%"></talos-stat>
+<talos-gauge label="no value" unit="%" warn="60" crit="85"></talos-gauge>
+```
+
+Instruments fed with a collection (histogram, matrix, spark, trend, percentile,
+status) read `unknown` while the collection is empty.
+
+## Formatting
+
+Every number an instrument writes goes through one formatter over
+`Intl.NumberFormat`: the visible text, the aria label and the captions agree.
+`format` picks the style, `precision` the fraction digits, `locale` the
+conventions. The same values in `en` and `nl`:
+
+<Demo>
+  <talos-stat value="1234567.891" precision="2" label="number" locale="en" static></talos-stat>
+  <talos-stat value="1234567" format="compact" label="compact" locale="en" static></talos-stat>
+  <talos-stat value="0.4213" format="percent" precision="1" label="percent" locale="en" static></talos-stat>
+  <talos-stat value="1536000" format="bytes" label="bytes" locale="en" static></talos-stat>
+  <talos-stat value="3840" format="duration" label="duration" locale="en" static></talos-stat>
+  <talos-stat value="1234.5" format="currency" currency="EUR" label="currency" locale="en" static></talos-stat>
+</Demo>
+
+<Demo label="PREVIEW · nl">
+  <talos-stat value="1234567.891" precision="2" label="number" locale="nl" static></talos-stat>
+  <talos-stat value="1234567" format="compact" label="compact" locale="nl" static></talos-stat>
+  <talos-stat value="0.4213" format="percent" precision="1" label="percent" locale="nl" static></talos-stat>
+  <talos-stat value="1536000" format="bytes" label="bytes" locale="nl" static></talos-stat>
+  <talos-stat value="3840" format="duration" label="duration" locale="nl" static></talos-stat>
+  <talos-stat value="1234.5" format="currency" currency="EUR" label="currency" locale="nl" static></talos-stat>
+</Demo>
+
+```html
+<talos-stat value="1234567.891" precision="2" locale="en"></talos-stat>
+<talos-stat value="1234567" format="compact"></talos-stat>
+<talos-stat value="0.4213" format="percent" precision="1"></talos-stat>
+<talos-stat value="1536000" format="bytes"></talos-stat>     <!-- 1024 steps: KiB, MiB -->
+<talos-stat value="3840" format="duration"></talos-stat>     <!-- seconds in -->
+<talos-stat value="1234.5" format="currency" currency="EUR" locale="nl"></talos-stat>
+```
+
+| `format` | Input | Notes |
+| --- | --- | --- |
+| `number` | any number | groups from five digits (`12,345`, not `2,026`) |
+| `compact` | any number | one fraction digit unless `precision` is set |
+| `percent` | a ratio | `0.42` reads `42%` |
+| `bytes` | bytes | 1024 steps: B, KiB, MiB, GiB, TiB |
+| `duration` | seconds | the two largest units: `1h 4m`, `12s` |
+| `currency` | an amount | `currency` code, default `EUR` |
+
+Without `locale` the instrument uses the nearest `lang` attribute up the tree
+(crossing shadow roots), then the browser's language.
+
+## Static
+
+`static` turns motion off on one element: no tween, no scramble, no orbit. The
+reading still updates, it just lands at once. Use it for dense tables and for
+print, where the motion carries no information. `prefers-reduced-motion` does the
+same for the whole page.
+
+<Demo live>
+  <talos-gauge value="40" warn="60" crit="85" unit="%" label="tweened" size="120"></talos-gauge>
+  <talos-gauge value="40" warn="60" crit="85" unit="%" label="static" size="120" static></talos-gauge>
+  <talos-readout value="40" warn="60" crit="85" unit="%" label="scrambled"></talos-readout>
+  <talos-readout value="40" warn="60" crit="85" unit="%" label="static" static></talos-readout>
+</Demo>
+
+```html
+<talos-gauge value="40" warn="60" crit="85" unit="%"></talos-gauge>
+<talos-gauge value="40" warn="60" crit="85" unit="%" static></talos-gauge>
+```
+
+The demo drives each instrument with its own random walk; the left one of each
+pair animates to its new value, the right one jumps.
+
+## The `talos:band` event
+
+When a reading crosses into another band the instrument dispatches `talos:band`
+with `{ from, to, value }`. It bubbles and is composed, so one listener on a
+container hears every instrument inside it. It does not fire on the first render,
+only on a change.
+
+<BandEventDemo />
+
+```html
+<section id="rack">
+  <talos-gauge warn="60" crit="85" unit="%" label="load"></talos-gauge>
+  <talos-meter warn="60" crit="85" unit="%" label="queue"></talos-meter>
+</section>
+<script type="module">
+  document.querySelector("#rack").addEventListener("talos:band", (e) => {
+    const { from, to, value } = e.detail;
+    console.log(e.target.localName, from, "→", to, value);
+  });
+</script>
+```
+
+Instruments that fire it: compass, dots, flow, gauge, led, meter, orbital,
+percentile, range, readout, spark, stat and trend.
+
+## Severity words
+
+Every input that takes a severity accepts two spellings: the canonical
+`nominal`, `warning`, `critical` and the short `ok`, `warn`, `crit`, plus `idle`
+for "nothing to report". The numeric `band` of groundtrack, plane and
+spacecraft also takes `0`, `1`, `2`. A word the instrument does not know reads
+`idle`, never a false green.
+
+<Demo>
+  <talos-led state="ok" size="16" label="ok"></talos-led>
+  <talos-led state="warn" size="16" label="warn"></talos-led>
+  <talos-led state="crit" size="16" label="crit"></talos-led>
+  <talos-led state="idle" size="16" label="idle"></talos-led>
+  <talos-led state="nominal" size="16" label="nominal"></talos-led>
+  <talos-led state="warning" size="16" label="warning"></talos-led>
+  <talos-led state="critical" size="16" label="critical"></talos-led>
+  <talos-status label="API" channels="nominal,warn,ok,idle" static></talos-status>
+  <talos-status label="DB" channels="ok,critical,warning" static></talos-status>
+</Demo>
+
+```html
+<talos-led state="warn"></talos-led>
+<talos-led state="warning"></talos-led>  <!-- same light -->
+<talos-status label="API" channels="nominal,warn,ok,idle"></talos-status>
+```
+
+| Where | Takes |
+| --- | --- |
+| `<talos-led state>` | a severity word |
+| `<talos-status channels>` | comma-separated severity words; the worst wins |
+| `<talos-ticker>` event `level` | a severity word; a missing level is nominal |
+| `band` on groundtrack, plane, spacecraft items | a severity word or `0`, `1`, `2` |
+
+On `<talos-led>` the `state` attribute carries both vocabularies: a severity word
+sets the light, and a data-state word (`loading`, `stale`, `offline`,
+`unknown`) sets the data state with an idle light.
+
+## Per element
+
+Each instrument page lists the contract attributes it observes in its API table,
+generated from the manifest. For example, the gauge:
+
+<ElementApi tag="talos-gauge" />

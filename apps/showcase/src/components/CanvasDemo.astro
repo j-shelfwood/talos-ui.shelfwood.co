@@ -1,0 +1,94 @@
+---
+// Live demo of the @j_shelfwood/talos-ui/canvas module for docs/views/canvas.
+// The canvas runs in the browser only (it measures the pane and binds
+// @xyflow/system pan/zoom), so it is a bundled client script here rather than
+// an inline script in MDX, where SmartyPants would curl the import quotes.
+interface Props {
+  /** Height of the canvas pane in px. */
+  height?: number;
+}
+const { height = 380 } = Astro.props;
+---
+
+<div class="canvas-demo" data-canvas-demo style={`height:${height}px`}></div>
+
+<script>
+  import { createCanvas, edgeLegend, timeScale, type CanvasNode } from "@j_shelfwood/talos-ui/canvas";
+
+  type DemoNode = CanvasNode & { title: string; lane: string };
+
+  const H = 3_600_000;
+  const since = Date.UTC(2026, 10, 19, 6);
+  const until = since + 30 * H;
+  const lanes = ["ingest", "build", "deploy", "review"];
+  const items: { lane: number; at: number; title: string; tone?: string }[] = [
+    { lane: 0, at: 1 * H, title: "fetch feed" },
+    { lane: 1, at: 2 * H, title: "compile", tone: "info" },
+    { lane: 1, at: 3.5 * H, title: "test suite", tone: "danger" },
+    { lane: 2, at: 5 * H, title: "release", tone: "success" },
+    { lane: 3, at: 6 * H, title: "review", tone: "warning" },
+    { lane: 0, at: 20 * H, title: "fetch feed" },
+    { lane: 1, at: 21 * H, title: "compile", tone: "info" },
+    { lane: 2, at: 23 * H, title: "release", tone: "success" },
+  ];
+  const LANE = 90;
+  const scale = timeScale(items.map((i) => since + i.at), since, until, {
+    origin: 20, pxPerMs: 160 / H, before: H / 2, after: H, minGap: 4 * H, breakPx: 28,
+  });
+  const nodes: DemoNode[] = items.map((i, n) => ({
+    id: `n${n}`, x: scale.pos(since + i.at), y: i.lane * LANE + 22, w: 140, h: 46,
+    title: i.title, lane: lanes[i.lane], tone: i.tone,
+  }));
+  const pairs: [number, number, string][] = [
+    [0, 1, "causes"], [1, 2, "causes"], [2, 3, "waits_on"], [3, 4, "replies"],
+    [1, 4, "mentions"], [5, 6, "causes"], [6, 7, "part_of"],
+  ];
+  const edges = pairs.map(([a, b, kind], k) => ({ id: `e${k}`, from: `n${a}`, to: `n${b}`, kind }));
+
+  for (const el of document.querySelectorAll<HTMLElement>("[data-canvas-demo]")) {
+    createCanvas<DemoNode>(el, {
+      scene: {
+        nodes,
+        edges,
+        lanes: lanes.map((key, i) => ({ key, at: i * LANE, size: LANE })),
+        width: scale.end + 40,
+        height: lanes.length * LANE,
+        time: { tOf: scale.time, pOf: scale.pos, pxPerMs: scale.pxPerMs, breaks: scale.breaks },
+      },
+      renderNode: (n) => `<div class="canvas-demo__node">${n.title}<small>${n.lane}</small></div>`,
+      timeAxis: { tz: "UTC", locale: "en-GB" },
+      legend: [{ title: "Edges", entries: edgeLegend() }],
+      // a readable zoom instead of fit-all; the rest of the day is a pan away
+      viewport: { x: 0, y: 0, zoom: 0.9 },
+    });
+  }
+</script>
+
+<style>
+  .canvas-demo {
+    position: relative;
+    width: 100%;
+  }
+  /* Node content is injected by the canvas at runtime, outside Astro's scope. */
+  .canvas-demo :global(.canvas-demo__node) {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--talos-edge-default);
+    background: var(--talos-surface-2);
+    font-family: var(--talos-font-display);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--talos-text-primary);
+  }
+  .canvas-demo :global(.canvas-demo__node small) {
+    display: block;
+    color: var(--talos-text-secondary);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .canvas-demo :global(.talos-graph__node.is-selected .canvas-demo__node) {
+    border-color: var(--talos-foreground);
+  }
+</style>

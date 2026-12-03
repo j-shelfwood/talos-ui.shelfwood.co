@@ -1,0 +1,149 @@
+---
+title: Popover
+description: An anchored detail panel. The inspector for whatever its trigger names, a chip, a row, a node.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
+
+`<talos-popover>` shows its light-DOM content in a chamfered panel next to a
+trigger. It runs on the native Popover API (top layer, light dismiss) and CSS
+anchor positioning where the browser has them, and falls back to a computed
+position that flips at the viewport edges. The trigger is the element named by
+`anchor`, otherwise the previous element sibling. It receives
+`aria-haspopup="dialog"`, `aria-controls` and a live `aria-expanded`.
+
+## A chip opens a popover
+
+<Demo>
+  <button class="talos-chip talos-chip--warning" type="button">
+    <span class="talos-chip__dot"></span>
+    <span class="talos-chip__kind">Run</span>
+    <span class="talos-chip__title">nightly backup</span>
+    <span class="talos-chip__meta">4m</span>
+  </button>
+  <talos-popover placement="bottom-start">
+    <h3 style="margin:0 0 .5rem">Run 42 · nightly backup</h3>
+    <dl class="talos-dl talos-dl--inline" style="margin:0">
+      <div><dt>Status</dt><dd>2 retries</dd></div>
+      <div><dt>Started</dt><dd>14:28:07</dd></div>
+      <div><dt>Host</dt><dd>edge-03</dd></div>
+    </dl>
+  </talos-popover>
+</Demo>
+
+```html
+<button class="talos-chip talos-chip--warning" type="button">
+  <span class="talos-chip__dot"></span>
+  <span class="talos-chip__kind">Run</span>
+  <span class="talos-chip__title">nightly backup</span>
+  <span class="talos-chip__meta">4m</span>
+</button>
+<talos-popover placement="bottom-start">
+  <h3>Run 42 · nightly backup</h3>
+  <dl class="talos-dl talos-dl--inline">…</dl>
+</talos-popover>
+```
+
+A click (with no modifier key) toggles it. Esc closes it and returns focus to
+the trigger; a pointer press outside the popover and its trigger closes it.
+Only one is open at a time: opening one closes every other open popover that
+does not contain it. The element takes `role="dialog"` and is labelled by the
+first heading in its content, or by its `label` attribute when there is none.
+
+## Placements
+
+<Demo>
+  <button class="talos-button talos-button--secondary talos-button--sm" type="button">bottom-start</button>
+  <talos-popover placement="bottom-start" label="bottom-start">Opens below, aligned to the trigger's start edge.</talos-popover>
+  <button class="talos-button talos-button--secondary talos-button--sm" type="button">bottom-end</button>
+  <talos-popover placement="bottom-end" label="bottom-end">Opens below, aligned to the trigger's end edge.</talos-popover>
+  <button class="talos-button talos-button--secondary talos-button--sm" type="button">top-start</button>
+  <talos-popover placement="top-start" label="top-start">Opens above, aligned to the start edge.</talos-popover>
+  <button class="talos-button talos-button--secondary talos-button--sm" type="button">top-end</button>
+  <talos-popover placement="top-end" label="top-end">Opens above, aligned to the end edge.</talos-popover>
+  <button class="talos-button talos-button--secondary talos-button--sm" type="button">start</button>
+  <talos-popover placement="start" label="start">Opens on the inline-start side.</talos-popover>
+  <button class="talos-button talos-button--secondary talos-button--sm" type="button">end</button>
+  <talos-popover placement="end" label="end">Opens on the inline-end side.</talos-popover>
+</Demo>
+
+```html
+<button class="talos-button talos-button--secondary talos-button--sm" type="button">top-end</button>
+<talos-popover placement="top-end" label="top-end">Opens above, aligned to the end edge.</talos-popover>
+```
+
+`placement` is one of `bottom-start` (the default), `bottom-end`, `top-start`,
+`top-end`, `start` and `end`. `start` and `end` are logical sides, so they
+follow the writing direction. When the preferred side does not fit, the
+popover flips; the arrow follows the side it landed on and points at the
+trigger's centre.
+
+## Hover trigger
+
+<Demo>
+  <a class="talos-chip" href="#hover-trigger">
+    <span class="talos-chip__kind">Host</span>
+    <span class="talos-chip__title">edge-03</span>
+  </a>
+  <talos-popover trigger="hover" delay="200" placement="end">
+    <h3 style="margin:0 0 .25rem">edge-03</h3>
+    <p style="margin:0">eu-west-3 · uptime 41 days · load 0.42</p>
+  </talos-popover>
+</Demo>
+
+```html
+<a class="talos-chip" href="/hosts/edge-03">…</a>
+<talos-popover trigger="hover" delay="200" placement="end">
+  <h3>edge-03</h3>
+  <p>eu-west-3 · uptime 41 days · load 0.42</p>
+</talos-popover>
+```
+
+With `trigger="hover"`, pointer hover and keyboard focus on the trigger open
+the popover after `delay` ms (default 300), and leaving the trigger or the
+panel closes it after the same delay. Click on the trigger does nothing, so a
+link chip still navigates.
+
+## Separate anchor
+
+<Demo>
+  <button id="popover-demo-anchor" class="talos-button talos-button--ghost talos-button--sm" type="button">Inspect</button>
+  <span class="talos-chip talos-chip--sm talos-chip--muted"><span class="talos-chip__title">the popover is not a sibling of the button</span></span>
+  <talos-popover anchor="popover-demo-anchor" label="Inspector">Anchored by id, not by position in the markup.</talos-popover>
+</Demo>
+
+```html
+<button id="inspect-btn" type="button">Inspect</button>
+…
+<talos-popover anchor="inspect-btn" label="Inspector">…</talos-popover>
+```
+
+## Events and scripting
+
+```js
+const pop = document.querySelector("talos-popover");
+pop.addEventListener("talos:open", (e) => console.log("opened from", e.detail.trigger));
+pop.addEventListener("talos:close", () => console.log("closed"));
+pop.open = true;   // reflects to the open attribute
+```
+
+`talos:open` and `talos:close` are composed and bubbling, with
+`detail = { trigger }`. Setting or removing the `open` attribute (or the
+`open` property) shows or hides the popover from script.
+
+## Styling
+
+```css
+talos-popover::part(panel) { padding: 16px; }
+talos-popover::part(arrow) { display: none; }
+talos-popover { --talos-popover-width: 18rem; }
+```
+
+The panel draws the house chamfer itself, because the chamfer engine does not
+reach into a shadow root. `part="panel"` is the box and `part="arrow"` the
+pointer. `--talos-popover-width` (default `24rem`) and
+`--talos-popover-height` (default `32rem`) cap its size; the stacking level is
+`--talos-z-popover`.
+
+<ElementApi tag="talos-popover" />

@@ -4,6 +4,7 @@ description: A compact inline sparkline whose stroke colour is the band of the c
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-spark>` is a compact inline sparkline — the small sibling of
@@ -84,23 +85,9 @@ el.push(74); // append a sample; the oldest is dropped once past `cap` (default 
 buffer to `cap`, and re-renders on the next frame. The band recomputes from the
 new last value each push.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `data` | — | initial series, comma/space separated (`points` is a deprecated alias) |
-| `min` | `0` | low end of the y-scale domain |
-| `max` | `100` | high end of the y-scale domain |
-| `warn` | — | warning threshold on the current value |
-| `crit` | — | critical threshold on the current value |
-| `invert` | — | low = bad; flips the band comparison |
-| `cap` | `32` | max samples retained by `push()` |
-| `fill` | — | fill the area under the line |
-
-| Custom property | Default | Effect |
-| --- | --- | --- |
-| `--talos-spark-w` | `100%` | host width |
-| `--talos-spark-h` | `16px` | host height |
+## Behaviour
 
 Imperative API: `el.push(value)` — preferred for live streams over re-setting
 `data`. Needs at least two samples to draw.
+
+<ElementApi tag="talos-spark" cssProperties />

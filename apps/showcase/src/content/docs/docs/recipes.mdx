@@ -45,11 +45,11 @@ A value's meaning: needle angle = value, colour = band.
 A moving window over a stream — the shape *is* the rate.
 
 <Demo>
-  <talos-trend value="40" points="60" warn="70" crit="90" unit="%" label="Throughput" width="380" height="80" fill></talos-trend>
+  <talos-trend value="40" cap="60" warn="70" crit="90" unit="%" label="Throughput" width="380" height="80" fill></talos-trend>
 </Demo>
 
 ```html
-<talos-trend value="40" points="60" warn="70" crit="90"
+<talos-trend value="40" cap="60" warn="70" crit="90"
              label="Throughput" unit="%" width="380" height="80" fill></talos-trend>
 ```
 
@@ -87,11 +87,11 @@ A radial system: nodes orbit a core, and the motion *is* the telemetry — orbit
 speed = throughput rate, node size = load, colour = band. At rate 0 a node parks.
 
 <Demo>
-  <talos-orbital rings="3" warn="70" crit="90" size="260" core-label="CORE" id="docs-orbital"></talos-orbital>
+  <talos-orbital rings="3" warn="70" crit="90" size="260" label="CORE" id="docs-orbital"></talos-orbital>
 </Demo>
 
 ```html
-<talos-orbital rings="3" warn="70" crit="90" size="260" core-label="CORE"></talos-orbital>
+<talos-orbital rings="3" warn="70" crit="90" size="260" label="CORE"></talos-orbital>
 <script type="module">
   const el = document.querySelector("talos-orbital");
   el.nodes = [
@@ -110,7 +110,7 @@ preserves each node's orbit angle by `id`, so a data update never resets the sys
 | `rings` | 3 | number of concentric orbits |
 | `warn` / `crit` | — | band thresholds (inclusive-from) |
 | `size` | 260 | px square |
-| `core-label` | — | text in the central core |
+| `label` | — | text in the central core |
 
 ## Readout — `<talos-readout>`
 

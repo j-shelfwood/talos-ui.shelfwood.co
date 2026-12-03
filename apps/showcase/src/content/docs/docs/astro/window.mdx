@@ -1,0 +1,65 @@
+---
+title: Window
+description: Astro wrapper for .talos-window chrome, a title bar with status dots over a body.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import Window from "@j_shelfwood/talos-ui/astro/Window.astro";
+import Terminal from "@j_shelfwood/talos-ui/astro/Terminal.astro";
+
+`Window` renders the [window chrome](/docs/components/window/): a
+`<section class="talos-window talos-chamfer">` with a title bar
+(`.talos-window__bar`) over a body (`.talos-window__body`). The dots in the
+bar are monochrome decoration; `status` colours the first dot with a band and
+gives it an accessible label. The CSS lives in `talos-window.css` (in
+`all.css`); see the [Window CSS page](/docs/components/window/) for the class
+reference.
+
+## Default
+
+<Demo>
+  <div style="width:100%;max-width:520px">
+    <Window title="deploy.sh" status="nominal">
+      <Terminal lines={[{ type: "cmd", text: "bun run build" }, { type: "ok", text: "build complete" }]} />
+    </Window>
+  </div>
+</Demo>
+
+## Variants
+
+<Demo>
+  <div style="width:100%;max-width:520px;display:grid;gap:1rem">
+    <Window title="warning band" status="warning" variant="inset"><p style="margin:0;padding:.75rem">inset</p></Window>
+    <Window title="no dots" dots={0} variant="flush"><p style="margin:0;padding:.75rem">flush</p></Window>
+  </div>
+</Demo>
+
+```astro
+---
+import Window from "@j_shelfwood/talos-ui/astro/Window.astro";
+import Terminal from "@j_shelfwood/talos-ui/astro/Terminal.astro";
+---
+<Window title="deploy.sh" status="nominal">
+  <button slot="actions" class="anim-replay">Replay</button>
+  <Terminal lines={[{ type: "cmd", text: "bun run build" }]} />
+</Window>
+```
+
+## Slots
+
+| Slot | Content |
+| --- | --- |
+| default | the body |
+| `actions` | controls right of the title, such as an `.anim-replay` button |
+| `tabs` | a row of `.talos-window__tab` under the bar |
+
+## Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `title` | `string` | none | text in the title bar |
+| `status` | `"nominal" \| "warning" \| "critical"` | none | band of the first dot; also sets `aria-label="Status: …"` on the dots |
+| `dots` | `number` | `3` | number of dots before the title; `0` hides them (a `status` keeps at least one) |
+| `variant` | `"default" \| "inset" \| "flush"` | `"default"` | `"inset"` for a window nested in a panel; `"flush"` drops the chamfer frame |
+| `class` | `string` | none | extra classes on the `<section>` |
+| `...rest` | `HTMLAttributes<"section">` | none | forwarded to the `<section>` |

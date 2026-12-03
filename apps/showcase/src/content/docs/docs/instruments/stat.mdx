@@ -4,6 +4,7 @@ description: A labelled statistic cell — eyebrow, a big number that counts to 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-stat>` is the atom of a console wall: an eyebrow `label`, a big number,
@@ -84,7 +85,7 @@ frame rate — a dangerously low reading reads red.
 <Demo>
   <talos-stat value="14200" label="throughput" unit="rps">
     <talos-delta value="14200" good="up" precision="0"></talos-delta>
-    <talos-spark points="40 52 48 61 58 70 66 74" warn="60" crit="85"></talos-spark>
+    <talos-spark data="40 52 48 61 58 70 66 74" warn="60" crit="85"></talos-spark>
   </talos-stat>
   <talos-stat value="3" warn="4" crit="6" label="retries">
     <talos-dots value="3" total="8" warn="4" crit="6"></talos-dots>
@@ -94,7 +95,7 @@ frame rate — a dangerously low reading reads red.
 ```html
 <talos-stat value="14200" label="throughput" unit="rps">
   <talos-delta value="14200" good="up"></talos-delta>
-  <talos-spark points="40 52 48 61 58 70 66 74" warn="60" crit="85"></talos-spark>
+  <talos-spark data="40 52 48 61 58 70 66 74" warn="60" crit="85"></talos-spark>
 </talos-stat>
 
 <talos-stat value="3" warn="4" crit="6" label="retries">
@@ -108,20 +109,11 @@ The default slot sits under the number for sub-instruments — a
 [`<talos-dots>`](/docs/instruments/dots/). The support row hides itself when the
 slot is empty.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `value` | the figure; on change the number counts to it (default `0`) |
-| `label` | eyebrow caption above the number |
-| `unit` | appended after the number (e.g. `%`, `rps`) |
-| `precision` | decimals on the displayed value (default `0`) |
-| `warn` | value at/after which band = warning (omit → never warns) |
-| `crit` | value at/after which band = critical (omit → never crits) |
-| `invert` | flip thresholds to "low = bad" — bands trip as value falls |
-| `duration` | count-animation length in ms (default `500`) |
+## Behaviour
 
 All attributes are reactive — re-set `value` and it re-counts. The count snaps
 instantly under `prefers-reduced-motion`. Imperative API: `el.set(value)`.
 Shares its band model (`warn`/`crit`/`invert`) with the other data-binding
 instruments.
+
+<ElementApi tag="talos-stat" />

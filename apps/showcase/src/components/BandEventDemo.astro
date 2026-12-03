@@ -1,0 +1,84 @@
+---
+// A gauge and a meter whose value sweeps across their warn/crit thresholds, with
+// an on-page log of every `talos:band` event ({ from, to, value }) they fire.
+// The listener sits on the wrapper: the event bubbles and is composed.
+import Demo from "./Demo.astro";
+---
+
+<Demo label="LIVE">
+  <div class="band-demo" data-band-demo>
+    <div class="band-demo__instruments">
+      <talos-gauge value="20" warn="60" crit="85" unit="%" label="load" size="120"></talos-gauge>
+      <talos-meter value="20" warn="60" crit="85" unit="%" label="queue" width="180"></talos-meter>
+    </div>
+    <ol class="band-demo__log" aria-live="polite" aria-label="talos:band events"></ol>
+  </div>
+</Demo>
+
+<script>
+  import "@j_shelfwood/talos-ui/wc";
+
+  const SWEEP = [20, 45, 66, 78, 91, 72, 50, 30];
+  const LOG_CAP = 6;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-band-demo]")) {
+    const log = root.querySelector("ol")!;
+    const targets = [...root.querySelectorAll<HTMLElement>("talos-gauge, talos-meter")];
+
+    root.addEventListener("talos:band", (e) => {
+      const { from, to, value } = (e as CustomEvent<{ from: string; to: string; value: number }>).detail;
+      const item = document.createElement("li");
+      item.dataset.to = to;
+      const time = new Date().toLocaleTimeString("en-GB");
+      item.textContent = `${time}  <${(e.target as Element).localName}>  ${from} → ${to}  value ${value}`;
+      log.prepend(item);
+      while (log.children.length > LOG_CAP) log.lastElementChild!.remove();
+    });
+
+    let i = 0;
+    let timer: number | undefined;
+    const step = () => {
+      const v = SWEEP[i++ % SWEEP.length];
+      targets.forEach((el, k) => el.setAttribute("value", String(v + k * 3)));
+    };
+    new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && timer === undefined) timer = window.setInterval(step, 1500);
+        if (!entry.isIntersecting) {
+          window.clearInterval(timer);
+          timer = undefined;
+        }
+      }
+    }).observe(root);
+  }
+</script>
+
+<style>
+  .band-demo {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+  }
+  .band-demo__instruments {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .band-demo__log {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    min-height: 7.5rem;
+    list-style: none;
+    font-family: var(--talos-font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
+    border: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .band-demo__log :global(li[data-to="warning"]) { color: var(--talos-warning, #e0b252); }
+  .band-demo__log :global(li[data-to="critical"]) { color: var(--talos-danger, #e5484d); }
+  .band-demo__log :global(li[data-to="nominal"]) { color: var(--talos-success, #3dd68c); }
+</style>

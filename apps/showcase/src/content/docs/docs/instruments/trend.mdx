@@ -4,6 +4,7 @@ description: A live sparkline whose shape is the recent history and whose slope 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-trend>` is a moving window over a value stream. The polyline *is* the
@@ -26,7 +27,7 @@ as gauge and meter: colour is the state. Push a sample with `el.push(v)` or set
 
 With no `warn`/`crit` the line sits in the nominal band (green). `data=` is a
 declarative series (comma/space separated) that fills the window; the window
-holds `points` samples (default 48); the newest sits at the right edge with a
+holds `cap` samples (default 48); the newest sits at the right edge with a
 dot, and the inline readout shows its rounded value. For live streams, call
 `el.push(v)` instead of seeding `data`.
 
@@ -86,7 +87,7 @@ coolant reserve — so a dangerously low curve reads red.
 ```
 
 `label` adds an uppercase HUD caption above the line; `unit` is appended to the
-readout. `width`/`height` size the SVG; `points` sets how many samples the
+readout. `width`/`height` size the SVG; `cap` sets how many samples the
 window keeps (the `data` series above is well under it).
 
 ## Live updates
@@ -102,21 +103,9 @@ setInterval(() => el.push(60 + Math.random() * 30), 250);
 Read the curve twice while a system runs and the shape differs — there is no
 entrance animation; the line simply reflects the buffer.
 
-## Attributes
-
-| Attribute | Effect |
-| --- | --- |
-| `data` | initial series, comma/space separated; seeds the window |
-| `value` | newest sample; appended to the window when it changes |
-| `points` | max samples kept in the window (default 48, min 2) |
-| `min` / `max` | vertical domain; absent = auto-fit the buffer |
-| `warn` | value at/past which the band trips warning (amber) |
-| `crit` | value at/past which the band trips critical (red) |
-| `invert` | flag — low = bad; bands trip as value *falls* |
-| `width` / `height` | SVG size in px (default 220 / 60) |
-| `fill` | flag — shade the area under the curve |
-| `label` | uppercase caption above the line |
-| `unit` | suffix appended to the inline readout |
+## Behaviour
 
 Imperative API: `el.push(value)` appends a sample and scrolls the window —
 preferred for streams over the `value` attribute path.
+
+<ElementApi tag="talos-trend" />

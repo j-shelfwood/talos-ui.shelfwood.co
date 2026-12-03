@@ -4,6 +4,7 @@ description: "A 360°-wrapping bearing indicator: the needle points where the th
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-compass>` renders a **direction**, not a number that happens to be an
 angle. On a bar or a sweep gauge, 359° and 1° sit at opposite ends of the track;
@@ -43,15 +44,8 @@ shortest-angle error: the needle turns amber, then red, as the heading drifts
 off the target bearing. Without a target the needle is always nominal; a bearing
 alone has no wrong value.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `heading` | `0` | current bearing in degrees; wraps at 360 |
-| `target` | — | desired bearing, drawn as a marker |
-| `warn` | — | off-target error (degrees) at which the band is warning |
-| `crit` | — | off-target error (degrees) at which the band is critical |
-| `label` | — | caption under the readout |
-| `size` | `160` | px square |
+## Behaviour
 
 All attributes are reactive.
+
+<ElementApi tag="talos-compass" />

@@ -1,0 +1,43 @@
+---
+title: BrandMark
+description: The Talos UI lockup, an inverted-triangle mark with a notch and the Oxanium wordmark, as inline SVG.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
+
+`BrandMark` renders the Talos UI lockup: a filled inverted triangle with a
+shallow rounded notch cut from its lower-right edge, and the wordmark "Talos
+UI" in Oxanium. It is inline SVG, not an `<img>`, so the fill follows
+`currentColor` and reacts to hover or a collapsing navbar like the chrome
+around it. `compact` drops the wordmark. The root is a
+`<span class="talos-brand" role="img">` labelled by `label`. A static copy of
+the mark ships as `@j_shelfwood/talos-ui/brand/talos-mark.svg` for READMEs, favicons and OG cards.
+
+## Lockup and compact
+
+<Demo>
+  <BrandMark />
+  <BrandMark size={32} />
+  <BrandMark compact size={32} />
+</Demo>
+
+```astro
+---
+import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
+---
+<BrandMark />
+<BrandMark compact size={32} label="Talos UI home" />
+```
+
+## Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `compact` | `boolean` | `false` | drops the wordmark and renders the mark alone |
+| `label` | `string` | `"Talos UI"` | accessible name of the lockup (`aria-label`) |
+| `size` | `number` | `22` | width and height of the mark in px |
+| `class` | `string` | none | extra classes on the root `<span>` |
+
+The component carries its own scoped styles and reads the talos tokens
+(`--talos-foreground`, `--talos-font-display`, `--talos-tracking-hud`).

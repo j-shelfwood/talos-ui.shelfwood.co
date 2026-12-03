@@ -4,6 +4,7 @@ description: "One satellite drawn as its anatomy, where each part is an instrume
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-spacecraft>` is the deepest magnification of the drill-down: one
 satellite drawn as its physical parts. The central bus, the GPU payload, two
@@ -42,10 +43,8 @@ a state, not a style.
 
 A click on a part emits `talos:part` with `{ part }`.
 
-## Attributes
+Keyboard focus goes to a `role="listbox"` inside the shadow root, not to the
+host: arrow keys move between parts and Enter or Space emits `talos:part` for
+the focused one. The host carries no `role`, `aria-label` or `tabindex`.
 
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `selected` | — | id of the outlined part |
-| `eclipse` | — | flag: solar wings dark (no sun) |
-| `label` | — | accessible label |
+<ElementApi tag="talos-spacecraft" />

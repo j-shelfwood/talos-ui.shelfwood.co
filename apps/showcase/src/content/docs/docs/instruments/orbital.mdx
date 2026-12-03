@@ -4,6 +4,7 @@ description: A radial system map where orbit speed, node size, and band colour A
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 
 `<talos-orbital>` is the showpiece instrument: a central core with nodes orbiting
@@ -22,11 +23,11 @@ shape of the node set that drives the system.
 ## Default
 
 <Demo live>
-  <talos-orbital rings="3" warn="70" crit="90" size="260" core-label="CORE"></talos-orbital>
+  <talos-orbital rings="3" warn="70" crit="90" size="260" label="CORE"></talos-orbital>
 </Demo>
 
 ```astro
-<talos-orbital rings="3" warn="70" crit="90" size="260" core-label="CORE"></talos-orbital>
+<talos-orbital rings="3" warn="70" crit="90" size="260" label="CORE"></talos-orbital>
 <script type="module">
   const el = document.querySelector("talos-orbital");
   el.nodes = [
@@ -37,18 +38,18 @@ shape of the node set that drives the system.
 </script>
 ```
 
-Three rings, a faint crosshair through the core, and the `core-label` text. Each
+Three rings, a faint crosshair through the core, and the `label` text. Each
 node sits on the ring named by `ring` (1 = innermost / most critical), sized by
 `load` (0..1) and coloured by its `value` band.
 
 ## Rings — subsystem count
 
 <Demo live>
-  <talos-orbital rings="5" warn="70" crit="90" size="260" core-label="MESH"></talos-orbital>
+  <talos-orbital rings="5" warn="70" crit="90" size="260" label="MESH"></talos-orbital>
 </Demo>
 
 ```astro
-<talos-orbital rings="5" core-label="MESH"></talos-orbital>
+<talos-orbital rings="5" label="MESH"></talos-orbital>
 ```
 
 `rings` sets the number of concentric orbits (default `3`, min `1`). A node's
@@ -57,24 +58,24 @@ node sits on the ring named by `ring` (1 = innermost / most critical), sized by
 ## Core label & sub
 
 <Demo live>
-  <talos-orbital rings="3" size="260" core-label="ATLAS" core-sub="SYS://PRIMARY"></talos-orbital>
+  <talos-orbital rings="3" size="260" label="ATLAS" core-sub="SYS://PRIMARY"></talos-orbital>
 </Demo>
 
 ```astro
-<talos-orbital core-label="ATLAS" core-sub="SYS://PRIMARY"></talos-orbital>
+<talos-orbital label="ATLAS" core-sub="SYS://PRIMARY"></talos-orbital>
 ```
 
-`core-label` is the headline glyph in the core; `core-sub` is the smaller line
+`label` is the headline glyph in the core; `core-sub` is the smaller line
 beneath it. Both default to `CORE` / `SYS://ATLAS` when omitted.
 
 ## Band thresholds
 
 <Demo live>
-  <talos-orbital rings="3" warn="50" crit="80" size="260" core-label="CORE"></talos-orbital>
+  <talos-orbital rings="3" warn="50" crit="80" size="260" label="CORE"></talos-orbital>
 </Demo>
 
 ```astro
-<talos-orbital warn="50" crit="80" core-label="CORE"></talos-orbital>
+<talos-orbital warn="50" crit="80" label="CORE"></talos-orbital>
 ```
 
 `warn` / `crit` are the inclusive-from thresholds on each node's `value`:
@@ -82,18 +83,7 @@ beneath it. Both default to `CORE` / `SYS://ATLAS` when omitted.
 otherwise `--talos-success`. The colour is the health band — same as the gauge
 and meter — so a glance reads the whole mesh's state.
 
-## Attributes
-
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `rings` | `3` | number of concentric orbits (min 1); `node.ring` selects one |
-| `warn` | `70` | inclusive-from threshold → `--talos-warning` band |
-| `crit` | `90` | inclusive-from threshold → `--talos-danger` band |
-| `size` | `520` | px square viewBox |
-| `core-label` | `CORE` | headline text in the core |
-| `core-sub` | `SYS://ATLAS` | smaller line beneath the label |
-
-### `.nodes` property
+## The `.nodes` property
 
 Set `el.nodes` to an array of `{ id, ring, value, load, rate, label? }`. Re-assign
 (or mutate + call `update()`) to push new state; re-assigning preserves each
@@ -107,3 +97,5 @@ node's orbit angle by `id`, so a data update never snaps the system back.
 | `load` | node size (`0..1`) |
 | `rate` | orbit speed + flow arc to core (`0` = parked, no arc) |
 | `label` | optional uppercase tag beside the node |
+
+<ElementApi tag="talos-orbital" />

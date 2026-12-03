@@ -4,6 +4,7 @@ description: "A live event stream: newest on top, severity as colour, arrival as
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-ticker>` is the discrete sibling of [`<talos-trend>`](/docs/instruments/trend/):
 a scrolling log of timestamped events where **severity is the colour** and
@@ -42,19 +43,13 @@ el.events = [
 
 `el.events = [...]` replaces the whole window at once.
 
-## Attributes and API
+## Behaviour
 
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `cap` | `8` | max rows retained and shown |
-| `label` | — | caption |
+`el.push({ msg, level?, time? })` adds one event at the top and scrolls the
+window; `el.events` gets or replaces the whole window. `level` is per event:
+`nominal` / `warning` / `critical`, with the aliases `ok` / `warn` / `crit`. A
+missing level reads nominal; an unknown word reads idle (muted). The host is
+`role="log"` with `aria-live="polite"`: the one instrument where a live region
+is correct, because each announcement is an event.
 
-| Member | Effect |
-| --- | --- |
-| `push({ msg, level?, time? })` | append one event at the top and scroll the window |
-| `events` | get or replace the whole window |
-
-`level` is per event: `nominal` / `warning` / `critical`, with the aliases `ok` /
-`warn` / `crit`. The host is `role="log"` with `aria-live="polite"`: the one
-instrument where a live region is correct, because each announcement is an
-event.
+<ElementApi tag="talos-ticker" />

@@ -4,6 +4,7 @@ description: "One orbital plane as the train it is: its satellites spaced along 
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
 
 `<talos-plane>` is one orbital **plane** drawn as a train: the satellites of a
 single plane spaced along their shared track, each following the one ahead. It
@@ -16,11 +17,11 @@ and below). The shaded span is the eclipse the train is flying through.
 ## Default — `.sats` and the eclipse span
 
 <Demo live>
-  <talos-plane slots="22" plane-label="P00" style="width:100%"></talos-plane>
+  <talos-plane slots="22" label="P00" style="width:100%"></talos-plane>
 </Demo>
 
 ```html
-<talos-plane slots="22" plane-label="P00" eclipse-from="0.3" eclipse-to="0.6"></talos-plane>
+<talos-plane slots="22" label="P00" eclipse-from="0.3" eclipse-to="0.6"></talos-plane>
 <script type="module">
   const el = document.querySelector("talos-plane");
   el.sats = Array.from({ length: 22 }, (_, i) => ({ band: 0, eclipse: i > 6 && i < 13 }));
@@ -41,11 +42,8 @@ advances.
 
 A click on a satellite emits `talos:sat` with `{ slot }`.
 
-## Attributes
+Keyboard focus goes to a `role="listbox"` inside the shadow root, not to the
+host: arrow keys move between satellites and Enter or Space emits `talos:sat` for
+the focused one. The host carries no `role`, `aria-label` or `tabindex`.
 
-| Attribute | Default | Effect |
-| --- | --- | --- |
-| `slots` | `22` | satellites in the plane |
-| `eclipse-from` | — | shadow span start, `0..1` along the track |
-| `eclipse-to` | — | shadow span end, `0..1` |
-| `plane-label` | — | short text label |
+<ElementApi tag="talos-plane" />
