@@ -89,7 +89,7 @@ export class TalosSpacecraft3D extends HTMLElement {
         .label {
           position: absolute; left: 0; top: 0; pointer-events: none;
           font-family: var(--talos-font-display, system-ui);
-          font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
+          font-size: var(--talos-text-2xs); letter-spacing: 0.18em; text-transform: uppercase;
           color: var(--talos-foreground, #e7e9ec);
           background: hsl(0 0% 0% / 0.6); border: 1px solid var(--talos-glass-border, hsl(0 0% 100% / 0.12));
           padding: 0.15rem 0.4rem; transform: translate(-50%, -160%); white-space: nowrap;
