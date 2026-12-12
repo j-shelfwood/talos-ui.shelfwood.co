@@ -108,6 +108,7 @@ a size. It returns a handle.
 | `minimap` | `boolean` | `false` removes the minimap |
 | `orientation` | `"horizontal" \| "vertical"` | time runs across (lanes are rows) or down (lanes are columns) |
 | `viewport` | `{ x, y, zoom }` | the starting view; without it the scene is fitted |
+| `paint` | `{ below, node }` | paint mode: below the zoom `below` the nodes in view are drawn on one 2D `<canvas class="talos-graph__paint">` by `node(ctx, n, state)` in world coordinates instead of mounted as DOM; clicks and hovers hit-test the boxes; `state` is a `PaintState` (`zoom`, `selected`, `lit`, `tracing`, `hovered`) |
 | `onSelect`, `onHover`, `onViewportChange`, `onLane` | callbacks | selection, hover, pan and zoom, and a click on a lane head |
 
 The handle has `update(scene)`, `setViewport(v, duration?)`, `fit(ids?)`,

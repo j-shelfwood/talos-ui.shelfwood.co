@@ -67,6 +67,29 @@ as values cross their `warn` / `crit` marks.
 | `--talos-tracking-hud` | `0.18em` |
 | `--talos-tracking-hud-tight` | `0.08em` |
 
+### Type scale
+
+Every step is `calc(<rem> * var(--talos-type-scale))`, and components that set
+a size themselves multiply by the same token, so one override on `:root` tunes
+all type at once. `body` reads `--talos-text-base` (in the base layer, zero
+specificity: an app's own `body` rule wins).
+
+| Token | Value | Computed (16px root) |
+| --- | --- | --- |
+| `--talos-type-scale` | `1.1` | multiplier |
+| `--talos-text-2xs` | `0.625rem × scale` | `11px` |
+| `--talos-text-xs` | `0.7rem × scale` | `12.32px` |
+| `--talos-text-sm` | `0.8rem × scale` | `14.08px` |
+| `--talos-text-base` | `0.9rem × scale` | `15.84px` |
+| `--talos-text-md` | `1rem × scale` | `17.6px` |
+| `--talos-text-lg` | `1.25rem × scale` | `22px` |
+| `--talos-text-xl` | `1.75rem × scale` | `30.8px` |
+| `--talos-text-2xl` | `2.5rem × scale` | `44px` |
+
+```css
+:root { --talos-type-scale: 1; } /* the pre-0.15 sizes */
+```
+
 ## Chamfer
 
 | Token | Value | Cuts |
