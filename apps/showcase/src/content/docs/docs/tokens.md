@@ -56,7 +56,7 @@ as values cross their `warn` / `crit` marks.
 | `--talos-surface-0` … `--talos-surface-4` | `0 0% 0%` → `4%` → `7%` → `10%` → `14%` (elevation ladder) |
 | `--talos-text-primary` | `hsl(0 0% 100% / 0.92)` |
 | `--talos-text-secondary` | `hsl(0 0% 100% / 0.62)` |
-| `--talos-text-tertiary` | `hsl(0 0% 100% / 0.4)` |
+| `--talos-text-tertiary` | `hsl(0 0% 100% / 0.5)` |
 | `--talos-text-disabled` | `hsl(0 0% 100% / 0.28)` |
 
 ## Type
