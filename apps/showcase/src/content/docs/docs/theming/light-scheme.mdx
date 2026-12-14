@@ -1,0 +1,51 @@
+---
+title: Light scheme
+description: An opt-in light scheme on the same tokens, for the root or any container.
+---
+
+import SchemeDemo from "../../../../components/SchemeDemo.astro";
+
+The default is the dark HUD. `data-talos-scheme="light"` opts into the light
+scheme, on `<html>` for the whole page or on any container to scope it to that
+subtree. Nothing changes for an app that does not set it.
+
+<SchemeDemo />
+
+```html
+<html data-talos-scheme="light">
+<!-- or scoped to one subtree -->
+<section data-talos-scheme="light">…</section>
+```
+
+## What it changes
+
+- The colour channels flip: a white background, black ink, a surface ladder
+  that starts at 100% lightness and descends (`--talos-surface-lift: -0.5`),
+  and a softer shadow channel.
+- The bands (success, warning, danger, info) take darker values (lightness
+  26-40%), and the accent turns dark green (`140 70% 28%`) with white
+  on-accent ink.
+- The text and edge alphas rise, so every text and band token clears WCAG AA
+  4.5:1, and every control edge, the focus ring and the accent 3:1, on
+  `--talos-surface-0` to `--talos-surface-4`. The package's contrast test runs
+  over both schemes.
+- `--talos-color-scheme` becomes `light`; talos.css and talos-forms.css set
+  `color-scheme` from it, so native pickers, scrollbars and form controls
+  follow.
+
+Web components read the same tokens, so the instruments in the demo switch
+with the container. A container that paints its own background should use
+`var(--talos-background)` and `var(--talos-foreground)`, so it follows the
+scheme it sits in.
+
+## Limits
+
+- A dark container inside a light page is not supported: the scheme flips one
+  way, from the dark default to light.
+- The derived roles (surfaces, text, edges, bands, terminal, prose and code
+  tokens) are declared on `:root, [data-talos-scheme="light"]`, so they
+  resolve against the scheme on any element. A custom token you derive from
+  them on `:root` resolves there, against the dark values; declare it on the
+  scheme container too.
+- With a brand, see [Brand](/docs/theming/brand/): the brand accent holds in
+  both schemes.

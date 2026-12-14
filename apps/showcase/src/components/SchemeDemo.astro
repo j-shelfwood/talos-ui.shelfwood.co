@@ -1,0 +1,56 @@
+---
+// The light-scheme demo: the theme sample inside a container whose
+// data-talos-scheme the toggle flips, so both schemes render the same markup.
+import Demo from "./Demo.astro";
+import ThemeSample from "./ThemeSample.astro";
+---
+
+<Demo label="LIVE">
+  <div class="scheme-demo" data-scheme-demo data-talos-scheme="light">
+    <div class="scheme-demo__bar">
+      <button class="talos-button talos-button--secondary talos-button--sm" type="button" aria-pressed="true" data-scheme-toggle>
+        Light scheme
+      </button>
+      <code class="scheme-demo__attr" data-scheme-attr>data-talos-scheme="light"</code>
+    </div>
+    <ThemeSample />
+  </div>
+</Demo>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-scheme-demo]")) {
+    const toggle = root.querySelector<HTMLButtonElement>("[data-scheme-toggle]")!;
+    const attr = root.querySelector<HTMLElement>("[data-scheme-attr]")!;
+    toggle.addEventListener("click", () => {
+      const light = toggle.getAttribute("aria-pressed") !== "true";
+      toggle.setAttribute("aria-pressed", String(light));
+      if (light) root.dataset.talosScheme = "light";
+      else delete root.dataset.talosScheme;
+      attr.textContent = light ? 'data-talos-scheme="light"' : "no data-talos-scheme (dark)";
+    });
+  }
+</script>
+
+<style>
+  .scheme-demo {
+    box-sizing: border-box;
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+    padding: 1.25rem;
+    background: var(--talos-background);
+    color: var(--talos-foreground);
+    color-scheme: var(--talos-color-scheme);
+    border: 1px solid var(--talos-edge);
+  }
+  .scheme-demo__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .scheme-demo__attr {
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+  }
+</style>

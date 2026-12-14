@@ -1,0 +1,99 @@
+---
+title: Menu button
+description: "A WAI-ARIA menu button over server-rendered markup: a trigger and a .talos-menu of items."
+---
+
+import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
+import EventLog from "../../../../components/EventLog.astro";
+
+`<talos-menu-button>` turns a trigger button and a [`.talos-menu`](/docs/nav/menu/)
+into a WAI-ARIA APG Menu Button. The markup is plain light DOM, so it renders
+from Blade, Livewire or plain HTML; the element adds the roles, the keys and the
+placement. The menu becomes `popover="auto"` (top layer, light dismiss) and is
+anchored to the trigger, flipping above near the bottom of the viewport.
+
+## Actions
+
+<Demo>
+  <talos-menu-button>
+    <button slot="trigger" class="talos-button talos-button--secondary talos-button--sm" type="button">Run 42 ▾</button>
+    <div class="talos-menu">
+      <button class="talos-menu__item" data-value="rerun">Rerun <span class="talos-menu__shortcut">R</span></button>
+      <button class="talos-menu__item" data-value="rename">Rename</button>
+      <button class="talos-menu__item" data-value="pin" aria-disabled="true">Pin (no permission)</button>
+      <a class="talos-menu__item" href="#keyboard">Open logs</a>
+      <hr class="talos-menu__sep" />
+      <button class="talos-menu__item talos-menu__item--danger" data-value="delete">Delete</button>
+    </div>
+  </talos-menu-button>
+  <EventLog target="talos-menu-button" events={["talos:open", "talos:select", "talos:close"]} />
+</Demo>
+
+```html
+<talos-menu-button>
+  <button slot="trigger" class="talos-button talos-button--secondary" type="button">Run 42 ▾</button>
+  <div class="talos-menu">
+    <button class="talos-menu__item" data-value="rerun">Rerun</button>
+    <button class="talos-menu__item" data-value="rename">Rename</button>
+    <button class="talos-menu__item" aria-disabled="true">Pin</button>
+    <a class="talos-menu__item" href="/runs/42/logs">Open logs</a>
+    <hr class="talos-menu__sep" />
+    <button class="talos-menu__item talos-menu__item--danger" data-value="delete">Delete</button>
+  </div>
+</talos-menu-button>
+```
+
+The trigger is the `<button slot="trigger">`, else the first button child. It
+gets `aria-haspopup="menu"`, a live `aria-expanded` and `aria-controls`. Items
+are `menuitem`; an `<hr>` is a `separator`; an `<a>` item navigates natively.
+Disabled items (`aria-disabled="true"` or `disabled`) are skipped by the keys.
+
+## Checkbox and radio items
+
+<Demo>
+  <talos-menu-button placement="bottom-end">
+    <button slot="trigger" class="talos-button talos-button--ghost talos-button--sm" type="button">View ▾</button>
+    <div class="talos-menu">
+      <div class="talos-menu__label">Columns</div>
+      <button class="talos-menu__item" data-type="checkbox" data-value="host" aria-checked="true">Host</button>
+      <button class="talos-menu__item" data-type="checkbox" data-value="region">Region</button>
+      <hr class="talos-menu__sep" />
+      <div class="talos-menu__label">Density</div>
+      <button class="talos-menu__item" data-type="radio" data-group="density" data-value="comfortable" aria-checked="true">Comfortable</button>
+      <button class="talos-menu__item" data-type="radio" data-group="density" data-value="compact">Compact</button>
+    </div>
+  </talos-menu-button>
+</Demo>
+
+```html
+<button class="talos-menu__item" data-type="checkbox" data-value="host" aria-checked="true">Host</button>
+<button class="talos-menu__item" data-type="radio" data-group="density" data-value="compact">Compact</button>
+```
+
+`data-type="checkbox"` or `"radio"` (or an explicit `role`) makes a
+`menuitemcheckbox` or `menuitemradio`; radios with the same `data-group` form
+one group. The menu draws a check column for them.
+
+## Keyboard
+
+| Key | Where | Action |
+| --- | --- | --- |
+| Enter, Space, ArrowDown | trigger | opens the menu on the first item |
+| ArrowUp | trigger | opens the menu on the last item |
+| ArrowDown / ArrowUp | menu | next / previous item, wrapping |
+| Home / End | menu | first / last item |
+| a letter | menu | next item whose label starts with it |
+| Enter / Space | menu | activates the item (toggles a checkbox, picks a radio) |
+| Esc | menu | closes and returns focus to the trigger |
+| Tab | menu | closes and moves on |
+
+## Events
+
+`talos:select` carries `{ value, item, checked? }`: `value` is the item's
+`data-value`, else its `value` attribute, else its label; `checked` is set for checkbox and radio items.
+`talos:open` and `talos:close` carry `{ trigger }`. All are composed and
+bubble. Under Livewire the [adapter](/docs/livewire/) keeps an open menu open
+across a morph.
+
+<ElementApi tag="talos-menu-button" />

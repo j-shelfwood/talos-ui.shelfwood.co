@@ -1,0 +1,136 @@
+---
+// The brand demo: pick a brand hex, and brandChannels()/brandInk() from the
+// package's theme entry turn it into the --talos-brand-hsl triple and the
+// data-talos-brand-ink value on the container. A scheme switch shows the same
+// brand on the light scheme.
+import Demo from "./Demo.astro";
+import ThemeSample from "./ThemeSample.astro";
+
+const presets = [
+  { hex: "#f47b20", name: "Orange" },
+  { hex: "#6366f1", name: "Indigo 500" },
+  { hex: "#0d9488", name: "Teal 600" },
+  { hex: "#f59e0b", name: "Amber 500" },
+  { hex: "#0273aa", name: "Blue" },
+  { hex: "#003b73", name: "Navy" },
+];
+---
+
+<Demo label="LIVE">
+  <div class="brand-demo" data-brand-demo data-talos-brand data-talos-brand-ink="dark" style="--talos-brand-hsl: 25.8 90.6% 54.1%">
+    <div class="brand-demo__bar">
+      <div class="brand-demo__swatches" role="group" aria-label="Brand colour">
+        {presets.map((p, i) => (
+          <button
+            class="brand-demo__swatch"
+            type="button"
+            data-brand-hex={p.hex}
+            aria-pressed={i === 0 ? "true" : "false"}
+            aria-label={`${p.name} ${p.hex}`}
+            style={`background:${p.hex}`}
+          ></button>
+        ))}
+        <label class="brand-demo__custom">
+          <span class="talos-label">Custom</span>
+          <input type="color" value="#f47b20" data-brand-picker aria-label="Custom brand colour" />
+        </label>
+      </div>
+      <label class="talos-check-row"><input class="talos-switch" type="checkbox" data-brand-light /> Light scheme</label>
+    </div>
+    <dl class="talos-dl talos-dl--inline brand-demo__readout">
+      <div><dt>--talos-brand-hsl</dt><dd data-brand-hsl>25.8 90.6% 54.1%</dd></div>
+      <div><dt>data-talos-brand-ink</dt><dd data-brand-ink>dark</dd></div>
+    </dl>
+    <div class="brand-demo__scheme" data-brand-scheme>
+      <ThemeSample />
+    </div>
+  </div>
+</Demo>
+
+<script>
+  import { brandChannels, brandInk } from "@j_shelfwood/talos-ui/theme";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-brand-demo]")) {
+    const picker = root.querySelector<HTMLInputElement>("[data-brand-picker]")!;
+    const swatches = [...root.querySelectorAll<HTMLButtonElement>("[data-brand-hex]")];
+    const hslOut = root.querySelector<HTMLElement>("[data-brand-hsl]")!;
+    const inkOut = root.querySelector<HTMLElement>("[data-brand-ink]")!;
+    const scheme = root.querySelector<HTMLElement>("[data-brand-scheme]")!;
+    const light = root.querySelector<HTMLInputElement>("[data-brand-light]")!;
+
+    const apply = (hex: string) => {
+      const hsl = brandChannels(hex);
+      const ink = brandInk(hex);
+      root.style.setProperty("--talos-brand-hsl", hsl);
+      root.dataset.talosBrandInk = ink;
+      hslOut.textContent = hsl;
+      inkOut.textContent = ink;
+      picker.value = hex;
+      swatches.forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.brandHex === hex)));
+    };
+
+    swatches.forEach((s) => s.addEventListener("click", () => apply(s.dataset.brandHex!)));
+    picker.addEventListener("input", () => apply(picker.value));
+    light.addEventListener("change", () => {
+      if (light.checked) scheme.dataset.talosScheme = "light";
+      else delete scheme.dataset.talosScheme;
+    });
+  }
+</script>
+
+<style>
+  .brand-demo {
+    box-sizing: border-box;
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+  }
+  .brand-demo__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand-demo__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .brand-demo__swatch {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--talos-edge-strong);
+    cursor: pointer;
+  }
+  .brand-demo__swatch[aria-pressed="true"] {
+    outline: 2px solid var(--talos-foreground);
+    outline-offset: 2px;
+  }
+  .brand-demo__custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.5rem;
+  }
+  .brand-demo__custom input {
+    width: 36px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--talos-edge-strong);
+    background: none;
+  }
+  .brand-demo__readout { margin: 0; }
+  .brand-demo__readout dd { font-family: var(--talos-font-mono, ui-monospace, monospace); }
+  .brand-demo__scheme {
+    box-sizing: border-box;
+    padding: 1.25rem;
+    background: var(--talos-background);
+    color: var(--talos-foreground);
+    color-scheme: var(--talos-color-scheme);
+    border: 1px solid var(--talos-brand-edge);
+  }
+</style>
