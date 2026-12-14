@@ -6,7 +6,7 @@ description: Chamfered KPI card whose delta arrow and colour read up/down at a g
 import Demo from "../../../../components/Demo.astro";
 
 `.talos-stat` is a single-metric KPI card. Its chamfered top-right + bottom-left
-cut is drawn by the [chamfer engine](/docs/components/chamfer/) (1px border, clip-path, cut diagonals), and the delta
+cut is drawn by the [chamfer engine](/docs/components/chamfer/) (1px border and clip-path, hairline along each cut), and the delta
 row is the only chroma — `--up`/`--down` flip an ▲/▼ glyph and recolour to
 success/danger, so direction reads before the number does.
 

@@ -22,7 +22,7 @@ public/vendor/talos-ui/
 ```
 
 Copy `dist/` as a directory, not `dist/wc/index.js` on its own: `index.js`
-imports its components from `../chunk-*.js` (46 shared chunks in 0.17.0), so
+imports its components from `../chunk-*.js` (46 shared chunks in 0.17.3), so
 a lone copy fails in the browser with 404s on every chunk.
 
 A Bun/npm postinstall keeps the copy in sync:
