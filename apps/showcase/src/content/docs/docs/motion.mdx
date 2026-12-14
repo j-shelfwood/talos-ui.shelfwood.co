@@ -1,0 +1,77 @@
+---
+title: Motion
+description: The opt-in decorative motion layer, talos-motion.css, a cascade entrance and the HUD corner brackets, kept out of the core because they encode nothing.
+---
+
+import Demo from "../../../components/Demo.astro";
+import MotionStaggerDemo from "../../../components/MotionStaggerDemo.astro";
+import "@j_shelfwood/talos-ui/talos-motion.css";
+
+Motion in talos is telemetry: a pulse is a cadence, an orbit speed is a rate.
+An entrance animation and a hover bracket depict nothing about the system, so
+the core leaves them out. `talos-motion.css` is the sanctioned exception for a
+marketing front-end that wants them. `all.css` does not import it:
+
+```js
+import "@j_shelfwood/talos-ui/talos-motion.css";
+```
+
+Everything in it switches off under `prefers-reduced-motion`.
+
+## Entrance — `.cascade-in` and `.bento-stagger`
+
+<MotionStaggerDemo />
+
+```html
+<h1 class="cascade-in" style="--cascade-delay: 120ms">…</h1>
+
+<div class="bento-stagger">
+  <div class="glass-panel">…</div>
+  <div class="glass-panel">…</div>
+</div>
+```
+
+`.cascade-in` runs the `cascade-in` keyframe once on one element (a hero, a
+navbar): opacity and a blur that clears, over `--talos-dur-slow` on
+`--talos-ease-liquid`, after an optional `--cascade-delay`. `.bento-stagger`
+runs the same keyframe on each child with a step of a tenth of the entrance
+(60ms at the default 600ms), capped at the 18th child. The
+[BentoGrid](/docs/astro/bento-grid/) `stagger` prop adds the class.
+
+The keyframe touches only opacity and filter. A running animation owns the
+properties it animates, so leaving `transform` out keeps a panel's hover lift
+working during and after the entrance. The first frame stays at `0.01` opacity
+rather than `0`, which Paint Timing would exclude from first contentful paint.
+
+## Corner brackets — `.hud-bracket`
+
+<Demo>
+  <a class="glass-panel interactive-panel motion-panel" href="#corner-brackets--hud-bracket">
+    <span class="hud-bracket hud-bracket--tl" aria-hidden="true"></span>
+    <span class="hud-bracket hud-bracket--tr" aria-hidden="true"></span>
+    <span class="hud-bracket hud-bracket--bl" aria-hidden="true"></span>
+    <span class="hud-bracket hud-bracket--br" aria-hidden="true"></span>
+    <div class="glass-panel-content talos-pad"><span class="talos-eyebrow">Hover me</span></div>
+  </a>
+</Demo>
+
+```html
+<a class="glass-panel interactive-panel" href="…">
+  <span class="hud-bracket hud-bracket--tl" aria-hidden="true"></span>
+  <span class="hud-bracket hud-bracket--tr" aria-hidden="true"></span>
+  <span class="hud-bracket hud-bracket--bl" aria-hidden="true"></span>
+  <span class="hud-bracket hud-bracket--br" aria-hidden="true"></span>
+  <div class="glass-panel-content">…</div>
+</a>
+```
+
+Camera-viewfinder L-shapes on the two square corners of an interactive panel,
+hidden until `.interactive-panel:hover`. Only top-left and bottom-right paint:
+the chamfered top-right and bottom-left already read as corners, so those two
+spans render nothing (they stay in the DOM for symmetry). The
+[GlassPanel](/docs/components/glass-panel/#astro-component) `brackets` prop
+renders all four.
+
+<style>{`
+  .motion-panel { width: 16rem; text-decoration: none; }
+`}</style>

@@ -4,15 +4,26 @@
 // `.not-content` class on the wrapper is the prose opt-out boundary — DocsShell
 // resets the leaking prose rules for anything under .docs-prose .not-content.
 import "@j_shelfwood/talos-ui/talos.css";
+import { Code } from "astro:components";
+import type { ShikiTransformer } from "shiki";
+import talosCodeTheme from "../../talos-code-theme.mjs";
 
 interface Props {
   /** Optional label override; defaults to "PREVIEW" ("LIVE" when `live`). */
   label?: string;
   /** Drive the instruments inside with synthetic telemetry (live-driver.ts). */
   live?: boolean;
+  /** Print the demo's own markup as the code block under it, so the snippet
+      can never drift from what renders. One element per line: meant for flat
+      demos (a row of instruments), not nested layouts. */
+  code?: boolean;
 }
-const { live = false } = Astro.props;
+const { live = false, code = false } = Astro.props;
 const label = Astro.props.label ?? (live ? "LIVE" : "PREVIEW");
+const markup = code
+  ? (await Astro.slots.render("default")).trim().replace(/(<\/[a-z][a-z0-9-]*>)\s*(?=<)/g, "$1\n")
+  : "";
+const chamfer: ShikiTransformer = { pre(node) { this.addClassToHast(node, "talos-chamfer talos-chamfer--btn"); } };
 ---
 
 <div class="talos-demo not-content" data-live={live ? "" : undefined}>
@@ -21,6 +32,7 @@ const label = Astro.props.label ?? (live ? "LIVE" : "PREVIEW");
     <slot />
   </div>
 </div>
+{code && <Code code={markup} lang="html" theme={talosCodeTheme as any} transformers={[chamfer]} />}
 
 {/* Register the <talos-*> web-component instruments CLIENT-SIDE. This must be a
     bundled Astro script tag (browser-only), NOT a frontmatter import: the wc module

@@ -26,6 +26,8 @@ export const docsNav: DocsNavGroup[] = [
     items: [
       { label: "Getting started", slug: "docs/getting-started" },
       { label: "Tokens", slug: "docs/tokens" },
+      { label: "Density", slug: "docs/density" },
+      { label: "Utilities", slug: "docs/utilities" },
       { label: "Recipes", slug: "docs/recipes" },
       { label: "Laravel / Blade", slug: "docs/blade" },
     ],
@@ -137,8 +139,16 @@ export const docsNav: DocsNavGroup[] = [
     ],
   },
   {
+    label: "Opt-in layers",
+    items: [
+      { label: "Prose", slug: "docs/prose" },
+      { label: "Motion", slug: "docs/motion" },
+    ],
+  },
+  {
     label: "Astro components",
     items: [
+      { label: "Navbar", slug: "docs/astro/navbar" },
       { label: "BentoGrid", slug: "docs/astro/bento-grid" },
       { label: "LinkCard", slug: "docs/astro/link-card" },
       { label: "Tag", slug: "docs/astro/tag" },

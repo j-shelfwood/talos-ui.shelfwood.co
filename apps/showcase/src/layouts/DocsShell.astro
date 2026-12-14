@@ -21,7 +21,7 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
             <span class="talos-eyebrow">{currentGroup?.label ?? "Docs"}</span>
             <span class="docs-nav__page">{currentItem?.label ?? title}</span>
           </span>
-          <span class="docs-nav__toggle" aria-hidden="true">Menu</span>
+          <span class="docs-nav__toggle" aria-hidden="true">Pages</span>
         </summary>
         <aside class="talos-sidebar docs-sidebar">
           {
@@ -57,7 +57,7 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         })();
       </script>
 
-      <main class="docs-main">
+      <main class="docs-main" id="content">
         <div class="docs-head talos-stack">
           <span class="talos-eyebrow">// {title}</span>
           <h1 class="docs-title">{title}</h1>
@@ -125,6 +125,7 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
           align-items: center;
           justify-content: space-between;
           gap: 1rem;
+          min-height: 44px;
           padding: 0.75rem 1rem;
           cursor: pointer;
           list-style: none;
@@ -141,6 +142,9 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         }
         .docs-nav__toggle {
           flex: none;
+          display: inline-flex;
+          align-items: center;
+          min-height: 24px;
           font-size: var(--talos-text-xs);
           text-transform: uppercase;
           letter-spacing: var(--talos-tracking-hud);
@@ -247,6 +251,12 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         font-size: calc(0.85rem * var(--talos-type-scale));
         line-height: 1.6;
         padding: 1.1rem 1.25rem;
+        /* Code takes the full column, like the demo above it, and long lines
+           wrap at a space (or inside an overlong token) instead of running
+           off a cut edge that gives no sign it scrolls. */
+        max-width: none;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
         overflow-x: auto;
         scrollbar-width: thin;
         scrollbar-color: var(--talos-edge-default) transparent;
@@ -263,11 +273,34 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
 
       /* Tables — zebra hairline, HUD header. astro.config.mjs wraps each
          markdown table in .docs-table-scroll so wide tables scroll in place. */
+      /* A table wider than the column scrolls in place, and its inline edges
+         fade where more columns sit past them: the cut edge reads as "more to
+         the side", not as a clipped cell. Scroll-driven where supported (the
+         fade follows the position and is absent when nothing overflows);
+         elsewhere the right edge fades as a static cue. Same technique as the
+         package's .talos-scroll--fade, on the inline axis. */
+      @property --docs-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+      @property --docs-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
       .docs-table-scroll {
+        --docs-fade-end: 2rem;
         max-width: 100%;
         overflow-x: auto;
         scrollbar-width: thin;
         scrollbar-color: var(--talos-edge-default) transparent;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--docs-fade-start), #000 calc(100% - var(--docs-fade-end)), transparent 100%);
+                mask-image: linear-gradient(to right, transparent 0, #000 var(--docs-fade-start), #000 calc(100% - var(--docs-fade-end)), transparent 100%);
+      }
+      @supports (animation-timeline: scroll()) {
+        .docs-table-scroll {
+          --docs-fade-end: 0px;
+          animation: docs-table-fade linear both;
+          animation-timeline: scroll(self inline);
+        }
+      }
+      @keyframes docs-table-fade {
+        0% { --docs-fade-start: 0px; --docs-fade-end: 2rem; }
+        10%, 90% { --docs-fade-start: 2rem; --docs-fade-end: 2rem; }
+        100% { --docs-fade-start: 2rem; --docs-fade-end: 0px; }
       }
       .docs-prose table:not(.not-content *) {
         width: 100%;

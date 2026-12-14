@@ -57,12 +57,13 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
     <script defer src="https://analytics.shelfwood.co/script.js" data-website-id="e3c24b45-4c0e-46f5-8fba-bd6db09fcacd" data-domains="talos-ui.shelfwood.co"></script>
   </head>
   <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     <div class="ambient-overlay"></div>
     <Navbar links={navLinks} active={navActive} homeHref="/" />
 
     {
       frame === "main" ? (
-        <main class="base-main"><slot /></main>
+        <main class="base-main" id="content"><slot /></main>
       ) : (
         <slot />
       )
@@ -110,6 +111,32 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
         margin: 0;
       }
       a.doclink { color: var(--talos-foreground); }
+      /* Keyboard focus draws the talos ring everywhere on the site; elements
+         the package styles keep their own (equal or more specific) rule. */
+      :where(a, button, summary, [tabindex]):focus-visible {
+        outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+        outline-offset: var(--talos-focus-ring-offset);
+      }
+      /* Skip link: first tab stop, visible only while focused. */
+      .skip-link {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: var(--talos-z-tooltip);
+        padding: 0.6rem 1rem;
+        background: var(--talos-surface-1);
+        border: 1px solid var(--talos-edge-strong);
+        color: var(--talos-foreground);
+        font-size: var(--talos-text-sm);
+        text-transform: uppercase;
+        letter-spacing: var(--talos-tracking-hud-tight);
+        text-decoration: none;
+        transform: translateY(-200%);
+      }
+      .skip-link:focus-visible { transform: none; }
+      /* The package Navbar's narrow-screen Menu button renders 18px tall;
+         hold it to the 24px minimum target (WCAG 2.5.8). */
+      .talos-navbar-menu-button { min-height: 24px; }
 
       /* Default centered content frame, already cleared below the nav. */
       .base-main {

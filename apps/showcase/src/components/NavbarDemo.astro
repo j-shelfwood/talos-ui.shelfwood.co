@@ -1,0 +1,47 @@
+---
+// The package Navbar inside a demo frame. The frame is transformed, so it is
+// the containing block for the navbar's position: fixed and the pill renders
+// inside the preview. The Navbar script compacts every navbar once the window
+// has scrolled 48px, which is always true this far down a docs page, so the
+// frame pins its own navbar expanded; the site's pill at the top shows the
+// compact state.
+import Navbar from "@j_shelfwood/talos-ui/astro/Navbar.astro";
+import Demo from "./Demo.astro";
+
+interface Props {
+  links: { label: string; href: string; key?: string }[];
+  active?: string;
+  toc?: { slug: string; text: string; depth: number }[];
+  /** Taller frame, for the TOC dropdown. */
+  tall?: boolean;
+}
+const { tall = false, ...navbar } = Astro.props;
+---
+
+<Demo>
+  <div class:list={["navbar-frame", { "navbar-frame--tall": tall }]} data-navbar-demo>
+    <Navbar {...navbar} />
+  </div>
+</Demo>
+
+<script>
+  for (const frame of document.querySelectorAll<HTMLElement>("[data-navbar-demo]")) {
+    const nav = frame.querySelector<HTMLElement>(".talos-navbar")!;
+    const expand = () => {
+      if (nav.dataset.compact === "true") nav.dataset.compact = "false";
+    };
+    expand();
+    new MutationObserver(expand).observe(nav, { attributes: true, attributeFilter: ["data-compact"] });
+  }
+</script>
+
+<style>
+  .navbar-frame {
+    position: relative;
+    width: 100%;
+    height: 7rem;
+    overflow: hidden;
+    transform: translateZ(0);
+  }
+  .navbar-frame--tall { height: 20rem; }
+</style>

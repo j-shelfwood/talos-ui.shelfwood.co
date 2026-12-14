@@ -49,7 +49,7 @@ const description =
         will-change: transform, opacity; backface-visibility: hidden; }
 
       /* Scenes live at increasing -Z; perspective scales them as they approach. */
-      .scene { position: absolute; left: 50%; top: 50%; width: min(1100px, 92vw);
+      .scene { position: absolute; left: 50%; top: 50%; width: min(1100px, 92vw, calc(100vw - 23rem));
         transform: translate(-50%, -50%); transform-style: preserve-3d;
         will-change: transform, opacity; }
       .scene[data-hidden="1"] { visibility: hidden; }
@@ -65,15 +65,22 @@ const description =
 
       /* ---- HUD overlay ---- */
       .hud { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
-      .hud a, .hud button { pointer-events: auto; }
+      .hud a, .hud button, .hud summary { pointer-events: auto; }
       .hud-line { position: absolute; background: var(--talos-edge-subtle); }
       .hud-line--top { top: 56px; left: 24px; right: 24px; height: 1px; }
       .hud-line--bottom { bottom: 56px; left: 24px; right: 24px; height: 1px; }
       .hud-top, .hud-bottom { position: absolute; left: 24px; right: 24px; display: flex; align-items: center; justify-content: space-between; font-size: var(--talos-text-xs); text-transform: uppercase; letter-spacing: var(--talos-tracking-hud); color: var(--talos-muted-foreground); }
       .hud-top { top: 20px; } .hud-bottom { bottom: 20px; }
       .hud-top nav a, .hud-bottom a { color: var(--talos-muted-foreground); text-decoration: none; margin-left: 1.25rem; transition: color .18s; }
-      .hud-top nav a:hover { color: var(--talos-foreground); }
-      .brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--talos-foreground); text-decoration:none; }
+      .hud-top nav a:hover, .hud-top nav a:focus-visible { color: var(--talos-foreground); }
+      :where(a, button, summary, input, [tabindex]):focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: var(--talos-focus-ring-offset); }
+      /* Opaque bands behind the top and bottom bars: a scene taller than the
+         viewport (phones) slides under the bars instead of through the text. */
+      .hud::before, .hud::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 56px; pointer-events: none; }
+      .hud::before { top: 0; background: linear-gradient(var(--talos-background) 75%, transparent); }
+      .hud::after { bottom: 0; background: linear-gradient(transparent, var(--talos-background) 25%); }
+      .hud-menu summary { display: none; }
+      .brand { white-space: nowrap; display: inline-flex; align-items: center; gap: .5rem; color: var(--talos-foreground); text-decoration:none; }
       .brand .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--talos-accent); box-shadow: 0 0 8px var(--talos-accent); }
       .hud-progress { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; }
       .hud-progress span { width: 8px; height: 1px; background: var(--talos-edge-default); transition: width .25s, background .25s; cursor: pointer; pointer-events: auto; }
@@ -93,7 +100,7 @@ const description =
       .bracket--br { bottom: 48px; right: 16px; border-left: 0; border-top: 0; }
 
       /* Left-edge ruler — ticks; a marker rides it at scroll progress. */
-      .ruler { position: absolute; left: 16px; top: 96px; bottom: 96px; width: 1px; }
+      .ruler { position: absolute; left: 16px; top: 96px; bottom: 200px; width: 1px; } /* ends above the readout cluster */
       .ruler__track { position: absolute; inset: 0; }
       .ruler__tick { position: absolute; left: 0; width: 6px; height: 1px; background: var(--talos-edge-subtle); }
       .ruler__tick--major { width: 11px; background: var(--talos-edge-default); }
@@ -348,6 +355,22 @@ const description =
         .wall-block:nth-child(2n){border-right:0;} }
 
       @media (prefers-reduced-motion: reduce) { .scroll-cue { animation:none; } }
+      /* Narrow screens: the scene owns the whole width, so the decorative scroll
+         telemetry (readouts, coords, ruler) goes, and the nav folds behind one
+         MENU control. */
+      @media (max-width: 860px) {
+        .readouts, .coords, .ruler, .scroll-cue { display: none; }
+        .scene { width: 92vw; }
+      }
+      @media (max-width: 560px) {
+        .hud-menu { position: relative; }
+        .hud-menu summary { display: inline-flex; align-items: center; min-height: 24px; padding: 0 .25rem; cursor: pointer; list-style: none; color: var(--talos-foreground); }
+        .hud-menu summary::-webkit-details-marker { display: none; }
+        .hud-menu[open] summary::after { content: " \00d7"; }
+        .hud-menu nav { position: absolute; right: 0; top: calc(100% + 14px); display: flex; flex-direction: column; gap: .25rem; min-width: 11rem;
+          padding: .5rem; background: var(--talos-surface-1); border: 1px solid var(--talos-edge-default); }
+        .hud-menu nav a { margin: 0; display: flex; align-items: center; min-height: 32px; padding: 0 .5rem; }
+      }
       @media (max-width: 720px) { .mini-console { grid-template-columns: 1fr; } }
       /* Phones: grid tracks may shrink below their content's min width, flex
          rows wrap, and the wall drops to one column, so no scene panel is wider
@@ -715,7 +738,21 @@ const description =
       <span class="bracket bracket--br"></span>
       <div class="hud-top">
         <a class="brand" href="/"><span class="dot"></span>SYS://TALOS-UI</a>
-        <nav><a href="/docs/philosophy/">Manifesto</a><a href="/showcase/">Showcase</a><a href="/docs/getting-started/">Docs</a></nav>
+        <details class="hud-menu" id="hud-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Site"><a href="/docs/philosophy/">Manifesto</a><a href="/showcase/">Showcase</a><a href="/docs/getting-started/">Docs</a></nav>
+        </details>
+        <script is:inline>
+          // Wide screens show the links inline (the summary is hidden);
+          // phones fold them behind the MENU summary.
+          (() => {
+            const d = document.getElementById("hud-menu");
+            const mq = window.matchMedia("(min-width: 561px)");
+            const sync = () => { d.open = mq.matches; };
+            sync();
+            mq.addEventListener("change", sync);
+          })();
+        </script>
       </div>
       <div class="hud-bottom">
         <span id="hud-scene">SCENE 00 / 07</span>
@@ -888,14 +925,15 @@ const description =
           const visible = dist < 1.05;
           s.dataset.hidden = visible ? "0" : "1";
           if (!visible) { s.style.opacity = "0"; return; }
-          // Smoothstep fade reaching ~0 exactly at the neighbour (dist 1): the
-          // active scene stays dominant (no static ghosting at rest) while the
-          // incoming scene rises as the outgoing falls (no dead black gaps in
-          // the transition). Scenes that have passed the camera (z>0) drop fast.
-          const t = Math.min(1, dist);
+          // Smoothstep fade reaching 0 just before the neighbour (dist 0.85),
+          // and a scene that has passed the camera (z>0) is gone within 90px,
+          // before it magnifies under the HUD. So the outgoing scene finishes
+          // its fade before the incoming one's panels show: one scene's text
+          // never reads through another's panels.
+          const t = Math.min(1, dist / 0.85);
           const smooth = t * t * (3 - 2 * t);        // smoothstep 0..1
           let opacity = 1 - smooth;
-          if (z > 0) opacity *= Math.max(0, 1 - z / 220); // crossing the lens → out
+          if (z > 0) opacity *= Math.max(0, 1 - z / 90); // crossing the lens → out
           s.style.transform = `translate(-50%, -50%) translateZ(${z.toFixed(0)}px)`;
           s.style.opacity = String(Math.max(0, opacity).toFixed(3));
           s.style.pointerEvents = dist < 0.4 ? "auto" : "none";

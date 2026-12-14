@@ -292,6 +292,10 @@ function start(root: HTMLElement) {
     window.clearInterval(timer);
     timer = undefined;
   };
+  // Seed one frame now so an off-screen demo already shows a populated
+  // instrument (an orbital with no nodes reads "0 NODES"); the timer only
+  // runs while the demo is in view.
+  step();
   new IntersectionObserver((entries) => {
     for (const e of entries) (e.isIntersecting ? run : stop)();
   }).observe(root);

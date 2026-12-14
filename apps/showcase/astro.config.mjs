@@ -38,6 +38,9 @@ export default defineConfig({
   // /manifesto/ — defining both collides (two static routes, one output).
   redirects: {
     "/manifesto": "/docs/philosophy/",
+    // The bare /docs/ directory has no page of its own; without this nginx
+    // answers it with a 403.
+    "/docs": "/docs/getting-started/",
   },
   integrations: [mdx(), sitemap()],
   markdown: {
