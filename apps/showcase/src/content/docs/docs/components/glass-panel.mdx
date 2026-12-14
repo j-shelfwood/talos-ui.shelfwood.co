@@ -4,6 +4,8 @@ description: Chamfered chrome whose lift, sheen, and edge brighten encode that i
 ---
 
 import Demo from "../../../../components/Demo.astro";
+import "@j_shelfwood/talos-ui/talos-motion.css";
+import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
 
 `.glass-panel` is the base HUD surface on the [chamfer engine](/docs/components/chamfer/):
 a 1px border and a `clip-path` polygon cut the top-right + bottom-left corners,
@@ -131,3 +133,43 @@ padding for article-width content containers.
 
 Sheen and lift are suppressed under `prefers-reduced-motion`, on touch (`hover:
 none`), and at narrow widths — the panel falls back to a correct still frame.
+
+## Astro component
+
+`GlassPanel` renders the same markup from props: the host element, the
+`.glass-panel-content` wrapper, `.interactive-panel` when the panel is a link or
+a button, and the pointer-sheen binding as an idempotent inline script
+(view-transition aware). It needs `talos.css`; the corner brackets also need
+`talos-motion.css`.
+
+<Demo>
+  <GlassPanel style="width:240px">
+    <div class="talos-pad"><span class="talos-eyebrow">as="div"</span></div>
+  </GlassPanel>
+  <GlassPanel as="a" href="#astro-component" style="width:240px">
+    <div class="talos-pad"><span class="talos-eyebrow">as="a" · brackets on hover</span></div>
+  </GlassPanel>
+  <GlassPanel as="button" brackets={false} style="width:240px">
+    <div class="talos-pad"><span class="talos-eyebrow">as="button" brackets=false</span></div>
+  </GlassPanel>
+</Demo>
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos.css";
+import "@j_shelfwood/talos-ui/talos-motion.css"; // only for brackets
+import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
+---
+<GlassPanel>Static container</GlassPanel>
+<GlassPanel as="a" href="/docs/">Whole panel is the link</GlassPanel>
+<GlassPanel as="button" brackets={false} onclick="…">Action</GlassPanel>
+```
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `as` | `"div" \| "a" \| "button"` | `"div"` | host element; `a` and `button` add `.interactive-panel` |
+| `brackets` | `boolean` | `true` for `a` / `button`, `false` for `div` | render the four [HUD corner brackets](/docs/motion/) (hover-revealed) |
+| `class` | `string` | none | extra classes after `glass-panel` |
+| any other | the host element's attributes | | passed through (`href`, `aria-*`, `style`); `as="button"` defaults `type="button"` so it never submits a form |
+
+The slot renders inside `.glass-panel-content`.

@@ -113,6 +113,119 @@ numbers.
 | `--talos-dur-mid` | `360ms` |
 | `--talos-dur-slow` | `600ms` |
 
+## Edges & focus
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--talos-edge-subtle` | `hsl(0 0% 100% / 0.12)` | dividers and flags only, never the sole boundary of an interactive |
+| `--talos-edge-default` | `hsl(0 0% 100% / 0.36)` | resting edge of a control (clears WCAG 1.4.11 3:1 on every surface step) |
+| `--talos-edge-strong` | `hsl(0 0% 100% / 0.55)` | hover / active step above it |
+| `--talos-focus-ring` | `hsl(0 0% 100%)` | the one focus colour for every interactive |
+| `--talos-focus-ring-width` | `2px` | |
+| `--talos-focus-ring-offset` | `2px` | |
+
+Every component draws its keyboard focus from these three focus tokens. For an
+element of your own, add `.talos-focus-ring`: it sits in the utilities layer,
+so it beats a component's `outline: none`.
+
+```css
+.my-control:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+}
+```
+
+## Space
+
+Density-aware: `[data-talos-density="compact"]` tightens steps 4 to 6 (see
+[Density](/docs/density/)).
+
+| Token | Value | Compact |
+| --- | --- | --- |
+| `--talos-space-1` | `0.25rem` | |
+| `--talos-space-2` | `0.5rem` | |
+| `--talos-space-3` | `0.75rem` | |
+| `--talos-space-4` | `1rem` | `0.75rem` |
+| `--talos-space-5` | `1.5rem` | `1rem` |
+| `--talos-space-6` | `2rem` | `1.5rem` |
+| `--talos-space-8` | `3rem` | |
+
+## Control heights
+
+Inputs, selects and buttons size from these. They are `calc(<rem> *
+var(--talos-density-scale))`, declared again on every `[data-talos-density]`
+container so a compact region's scale reaches the controls inside it.
+
+| Token | Value at scale 1 | Compact (0.85) |
+| --- | --- | --- |
+| `--talos-density-scale` | `1` | `0.85` |
+| `--talos-control-h-sm` | `2.25rem` | `1.91rem` |
+| `--talos-control-h-md` | `2.5rem` | `2.125rem` |
+| `--talos-control-h-lg` | `3rem` | `2.55rem` |
+
+## Radius
+
+The chamfer is the brand; radius is for the elements that are not cut.
+
+| Token | Value |
+| --- | --- |
+| `--talos-radius-sm` | `2px` |
+| `--talos-radius-md` | `4px` |
+| `--talos-radius-lg` | `8px` |
+
+## Elevation: shadow, glass, overlay
+
+| Token | Value | Used by |
+| --- | --- | --- |
+| `--talos-shadow` | `0 8px 32px hsl(0 0% 0% / 0.28)` | raised surfaces |
+| `--talos-shadow-float` | `0 18px 48px hsl(0 0% 0% / 0.36), 0 4px 16px hsl(0 0% 0% / 0.2)` | floating layers |
+| `--talos-glass-bg` | `hsl(var(--talos-foreground-hsl) / 0.03)` | glass fill |
+| `--talos-glass-border` | `hsl(var(--talos-foreground-hsl) / 0.12)` | glass hairline |
+| `--talos-overlay-scrim` | `hsl(0 0% 0% / 0.66)` | `.talos-scrim` behind a drawer or modal |
+
+## z-index ladder
+
+| Token | Value | Layer |
+| --- | --- | --- |
+| `--talos-z-sticky` | `100` | sticky headers, the marketing navbar |
+| `--talos-z-overlay` | `1000` | scrims |
+| `--talos-z-modal` | `1100` | modals, drawers |
+| `--talos-z-popover` | `1150` | popovers (above the modal that opens them, below toasts) |
+| `--talos-z-toast` | `1200` | toasts |
+| `--talos-z-tooltip` | `1300` | tooltips |
+
+## Scrollbars
+
+Thin, square, monochrome. `talos.css` applies them at the root; any scroll
+container may rebind them (a log, a console zone).
+
+| Token | Value |
+| --- | --- |
+| `--talos-scrollbar-thumb` | `hsl(var(--talos-foreground-hsl) / 0.18)` |
+| `--talos-scrollbar-thumb-hover` | `hsl(var(--talos-foreground-hsl) / 0.32)` |
+| `--talos-scrollbar-track` | `transparent` |
+| `--talos-scrollbar-size` | `8px` |
+| `--talos-scroll-fade` | `1.5rem` (edge-fade depth of `.talos-scroll--fade`, see [Utilities](/docs/utilities/)) |
+
+## Terminal surface
+
+The [terminal](/docs/components/terminal/) transcript reads these. Each maps
+onto a surface, text or band token, so a consumer with its own feed palette
+rebinds them instead of hard-coding hex.
+
+| Token | Default |
+| --- | --- |
+| `--talos-terminal-bg` | `var(--talos-surface-1)` |
+| `--talos-terminal-fg` | `var(--talos-text-primary)` |
+| `--talos-terminal-out` | `var(--talos-text-secondary)` |
+| `--talos-terminal-dim` | `var(--talos-text-tertiary)` |
+| `--talos-terminal-prompt` | `var(--talos-text-tertiary)` |
+| `--talos-terminal-ok` | `var(--talos-success)` |
+| `--talos-terminal-warn` | `var(--talos-warning)` |
+| `--talos-terminal-err` | `var(--talos-danger)` |
+| `--talos-terminal-hl` | `hsl(var(--talos-foreground-hsl) / 0.07)` |
+| `--talos-terminal-glyph` | `"$ "` (the prompt glyph) |
+
 ## Retheme
 
 The highest-leverage overrides, in order:

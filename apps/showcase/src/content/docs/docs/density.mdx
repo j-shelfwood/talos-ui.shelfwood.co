@@ -1,0 +1,68 @@
+---
+title: Density
+description: One attribute tightens spacing and control heights for a whole region, so a dense data view and a roomy form share one set of components.
+---
+
+import Demo from "../../../components/Demo.astro";
+
+Set `data-talos-density="compact"` on any container (or on `<html>`) and
+everything inside it tightens: the [space](/docs/tokens/#space) steps 4 to 6
+shrink, and `--talos-density-scale` drops from `1` to `0.85`, which the
+[control heights](/docs/tokens/#control-heights) multiply by. Buttons read those
+heights directly; inputs, selects and input groups read them once they carry a
+size modifier (`--sm`, `--md`, `--lg`). Without one a text control keeps its
+padding-driven height.
+
+## Default vs compact
+
+<Demo>
+  <div class="density-pair">
+    <div class="talos-stack">
+      <span class="talos-eyebrow">default</span>
+      <input class="talos-input talos-input--md" placeholder="hostname" />
+      <select class="talos-select talos-select--md"><option>eu-west-1</option></select>
+      <button class="talos-button" type="button">Deploy</button>
+    </div>
+    <div class="talos-stack" data-talos-density="compact">
+      <span class="talos-eyebrow">compact</span>
+      <input class="talos-input talos-input--md" placeholder="hostname" />
+      <select class="talos-select talos-select--md"><option>eu-west-1</option></select>
+      <button class="talos-button" type="button">Deploy</button>
+    </div>
+  </div>
+</Demo>
+
+```html
+<section data-talos-density="compact">
+  <input class="talos-input talos-input--md" placeholder="hostname" />
+  <select class="talos-select talos-select--md">…</select>
+  <button class="talos-button">Deploy</button>
+</section>
+```
+
+## What changes
+
+| Token | Default | Compact |
+| --- | --- | --- |
+| `--talos-density-scale` | `1` | `0.85` |
+| `--talos-space-4` | `1rem` | `0.75rem` |
+| `--talos-space-5` | `1.5rem` | `1rem` |
+| `--talos-space-6` | `2rem` | `1.5rem` |
+| `--talos-control-h-sm` / `-md` / `-lg` | `2.25` / `2.5` / `3rem` | × 0.85 |
+
+The control heights are declared again on every `[data-talos-density]`
+element, not only on `:root`. A custom property's `calc()` resolves where it is
+declared and descendants inherit the result, so without that a compact region
+would inherit heights already computed at scale 1.
+
+Type does not change with density; type has its own knob,
+[`--talos-type-scale`](/docs/tokens/#type-scale).
+
+<style>{`
+  .density-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 2rem;
+    width: 100%;
+  }
+`}</style>

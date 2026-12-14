@@ -5,6 +5,7 @@ description: A radial system map where orbit speed, node size, and band colour A
 
 import Demo from "../../../../components/Demo.astro";
 import ElementApi from "../../../../components/ElementApi.astro";
+import OrbitalEventDemo from "../../../../components/OrbitalEventDemo.astro";
 
 
 `<talos-orbital>` is the showpiece instrument: a central core with nodes orbiting
@@ -82,6 +83,30 @@ beneath it. Both default to `CORE` / `SYS://ATLAS` when omitted.
 `value ≥ crit` paints `--talos-danger`, `≥ warn` paints `--talos-warning`,
 otherwise `--talos-success`. The colour is the health band — same as the gauge
 and meter — so a glance reads the whole mesh's state.
+
+## Selection — `talos:select` and `talos:hover`
+
+<OrbitalEventDemo />
+
+```html
+<talos-orbital id="mesh" rings="3" warn="70" crit="90" label="CORE"></talos-orbital>
+<script type="module">
+  mesh.addEventListener("talos:select", (e) => {
+    // e.detail = { id, node }; both null when the selection is cleared
+    console.log("selected", e.detail.id);
+  });
+  mesh.addEventListener("talos:hover", (e) => {
+    // fires on enter and on leave (detail { id: null, node: null })
+    console.log("hover", e.detail.id);
+  });
+</script>
+```
+
+Click a node to select it; the orbital reflects it in the `selected` attribute
+(and `.selected`) and fires `talos:select` with `{ id, node }`. Pointing at a node
+fires `talos:hover`; leaving it fires again with `null`. Both events bubble and
+are composed, so one listener on a page section hears every orbital inside it.
+Set `selected="db"` to drive the selection from outside.
 
 ## The `.nodes` property
 

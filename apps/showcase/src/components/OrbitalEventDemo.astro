@@ -1,0 +1,60 @@
+---
+// A live orbital with an on-page log of the `talos:select` and `talos:hover`
+// events it fires ({ id, node }, both null on clear / leave). The listener sits
+// on the wrapper: both events bubble and are composed. The live driver feeds the
+// node set; clicking a node selects it, clicking it again clears.
+import Demo from "./Demo.astro";
+---
+
+<Demo live label="LIVE · CLICK A NODE">
+  <div class="orbital-events" data-orbital-events>
+    <talos-orbital rings="3" warn="70" crit="90" size="260" label="CORE"></talos-orbital>
+    <ol class="orbital-events__log" aria-live="polite" aria-label="talos:select and talos:hover events"></ol>
+  </div>
+</Demo>
+
+<script>
+  const LOG_CAP = 6;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-orbital-events]")) {
+    const log = root.querySelector("ol")!;
+    const write = (e: Event) => {
+      const { id } = (e as CustomEvent<{ id: string | null }>).detail;
+      const item = document.createElement("li");
+      item.dataset.type = e.type;
+      const time = new Date().toLocaleTimeString("en-GB");
+      item.textContent = `${time}  ${e.type.padEnd(12)}  id ${id ?? "null"}`;
+      log.prepend(item);
+      while (log.children.length > LOG_CAP) log.lastElementChild!.remove();
+    };
+    root.addEventListener("talos:select", write);
+    root.addEventListener("talos:hover", write);
+  }
+</script>
+
+<style>
+  .orbital-events {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+  }
+  @media (max-width: 640px) {
+    .orbital-events { grid-template-columns: minmax(0, 1fr); }
+  }
+  .orbital-events__log {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    min-height: 7.5rem;
+    list-style: none;
+    font-family: var(--talos-font-mono, ui-monospace, monospace);
+    font-size: var(--talos-text-xs);
+    line-height: 1.6;
+    color: var(--talos-muted-foreground);
+    border: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .orbital-events__log :global(li[data-type="talos:select"]) { color: var(--talos-accent); }
+</style>

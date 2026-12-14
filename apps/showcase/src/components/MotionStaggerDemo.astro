@@ -1,0 +1,39 @@
+---
+// A `.bento-stagger` grid of panels with a Replay button: the entrance runs
+// once on load, usually before the demo is in view, so the button re-runs it by
+// removing the class, forcing a reflow and adding it back.
+import "@j_shelfwood/talos-ui/talos-motion.css";
+import Demo from "./Demo.astro";
+---
+
+<Demo>
+  <div class="motion-demo" data-motion-demo>
+    <div class="bento-stagger motion-grid">
+      {["01", "02", "03", "04"].map((n) => (
+        <div class="glass-panel"><div class="glass-panel-content talos-pad"><span class="talos-slug">{n}</span></div></div>
+      ))}
+    </div>
+    <button class="talos-button talos-button--sm" type="button" data-replay>Replay</button>
+  </div>
+</Demo>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-motion-demo]")) {
+    const grid = root.querySelector<HTMLElement>(".motion-grid")!;
+    root.querySelector("[data-replay]")!.addEventListener("click", () => {
+      grid.classList.remove("bento-stagger");
+      void grid.offsetWidth;
+      grid.classList.add("bento-stagger");
+    });
+  }
+</script>
+
+<style>
+  .motion-demo { display: grid; gap: 1rem; justify-items: start; width: 100%; }
+  .motion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+  }
+</style>

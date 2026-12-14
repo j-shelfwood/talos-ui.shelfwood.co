@@ -1,0 +1,149 @@
+---
+title: Navbar
+description: The marketing navbar from talos-marketing.css, a fixed HUD pill that compacts on scroll, folds its links behind one Menu control on phones and can carry an "On this page" table of contents.
+---
+
+import NavbarDemo from "../../../../components/NavbarDemo.astro";
+
+`Navbar` renders `<header class="talos-navbar">`: a fixed, auto-width glass pill
+with the brand, a hairline separator and the links. The pill on top of this page
+is this component. It is opt-in marketing chrome: it needs
+`talos-marketing.css`, which `all.css` does not import, because most app and
+docs shells do not want page-level `position: fixed` chrome injected for them.
+Application shells use the [sidebar](/docs/nav/sidebar/) and
+[tabs](/docs/nav/tabs/) from `talos-nav.css` instead.
+
+The behaviour ships as an inline script in the component (idempotent, re-bound
+on Astro view transitions): past 48px of scroll the pill compacts to the brand
+mark; at 640px and below the link strip becomes a **Menu** disclosure that opens
+the links as a card under the pill (Escape closes it and returns focus).
+Without the script the strip scrolls sideways, so every link stays reachable.
+
+## Default
+
+The demo frames below give the fixed pill a containing block so it renders
+inside the preview, and hold it expanded; scroll this page to watch the site's
+own pill compact.
+
+<NavbarDemo
+  links={[
+    { label: "Work", href: "#default", key: "work" },
+    { label: "Writing", href: "#default", key: "writing" },
+    { label: "Contact", href: "#default", key: "contact" },
+  ]}
+  active="work"
+/>
+
+```astro
+---
+import "@j_shelfwood/talos-ui/all.css";
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import Navbar from "@j_shelfwood/talos-ui/astro/Navbar.astro";
+---
+<Navbar
+  links={[
+    { label: "Work", href: "/work/", key: "work" },
+    { label: "Writing", href: "/writing/", key: "writing" },
+    { label: "Contact", href: "/contact/", key: "contact" },
+  ]}
+  active="work"
+/>
+```
+
+`active` matches a link's `key` (or its `href`); without it a link is active when
+the current path starts with its `href`. The active link gets
+`aria-current="page"`.
+
+## Table of contents
+
+Pass the page's headings as `toc` and the pill grows an **On this page** toggle
+that opens a list of anchors under it. Depth 2 and 3 render; depth 3 is
+indented. In an Astro content page the headings come from `render(entry)`.
+
+<NavbarDemo
+  tall
+  links={[{ label: "Docs", href: "#table-of-contents", key: "docs" }]}
+  active="docs"
+  toc={[
+    { slug: "default", text: "Default", depth: 2 },
+    { slug: "table-of-contents", text: "Table of contents", depth: 2 },
+    { slug: "centered", text: "Centered", depth: 2 },
+    { slug: "props", text: "Props", depth: 2 },
+    { slug: "css-knobs", text: "CSS knobs", depth: 3 },
+  ]}
+/>
+
+```astro
+---
+const { Content, headings } = await render(entry);
+---
+<Navbar links={nav} active="docs" toc={headings}>
+  <Icon slot="toc-icon" name="lucide:list" />
+</Navbar>
+```
+
+The toggle keeps its icon when the label collapses on scroll, so the TOC stays
+reachable from the compact pill. Supply the icon through the `toc-icon` slot
+(the component has no icon dependency); the fallback is a `≡` glyph.
+
+## Centered
+
+`centered` puts the brand in the middle with the `left` slot and the TOC
+flanking it symmetrically: a reading layout (back · brand · contents). It has no
+link strip and no Menu disclosure.
+
+```astro
+<Navbar centered toc={headings}>
+  <BackButton slot="left" href="/writing/" />
+</Navbar>
+```
+
+## Props
+
+| Prop | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `links` | `NavLink[]` | `[]` | `{ label, href, key? }`, rendered in order |
+| `active` | `string` | none | `key` or `href` of the current page |
+| `toc` | `TocHeading[]` | none | `{ slug, text, depth }`; renders the "On this page" toggle |
+| `tocLabel` | `string` | `"On this page"` | label of the TOC toggle |
+| `menuLabel` | `string` | `"Menu"` | label of the narrow-screen disclosure |
+| `homeHref` | `string` | `"/"` | where the brand links to |
+| `centered` | `boolean` | `false` | brand-centred reading layout |
+| any other | header attributes | | passed through to `<header>` (`class` is merged) |
+
+| Slot | Content |
+| --- | --- |
+| `brand` | replaces the default `BrandMark` |
+| `left` | before the separator (a back button in the centered layout) |
+| `right` | after the links (a CTA button) |
+| `toc-icon` | the TOC toggle icon |
+
+### CSS knobs
+
+Every visual knob is a custom property on `.talos-navbar` (or `:root`), so
+theming happens in CSS, not props. The module also publishes `--talos-nav-h`
+(`5.5rem`), the height the fixed pill reserves: offset the first content of a
+layout by it instead of a magic number.
+
+| Property | Default | Controls |
+| --- | --- | --- |
+| `--talos-navbar-z` | `var(--talos-z-sticky)` | stacking order |
+| `--talos-navbar-gap` | `var(--talos-space-5)` | brand to links, and between links |
+| `--talos-navbar-chamfer` | `14px` | corner chamfer |
+| `--talos-navbar-notch-w` | `22px` | half-width of the top-edge notch (`0` drops it) |
+| `--talos-navbar-notch-d` | `7px` | notch depth |
+| `--talos-navbar-compact-w` | `auto` | width when compacted (hugs the brand) |
+
+## Classes
+
+| Class | Role |
+| --- | --- |
+| `.talos-navbar` | fixed header; `data-compact="true"` once scrolled |
+| `.talos-navbar--centered` | brand-centred layout |
+| `.talos-navbar-pill`, `.talos-navbar-inner`, `.talos-navbar-sep` | the glass pill, its row, the hairline separator |
+| `.talos-navbar-links`, `.talos-nav-link`, `.talos-nav-brand`, `.talos-nav-text` | link strip, links, brand link, a label that hides when compact |
+| `.talos-navbar-menu-button`, `.talos-navbar-menu`, `.talos-navbar-menu-link` | narrow-screen Menu disclosure and its card; open state `.talos-navbar--menu-open` |
+| `.talos-toc`, `.talos-toc-button`, `.talos-toc-glyph`, `.talos-toc-content`, `.talos-toc-list` | the TOC toggle and its dropdown; open state `.talos-navbar--toc-open` |
+
+`talos-marketing.css` also carries the [Footer](/docs/astro/footer/) classes.
+
