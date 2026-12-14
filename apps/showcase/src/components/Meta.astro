@@ -1,5 +1,7 @@
 ---
-// Shared <head> metadata: favicon, canonical, Open Graph + Twitter card.
+// Shared <head> metadata: favicon, canonical, Open Graph + Twitter card, and
+// the Dark Reader lock (the site is already dark talos-ui; Dark Reader's
+// repaint would misrepresent the package's surfaces).
 // Every layout renders this so social shares get a card and the tab gets an
 // icon. Absolute URLs are derived from `site` (astro.config) + the current path.
 interface Props {
@@ -19,6 +21,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(image, site).href;
 ---
 
+<meta name="darkreader-lock" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="canonical" href={canonical} />
 
