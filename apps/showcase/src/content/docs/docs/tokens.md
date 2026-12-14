@@ -43,7 +43,7 @@ need alpha.
 | --- | --- | --- |
 | `--talos-success-hsl` | `140 90% 60%` | passes, online |
 | `--talos-warning-hsl` | `38 92% 60%` | caution, `warn` thresholds |
-| `--talos-danger-hsl` | `0 80% 62%` | errors, `crit` thresholds |
+| `--talos-danger-hsl` | `0 80% 65%` | errors, `crit` thresholds |
 | `--talos-info-hsl` | `205 90% 62%` | informational |
 
 The instruments (`<talos-gauge>` et al.) snap through success → warning → danger

@@ -101,6 +101,35 @@ Or, if you don't want the module, write the two properties yourself (no smoothin
 </script>
 ```
 
+## CDN
+
+Without a bundler, two prebuilt files carry the whole package:
+`dist/talos-ui.css` (`all.css` flattened, fonts in the sibling `dist/fonts/`) and
+`dist/talos-ui.js` (every web component in one self-registering module):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.16/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.16/dist/talos-ui.js"></script>
+```
+
+unpkg serves the same paths. From npm the two files are also exported as
+`@j_shelfwood/talos-ui/bundle.css` and `@j_shelfwood/talos-ui/bundle.js`.
+
+## Framework typings
+
+Every element is in `HTMLElementTagNameMap`. For typed template props, import
+the typings for your framework once (React 19, Preact, Vue, Svelte, Astro):
+
+```ts
+import type {} from "@j_shelfwood/talos-ui/jsx/react";
+// or /jsx/preact, /jsx/vue, /jsx/svelte, /jsx/astro
+```
+
+The web-component entries import without a DOM, so Astro frontmatter and
+Next/Nuxt SSR can import them. VS Code completion reads
+`dist/vscode.html-custom-data.json` and `dist/vscode.css-custom-data.json`
+through `html.customData` / `css.customData`.
+
 ## CSS entry points
 
 Import the whole surface with `all.css`, or pull only the modules you use:
@@ -117,6 +146,7 @@ Import the whole surface with `all.css`, or pull only the modules you use:
 | `@j_shelfwood/talos-ui/talos-console.css` | zoned fixed-viewport shell |
 | `@j_shelfwood/talos-ui/talos-timeline.css` | swimlane timeline, side drawer |
 | `@j_shelfwood/talos-ui/talos-graph.css` | node-graph canvas chrome |
+| `@j_shelfwood/talos-ui/tailwind.css` | Tailwind v4 theme for every token family (`text-talos-danger`, `bg-talos-surface-2`, `p-talos-4`); import after `tailwindcss` |
 
 `tokens.css` is pulled in by `talos.css`, so you never import it directly.
 

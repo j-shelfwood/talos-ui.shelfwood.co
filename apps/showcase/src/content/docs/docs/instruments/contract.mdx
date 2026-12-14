@@ -175,6 +175,43 @@ same for the whole page.
 The demo drives each instrument with its own random walk; the left one of each
 pair animates to its new value, the right one jumps.
 
+## Band glyph
+
+Warning and critical never change only colour (WCAG 1.4.1). A banded instrument
+reflects its band on the host as `data-band="warning"` or `data-band="critical"`
+(absent for nominal and no data) and prints a shape glyph in the band colour:
+▲ for warning, ■ for critical. Nominal shows none.
+
+<Demo>
+  <talos-gauge value="40" warn="60" crit="85" unit="%" label="nominal" static></talos-gauge>
+  <talos-gauge value="72" warn="60" crit="85" unit="%" label="warning" static></talos-gauge>
+  <talos-gauge value="93" warn="60" crit="85" unit="%" label="critical" static></talos-gauge>
+  <talos-led state="ok" size="16" label="ok"></talos-led>
+  <talos-led state="warn" size="16" label="warn"></talos-led>
+  <talos-led state="crit" size="16" label="crit"></talos-led>
+</Demo>
+
+| Where the glyph sits | Instruments |
+| --- | --- |
+| before the readout (`part="readout"` / `part="num"`) | gauge, meter, readout, stat, trend, range, compass |
+| its own `part="cue"` element | dots (before the strip), flow (above the path) |
+| a gutter at the right edge | spark |
+| inside the SVG label text | percentile (p99 label), orbital (node and core labels) |
+| the light's shape: round, triangle, square | led |
+
+To hide it, target the part it lives in:
+
+```css
+talos-gauge::part(readout)::before,
+talos-stat::part(num)::before { display: none; }
+talos-dots::part(cue), talos-flow::part(cue) { display: none; }
+talos-spark::after { content: none; }
+```
+
+The percentile and orbital glyphs are part of the label text and the led shape
+is the light itself; neither has an opt-out. `data-band` stays on the host
+either way, so your own cue can key off it.
+
 ## The `talos:band` event
 
 When a reading crosses into another band the instrument dispatches `talos:band`

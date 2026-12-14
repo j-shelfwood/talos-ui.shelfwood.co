@@ -32,7 +32,9 @@ motion. Every attribute is reactive.
 
 `state` drives a direct qualitative colour: `ok` → `--talos-success`, `warn` →
 `--talos-warning`, `crit` → `--talos-danger`, `idle` → `--talos-muted-foreground`
-(muted, "nothing to report"). Default is `ok`.
+(muted, "nothing to report"). Default is `ok`. Shape carries the band too, so
+it reads without colour: round for nominal and idle, a triangle for warning, a
+square for critical (the ▲ / ■ of the [band glyph](/docs/instruments/contract/#band-glyph)).
 
 ## Live — pulse
 
