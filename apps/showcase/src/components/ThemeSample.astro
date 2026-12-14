@@ -1,0 +1,50 @@
+---
+// A fixed sample of controls, feedback and one instrument, used by the theming
+// demos so a scheme or brand change shows on the same surface every time.
+---
+
+<div class="theme-sample">
+  <div class="theme-sample__row">
+    <button class="talos-button" type="button">Deploy</button>
+    <button class="talos-button talos-button--secondary" type="button">Cancel</button>
+    <button class="talos-button talos-button--ghost" type="button">Details</button>
+  </div>
+  <div class="theme-sample__row">
+    <span class="talos-badge talos-badge--success">nominal</span>
+    <span class="talos-badge talos-badge--warning">warning</span>
+    <span class="talos-badge talos-badge--danger">critical</span>
+    <span class="talos-badge talos-badge--info">info</span>
+    <label class="talos-check-row"><input class="talos-switch" type="checkbox" checked /> Live telemetry</label>
+  </div>
+  <div class="talos-field theme-sample__field">
+    <label class="talos-label" for="theme-sample-host">Hostname</label>
+    <input class="talos-input" id="theme-sample-host" placeholder="atlas-01" />
+    <span class="talos-field__help">Lowercase, no spaces.</span>
+  </div>
+  <div class="talos-alert talos-alert--info theme-sample__alert">
+    <span class="talos-alert__icon">◆</span>
+    <div class="talos-alert__title">Deployment queued</div>
+    <div class="talos-alert__body">Build #482 is waiting on the <a href="#">test gate</a>.</div>
+  </div>
+  <div class="theme-sample__row">
+    <talos-gauge value="72" warn="60" crit="85" unit="%" label="load" size="110"></talos-gauge>
+    <talos-meter value="38" warn="60" crit="85" unit="%" label="queue" width="160"></talos-meter>
+  </div>
+</div>
+
+<style>
+  .theme-sample {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .theme-sample__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .theme-sample__field { max-width: 280px; }
+  .theme-sample__alert { max-width: 420px; }
+  .theme-sample a { color: var(--talos-accent); }
+</style>

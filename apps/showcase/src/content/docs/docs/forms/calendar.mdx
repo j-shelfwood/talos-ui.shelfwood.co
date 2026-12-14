@@ -1,0 +1,68 @@
+---
+title: Calendar
+description: An inline month grid that picks one date, form-associated and valued as Y-m-d.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import ElementApi from "../../../../components/ElementApi.astro";
+import EventLog from "../../../../components/EventLog.astro";
+
+`<talos-calendar>` is the WAI-ARIA APG Date Picker grid as an inline month:
+one roving tab stop, arrow keys by day and week, and a form value in `Y-m-d`.
+Month and weekday names come from `Intl` for the `locale`; the first day of the
+week from `Intl.Locale#getWeekInfo`, else Sunday for a US region and Monday
+elsewhere. For a text field with a popup calendar use the
+[date picker](/docs/forms/date-picker/).
+
+## Inline
+
+<Demo>
+  <talos-calendar name="start" label="Start date" value="2026-12-14" locale="en-GB"></talos-calendar>
+  <EventLog target="talos-calendar" events={["change", "talos:change"]} />
+</Demo>
+
+```html
+<talos-calendar name="start" label="Start date" value="2026-12-14" locale="en-GB"></talos-calendar>
+```
+
+## Weekdays in a range, Dutch
+
+<Demo>
+  <talos-calendar name="delivery" label="Leverdatum" locale="nl" min="2026-12-07" max="2027-01-29" weekdays-only
+    prev-label="Vorige maand" next-label="Volgende maand"></talos-calendar>
+</Demo>
+
+```html
+<talos-calendar name="delivery" label="Leverdatum" locale="nl"
+  min="2026-12-07" max="2027-01-29" weekdays-only
+  prev-label="Vorige maand" next-label="Volgende maand"></talos-calendar>
+```
+
+`min` and `max` (both `Y-m-d`) bound the days you can pick and the months you
+can reach; focus stays inside them. `weekdays-only` disables Saturday and
+Sunday. Disabled days are struck through. `prev-label` and `next-label` name
+the month buttons.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| ArrowLeft / ArrowRight | previous / next day (mirrored under RTL) |
+| ArrowUp / ArrowDown | same day, previous / next week |
+| PageUp / PageDown | same day, previous / next month |
+| Shift+PageUp / Shift+PageDown | same day, previous / next year (a missing day lands on the month's last) |
+| Home / End | first / last day of the week |
+| Enter / Space | selects the focused day |
+
+The caption announces the month through `aria-live`. Today carries
+`aria-current="date"`, the selected day `aria-selected`.
+
+## Events and validity
+
+A user selection fires native `input` and `change`, then `talos:change`
+`{ value }`. Validity: `valueMissing` (empty and `required`), `badInput`,
+`rangeUnderflow` / `rangeOverflow` (outside `min` / `max`) and
+`patternMismatch` (a weekend under `weekdays-only`), on `el.validity` as on a
+native control.
+
+<ElementApi tag="talos-calendar" />

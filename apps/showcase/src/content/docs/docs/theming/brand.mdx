@@ -1,0 +1,74 @@
+---
+title: Brand
+description: Client branding through one colour; the accent follows it, the status bands never do.
+---
+
+import BrandDemo from "../../../../components/BrandDemo.astro";
+
+A client-branded app sets `data-talos-brand` with the brand as an `H S% L%`
+triple in `--talos-brand-hsl`, and the ink that reads on it in
+`data-talos-brand-ink`. Under it `--talos-accent-hsl` is the brand, so every
+accent use (the primary button, the status dot, the switch, the meter, the nav
+tick) follows it. The status bands (`--talos-success`, `-warning`, `-danger`,
+`-info`) never change.
+
+<BrandDemo />
+
+```html
+<html data-talos-brand data-talos-brand-ink="dark" style="--talos-brand-hsl: 25.8 90.6% 54.1%">
+```
+
+## Tokens
+
+| Token | Value |
+| --- | --- |
+| `--talos-brand` | the brand colour |
+| `--talos-brand-2`, `--talos-brand-3` | optional `--talos-brand-2-hsl` / `--talos-brand-3-hsl`; fall back to the brand |
+| `--talos-brand-hover` | the brand mixed 15% away from its ink (OKLCH) |
+| `--talos-brand-subtle` | a tinted surface: 16% brand over `--talos-surface-0` |
+| `--talos-brand-edge` | a brand edge that clears 3:1 on `--talos-surface-0` |
+| `--talos-text-on-brand` | text on a brand fill: 2% grey (`ink="dark"`, the default) or white (`ink="light"`) |
+
+The derived tokens use `color-mix()` (Safari 16.2+, Chromium 111+). Tailwind
+v4 maps them: `bg-talos-brand`, `text-talos-text-on-brand`,
+`border-talos-brand-edge`, `bg-talos-brand-subtle`.
+
+## The ink: `brandInk()`
+
+CSS cannot compute a contrast ratio, so the ink is chosen in JS (or on the
+server) from the brand hex. `@j_shelfwood/talos-ui/theme` has no DOM, so it
+runs in SSR and build scripts:
+
+```js
+import { brandChannels, brandInk } from "@j_shelfwood/talos-ui/theme";
+
+brandChannels("#f47b20"); // "25.8 90.6% 54.1%", the --talos-brand-hsl value
+brandInk("#f47b20");      // "dark"
+```
+
+`brandInk()` returns whichever of the dark ink (2% grey) and white has the
+higher WCAG contrast on the brand; the winner clears 4.5:1 for any brand
+colour. The demo above calls both on every pick. A PHP port for a Laravel
+server is on the [Filament 5](/docs/filament/) page.
+
+## Where to set it
+
+Set the brand on `<html>`, the same element as `:root`: a token that aliases
+the accent on `:root` (`--talos-code-tag`) resolves there. The demo scopes it to
+a container, which covers every component that reads the accent directly.
+
+The brand combines with the light scheme on the same element or on a
+container inside it. A `data-talos-scheme` container inside a brand keeps the
+brand accent and derives the brand tokens from its own surfaces, and the
+contrast floors hold in both schemes.
+
+## Dark brands in the dark scheme
+
+A dark brand (the navy `#003b73` in the demo) in the dark scheme puts dark
+accent text on near-black: links, active navigation and focus edges lose
+contrast (`#003b73` on black is 1.87:1). Pick the navy swatch with the light
+scheme off to see it. Give an app with a dark brand the light scheme.
+
+The mirror case holds for a light brand in the light scheme: amber `#f59e0b`
+reads 2.15:1 on white, so accent text (links in the demo's alert) is faint.
+Give an app with a light brand the dark scheme.

@@ -12,7 +12,7 @@ are pure developer-experience sugar on top.
 | Layer | Reach for it when | You add | Cost |
 | --- | --- | --- | --- |
 | **CSS** | You want chamfered panels, buttons, the grid and the ambient backdrop — styled with classes. | one `<link>` / `import` | ~9 KB gzip (`talos.css` + tokens); ~27 KB for `all.css` |
-| **+ Web components** | You need notched panels or the live instruments (gauge, meter, trend, flow, orbital, readout). | a `<script type="module">` | +37 KB gzip (`wc` entry and its 32 chunks) |
+| **+ Web components** | You need notched panels or the live instruments (gauge, meter, trend, flow, orbital, readout). | a `<script type="module">` | +57 KB gzip (the `talos-ui.js` bundle; the `wc` entry splits the same code over 46 chunks) |
 | **Astro wrappers** | You're on Astro and want `<GlassPanel>` / `<Button>` instead of raw markup. | a component import | 0 KB (DX only) |
 
 ## Install
@@ -108,8 +108,8 @@ Without a bundler, two prebuilt files carry the whole package:
 `dist/talos-ui.js` (every web component in one self-registering module):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.16/dist/talos-ui.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.16/dist/talos-ui.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.17/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.17/dist/talos-ui.js"></script>
 ```
 
 unpkg serves the same paths. From npm the two files are also exported as
@@ -142,13 +142,33 @@ Import the whole surface with `all.css`, or pull only the modules you use:
 | `@j_shelfwood/talos-ui/talos-forms.css` | inputs, select, checkbox/radio/switch, range |
 | `@j_shelfwood/talos-ui/talos-feedback.css` | badges, alerts, toasts, progress, spinner |
 | `@j_shelfwood/talos-ui/talos-data.css` | tables, stats, code, log, avatar, meter |
-| `@j_shelfwood/talos-ui/talos-nav.css` | tabs, breadcrumbs, menu, sidebar, stepper |
+| `@j_shelfwood/talos-ui/talos-nav.css` | tabs, breadcrumbs, menu, sidebar, stepper, the menu button's menu |
+| `@j_shelfwood/talos-ui/talos-accordion.css` | [accordion](/docs/components/accordion/) on native `<details>` |
+| `@j_shelfwood/talos-ui/talos-dialog.css` | [modal dialog](/docs/components/dialog/) on native `<dialog>` |
 | `@j_shelfwood/talos-ui/talos-console.css` | zoned fixed-viewport shell |
 | `@j_shelfwood/talos-ui/talos-timeline.css` | swimlane timeline, side drawer |
 | `@j_shelfwood/talos-ui/talos-graph.css` | node-graph canvas chrome |
+| `@j_shelfwood/talos-ui/filament.css` | [Filament 5 panel theme](/docs/filament/); not in `all.css` |
 | `@j_shelfwood/talos-ui/tailwind.css` | Tailwind v4 theme for every token family (`text-talos-danger`, `bg-talos-surface-2`, `p-talos-4`); import after `tailwindcss` |
 
 `tokens.css` is pulled in by `talos.css`, so you never import it directly.
+It carries the opt-in [light scheme](/docs/theming/light-scheme/)
+(`data-talos-scheme="light"`) and [brand theming](/docs/theming/brand/)
+(`data-talos-brand`).
+
+## Script entry points
+
+| Import | What it does |
+| --- | --- |
+| `@j_shelfwood/talos-ui/wc` | registers every web component, including the menu button, combobox, command palette, calendar and date picker |
+| `@j_shelfwood/talos-ui/wc/<tag>` | registers one element, e.g. `wc/talos-date-picker` (which also registers `talos-calendar`) |
+| `@j_shelfwood/talos-ui/dialog` | `installDialogOpener()`: `data-talos-dialog-open`, `data-talos-dialog-close` and Invoker Commands for `.talos-dialog` ([Dialog](/docs/components/dialog/)) |
+| `@j_shelfwood/talos-ui/livewire` | `installLivewireAdapter(Livewire)`: keeps overlays open across a morph ([Livewire](/docs/livewire/)); not in the CDN bundle |
+| `@j_shelfwood/talos-ui/theme` | `brandChannels(hex)` and `brandInk(hex)`, no DOM ([Brand](/docs/theming/brand/)) |
+| `@j_shelfwood/talos-ui/ambient` | `initAmbientCursor()` for the ambient grid |
+
+The CDN bundle (`dist/talos-ui.js`) registers every element and installs the
+dialog opener.
 
 ## Laravel / Blade
 

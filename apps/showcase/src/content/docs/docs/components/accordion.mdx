@@ -1,0 +1,76 @@
+---
+title: Accordion
+description: Flat hairline rows on native details/summary; a shared name makes the group exclusive.
+---
+
+import Demo from "../../../../components/Demo.astro";
+
+`.talos-accordion` styles native `<details>` and `<summary>`. The browser owns
+the behaviour: the summary is the keyboard toggle, find-in-page opens a closed
+section that holds the match, and `<details>` elements that share a `name`
+form an exclusive group, so opening one closes the others.
+
+## Exclusive group
+
+<Demo>
+  <div class="talos-accordion" style="width:min(100%,420px)">
+    <details class="talos-accordion__item" name="demo-retention" open>
+      <summary class="talos-accordion__summary">Retention</summary>
+      <div class="talos-accordion__body">Runs and their logs are kept for 30 days, then archived.</div>
+    </details>
+    <details class="talos-accordion__item" name="demo-retention">
+      <summary class="talos-accordion__summary">Alerts</summary>
+      <div class="talos-accordion__body">A failed run pages the owner; a retry that succeeds resolves the page.</div>
+    </details>
+    <details class="talos-accordion__item" name="demo-retention">
+      <summary class="talos-accordion__summary">Owners</summary>
+      <div class="talos-accordion__body">The ops rota owns every scheduled run.</div>
+    </details>
+  </div>
+</Demo>
+
+```html
+<div class="talos-accordion">
+  <details class="talos-accordion__item" name="settings" open>
+    <summary class="talos-accordion__summary">Retention</summary>
+    <div class="talos-accordion__body">Runs and their logs are kept for 30 days.</div>
+  </details>
+  <details class="talos-accordion__item" name="settings">
+    <summary class="talos-accordion__summary">Alerts</summary>
+    <div class="talos-accordion__body">…</div>
+  </details>
+</div>
+```
+
+## Independent rows
+
+<Demo>
+  <div class="talos-accordion" style="width:min(100%,420px)">
+    <details class="talos-accordion__item">
+      <summary class="talos-accordion__summary">Environment</summary>
+      <div class="talos-accordion__body"><code>APP_ENV=production</code></div>
+    </details>
+    <details class="talos-accordion__item">
+      <summary class="talos-accordion__summary">Build</summary>
+      <div class="talos-accordion__body">bun 1.2, node 20</div>
+    </details>
+  </div>
+</Demo>
+
+Without `name` each row opens and closes on its own.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Tab | moves between summaries (and into an open body) |
+| Enter / Space on a summary | toggles its row |
+
+## Behaviour
+
+- The chevron turns when the row is open; the summary takes the house focus
+  ring.
+- The height transitions through `::details-content` with `interpolate-size`
+  where the browser supports them, and is instant under reduced motion.
+- Under Livewire, a morph collapses a row the user opened; the
+  [Livewire adapter](/docs/livewire/) keeps it as the user left it.

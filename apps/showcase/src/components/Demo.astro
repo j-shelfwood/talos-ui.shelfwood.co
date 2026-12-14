@@ -34,7 +34,7 @@ const chamfer: ShikiTransformer = { pre(node) { this.addClassToHast(node, "talos
 </div>
 {code && <Code code={markup} lang="html" theme={talosCodeTheme as any} transformers={[chamfer]} />}
 
-{/* Register the <talos-*> web-component instruments CLIENT-SIDE. This must be a
+{/* Register the <talos-*> web components and the .talos-dialog opener CLIENT-SIDE. This must be a
     bundled Astro script tag (browser-only), NOT a frontmatter import: the wc module
     defines classes `extends HTMLElement`, which throws "HTMLElement is not
     defined" if it runs during SSG. And it must NOT be an inline script tag in MDX
@@ -43,7 +43,9 @@ const chamfer: ShikiTransformer = { pre(node) { this.addClassToHast(node, "talos
     de-dupes the bundled module across every <Demo> on a page. */}
 <script>
   import "@j_shelfwood/talos-ui/wc";
+  import { installDialogOpener } from "@j_shelfwood/talos-ui/dialog";
   import { startLiveDemos } from "./live-driver";
+  installDialogOpener();
   startLiveDemos();
 </script>
 
