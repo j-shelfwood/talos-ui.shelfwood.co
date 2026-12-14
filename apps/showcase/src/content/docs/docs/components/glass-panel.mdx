@@ -9,8 +9,8 @@ import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
 
 `.glass-panel` is the base HUD surface on the [chamfer engine](/docs/components/chamfer/):
 a 1px border and a `clip-path` polygon cut the top-right + bottom-left corners,
-and a 1px diagonal is drawn along each cut — so the hairline rides every edge
-including the cuts. The fill is the panel's own background.
+and the hairline is carried along each cut — so it rides every edge including
+the cuts. The fill is the panel's own background.
 Add `.interactive-panel` and the lift + cursor sheen + edge brighten only fire
 where the panel is actually reachable; a static panel stays still and reads as
 just a container.
@@ -123,7 +123,7 @@ padding for article-width content containers.
 
 | Class | Effect |
 | --- | --- |
-| `.glass-panel` | base chamfered surface — border + clip-path + cut diagonals, cuts top-right & bottom-left |
+| `.glass-panel` | base chamfered surface — border + clip-path, hairline along the cuts, cuts top-right & bottom-left |
 | `.glass-panel-content` | required content wrapper — stacks above the sheen, full-width column |
 | `.interactive-panel` | adds hover lift (`-3px`), cursor sheen, hot edge; `:active` settles to `-1px` |
 | `.glass-panel--navbar-dense` | darker fill + brighter edge for compact nav / bars |

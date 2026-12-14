@@ -6,9 +6,9 @@ description: Chamfered HUD action with a bottom-right cut; variants shift emphas
 import Demo from "../../../../components/Demo.astro";
 
 `.talos-button` is the chamfered call-to-action. It rides the
-[chamfer engine](/docs/components/chamfer/): a real 1px border, a `clip-path`
-that cuts the bottom-right corner, and a 1px diagonal drawn along the cut, so the
-hairline is continuous round the corner at any width. Emphasis is
+[chamfer engine](/docs/components/chamfer/): a real 1px border and a `clip-path`
+that cuts the bottom-right corner, with the hairline carried along the cut, so it
+is continuous round the corner at any width. Emphasis is
 monochrome — variants move the edge brightness and fill, never the hue — so the
 button reads its weight from contrast, not colour. Render `<a>` when it links,
 `<button>` when it acts.

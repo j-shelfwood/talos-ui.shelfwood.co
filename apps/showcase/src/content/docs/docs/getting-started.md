@@ -197,12 +197,27 @@ from `../chunk-*.js`, so copied on its own it 404s in the browser.
 <talos-panel panel-width="360" panel-height="180">…</talos-panel>
 ```
 
+## Dark Reader
+
+The Dark Reader browser extension repaints a dark talos page: the `#000`
+background becomes `#181a1b` and the surfaces derived with `calc()` turn
+near-white. A dark talos site opts out with one tag in `<head>`:
+
+```html
+<meta name="darkreader-lock">
+```
+
+This site carries it on every page. Light-scheme (`data-talos-scheme="light"`)
+and Filament consumers leave it out, so readers who want a dark page still get
+one.
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | No cursor sheen on panels | the ambient `pointermove` listener isn't running | add the snippet under **Plain HTML** (Astro layouts wire it for you) |
 | `<talos-*>` elements render unstyled / inert | `@j_shelfwood/talos-ui/wc` not imported | import the `wc` entry once, before the elements are used |
+| Page turns grey, panels near-white | the Dark Reader extension is repainting it | add `<meta name="darkreader-lock">` (see **Dark Reader**) |
 | Fonts 404 | the `@font-face` URLs can't resolve relative to your CSS | use the vendor copy so `fonts/` sits beside `talos.css` |
 
 See **Web components** for the full instrument set and **Tokens** to retheme.

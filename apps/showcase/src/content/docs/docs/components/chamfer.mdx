@@ -1,17 +1,27 @@
 ---
 title: Chamfer & flag
-description: The one engine behind every cut corner — a real 1px border, a clip-path, and a 1px diagonal per cut — plus the flag tag built on it.
+description: The one engine behind every cut corner — a 1px border that runs round each cut (native corner-shape bevel, gradient diagonals elsewhere) inside a clip-path — plus the flag tag built on it.
 ---
 
 import Demo from "../../../../components/Demo.astro";
 
 Every chamfered talos surface (panel, button, flag, input, textarea, select,
 alert, toast, stat, readout, avatar) is drawn by one mechanism: a real 1px
-`border`, a `clip-path` polygon that cuts the corners, and one 1px diagonal per
-cut painted as a background gradient in that corner's own box. `clip-path` alone
-slices the border off the cut; the gradient draws the hairline the border cannot,
-so the edge is continuous round every cut. Each cut is an exact N px at any
-element size, the fill may be translucent, and no pseudo-element is spent.
+`border` and a `clip-path` polygon that cuts the corners. How the hairline gets
+round each cut depends on the browser:
+
+- **Chromium 139+** (where `corner-shape: bevel` is supported): the engine sets
+  `border-radius` per corner from the cut sizes with `corner-shape: bevel`, so the
+  border itself runs along the cut at the same width as the straight edges, and
+  it eases with an `--_edge` transition.
+- **Safari and Firefox**: one 1px diagonal per cut is painted as a background
+  gradient in that corner's own box, drawing the hairline the clipped border
+  cannot.
+
+The `clip-path` stays on both paths with the same outline as the bevel, so
+children, the panel sheen and overflowing content stay inside the cut. Each cut
+is an exact N px at any element size, the fill may be translucent, and no
+pseudo-element is spent. Under forced colors the box goes square.
 
 `.talos-chamfer` puts that engine on your own markup.
 
@@ -57,12 +67,15 @@ class) and nothing else needs to move:
 | Property | Effect |
 | --- | --- |
 | `--_tl` `--_tr` `--_br` `--_bl` | cut size per corner; `0px` leaves the corner square |
-| `--_edge` | hairline colour (border and diagonals) |
+| `--_edge` | hairline colour (border, and the diagonals where they are drawn) |
 | `--_fill` | background colour; may be translucent |
 
 State changes rebind `--_edge` and `--_fill`. The engine has specificity 0, so
-any component rule or consumer class overrides it. An element that clips its own
-box cannot show an `outline`; give it a `:focus-visible` edge instead.
+any component rule or consumer class overrides it. Change the cut through the
+`--_tl` to `--_bl` properties, never with your own `border-radius` or
+`clip-path`: on the bevel path the radii are the cut, and a rule that sets them
+separately breaks the border round the corner. An element that clips its own box
+cannot show an `outline`; give it a `:focus-visible` edge instead.
 
 ## Flag
 
