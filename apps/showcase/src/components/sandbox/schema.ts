@@ -4,9 +4,10 @@
  * `talos-classes.json` (CSS blocks). The control panel, the code pane, the URL
  * and the Settings table all read this one list.
  *
- * Every manifest field name lives in `readAttribute` below, so the richer
- * manifest (union types, defaults, numeric ranges) drops in by editing that one
- * function when the site pins the talos version that ships it.
+ * Custom elements are typed by the manifest alone (talos 0.19 attribute
+ * metadata: union types, defaults, `x-talos-range`); every manifest field name
+ * lives in `readAttribute` below. CSS blocks carry no such metadata, so their
+ * groups, attributes and descriptions come from the scenario's hints.
  */
 import manifest from "@j_shelfwood/talos-ui/custom-elements.json";
 import classes from "@j_shelfwood/talos-ui/talos-classes.json";
@@ -19,8 +20,12 @@ export type WrittenAs =
   | { kind: "modifier"; block: string }
   | { kind: "text"; selector?: string };
 
-/** A numeric bound: a number, or the name of an attribute whose current value is the bound. */
-export type Bound = number | { attr: string };
+/**
+ * A numeric bound: a number, or another attribute of the same element whose
+ * current value is the bound, with `fallback` (that attribute's default, else
+ * its own range bound on the same side) while it is unset or not a number.
+ */
+export type Bound = number | { attr: string; fallback?: number };
 
 export interface Option {
   value: string;
@@ -36,108 +41,76 @@ export interface Setting {
   writtenAs: WrittenAs;
   /** `choice`: the allowed values. An option whose value is `""` is "absent". */
   options?: Option[];
+  /** `choice` from `boolean | "a"`: the option that writes the bare attribute. */
+  bare?: string;
   /** `number`: a known range turns the control into a slider. */
-  range?: { min: Bound; max: Bound; step?: number };
+  range?: { min: Bound; max: Bound; step: number };
+  /** `number`: named string values the attribute also takes (`number | "auto"`). */
+  specials?: Option[];
   /** Value when the attribute or class is absent; `null` = absent means "not set". */
   default: string | null;
   description?: string;
 }
 
-/** A manifest attribute as the package ships it, every field optional. */
+/** A manifest attribute as the package ships it. */
 interface ManifestAttribute {
   name: string;
   type?: { text?: string };
   default?: string;
   description?: string;
-  [extension: string]: unknown;
+  "x-talos-range"?: { min: number | string; max: number | string; step: number };
 }
-
-/**
- * The 0.13 instrument contract (talos docs/specs/0.13-instrument-contract.md):
- * the shared attributes the manifest types as plain `string` today. Used only
- * where the manifest itself gives no union or boolean.
- */
-const CONTRACT: Record<string, { kind: SettingKind; options?: string[] }> = {
-  static: { kind: "switch" },
-  state: { kind: "choice", options: ["", "live", "loading", "stale", "offline", "unknown"] },
-  format: { kind: "choice", options: ["", "number", "compact", "percent", "bytes", "duration", "currency"] },
-  precision: { kind: "number" },
-  duration: { kind: "number" },
-  "stale-after": { kind: "number" },
-};
-
-/**
- * What each shared instrument-contract attribute does; the manifest carries no
- * per-element description for these.
- */
-export const CONTRACT_DESCRIPTIONS: Record<string, string> = {
-  format: "number | compact | percent | bytes | duration | currency; the readout's number format",
-  precision: "fraction digits of the formatted value",
-  currency: "ISO 4217 code when format=currency",
-  locale: "BCP 47 locale for formatting; defaults to the page locale",
-  state: "live | loading | stale | offline | unknown; sets data-state on the host",
-  "updated-at": "time of the last sample (ISO or epoch ms); drives the age caption",
-  "stale-after": "seconds after updated-at at which the element reads stale",
-  static: "boolean; turns motion off for this element only",
-  duration: "transition length in ms",
-  label: "caption and accessible name",
-};
-
-/** Attributes bounded by the element's own domain when it has `min` and `max`. */
-const IN_DOMAIN = new Set(["value", "warn", "crit", "low", "high", "setpoint", "target"]);
 
 const unquote = (s: string) => s.trim().replace(/^(['"`])(.*)\1$/, "$2");
-
-/** `"a" | "b"` (quoted string literals only) → ["a", "b"]; anything else → null. */
-function unionOf(text: string | undefined): string[] | null {
-  if (!text || !text.includes("|")) return null;
-  const parts = text.split("|").map((p) => p.trim());
-  if (!parts.every((p) => /^(['"`]).*\1$/.test(p) || p === "undefined" || p === "null")) return null;
-  return parts.filter((p) => p !== "undefined" && p !== "null").map(unquote);
-}
-
-function rangeOf(a: ManifestAttribute): Setting["range"] | undefined {
-  const r = (a["x-talos-range"] ?? a.range) as { min?: number; max?: number; step?: number } | undefined;
-  if (r && typeof r.min === "number" && typeof r.max === "number") return { min: r.min, max: r.max, step: r.step };
-  return undefined;
-}
+const isLiteral = (p: string) => /^(['"`]).*\1$/.test(p);
 
 const labelFor = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
 
-const optionLabel = (v: string) => (v === "" ? "Default" : labelFor(v));
+const option = (v: string): Option => ({ value: v, label: v === "" ? "Default" : labelFor(v) });
+
+/**
+ * One end of an `x-talos-range`. A string names another attribute: the
+ * control reads that attribute's live value, else its default, else its own
+ * range bound on the same side.
+ */
+function boundOf(b: number | string, side: "min" | "max", attrs: Map<string, ManifestAttribute>): Bound {
+  if (typeof b === "number") return b;
+  const ref = attrs.get(b);
+  const def = Number(ref?.default);
+  const own = ref?.["x-talos-range"]?.[side];
+  const fallback = ref?.default !== undefined && Number.isFinite(def) ? def : typeof own === "number" ? own : undefined;
+  return { attr: b, fallback };
+}
 
 /** The one place that reads manifest attribute fields. */
-function readAttribute(a: ManifestAttribute, siblings: Set<string>): Setting {
-  const text = a.type?.text?.trim();
-  const union = unionOf(text);
-  const contract = CONTRACT[a.name];
+function readAttribute(a: ManifestAttribute, attrs: Map<string, ManifestAttribute>): Setting {
+  const parts = (a.type?.text ?? "string").split("|").map((p) => p.trim());
+  const literals = parts.filter(isLiteral).map(unquote);
   const rawDefault = a.default === undefined ? null : unquote(String(a.default));
+  const r = a["x-talos-range"];
   const base = {
     name: a.name,
     label: labelFor(a.name),
     writtenAs: { kind: "attribute", attr: a.name } as WrittenAs,
-    description: a.description ?? CONTRACT_DESCRIPTIONS[a.name],
+    description: a.description,
   };
-  if (text === "boolean" || (!union && contract?.kind === "switch")) {
-    return { ...base, kind: "switch", default: null };
+  if (parts.includes("boolean")) {
+    if (!literals.length) return { ...base, kind: "switch", default: null };
+    const bare = literals.includes("on") ? "present" : "on";
+    return { ...base, kind: "choice", options: ["", bare, ...literals].map(option), bare, default: "" };
   }
-  const values = union ?? contract?.options;
-  if (values) {
-    const opts = rawDefault !== null && !values.includes(rawDefault) ? [rawDefault, ...values] : values;
+  if (parts.includes("number") || r) {
     return {
       ...base,
-      kind: "choice",
-      options: opts.map((v) => ({ value: v, label: optionLabel(v) })),
-      default: rawDefault ?? (opts.includes("") ? "" : null),
+      kind: "number",
+      range: r && { min: boundOf(r.min, "min", attrs), max: boundOf(r.max, "max", attrs), step: r.step },
+      specials: literals.length ? literals.map(option) : undefined,
+      default: rawDefault,
     };
   }
-  if (text === "number" || contract?.kind === "number") {
-    const range =
-      rangeOf(a) ??
-      (IN_DOMAIN.has(a.name) && siblings.has("min") && siblings.has("max")
-        ? { min: { attr: "min" }, max: { attr: "max" } }
-        : undefined);
-    return { ...base, kind: "number", range, default: rawDefault };
+  if (literals.length) {
+    const values = rawDefault === null ? ["", ...literals] : literals.includes(rawDefault) ? literals : [rawDefault, ...literals];
+    return { ...base, kind: "choice", options: values.map(option), default: rawDefault ?? "" };
   }
   return { ...base, kind: "text", default: rawDefault };
 }
@@ -157,9 +130,12 @@ export function declarationOf(tag: string): Declaration {
 /** One setting per observed attribute of a custom element, in manifest order. */
 export function elementSettings(tag: string): Setting[] {
   const attrs = declarationOf(tag).attributes ?? [];
-  const names = new Set(attrs.map((a) => a.name));
-  return attrs.map((a) => readAttribute(a, names));
+  const byName = new Map(attrs.map((a) => [a.name, a]));
+  return attrs.map((a) => readAttribute(a, byName));
 }
+
+/** Whether `name` is a custom element in the manifest (else it is a CSS block). */
+export const isElement = (name: string) => declarations.some((d) => d.tagName === name);
 
 const SIZES = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"];
 
@@ -239,12 +215,14 @@ export function blockSettings(block: string, hints: BlockHints = {}): Setting[] 
   return settings;
 }
 
-/** What a workbench page declares about its component: the site-owned part of the scenario. */
-export interface Workbench {
-  /** Custom element tag; or */
-  tag?: string;
-  /** CSS block name from talos-classes.json (e.g. "talos-button"). */
-  block?: string;
+/**
+ * The site-owned half of a workbench, one module per component under
+ * `scenarios/<tag-or-block>.ts`: which settings to surface first, labels,
+ * the scene the element sits in. Everything typed comes from the manifests.
+ */
+export interface Scenario {
+  /** Astro component the stage renders; its target element carries `data-sandbox-target`. */
+  scene?: (props: Record<string, never>) => unknown;
   /** Exclusive modifier groups, attributes and text for a CSS block. */
   hints?: BlockHints;
   /** Settings shown first, in this order; the rest sit under "More settings". */
@@ -255,8 +233,15 @@ export interface Workbench {
   labels?: Record<string, string>;
   /** Plain-language "what it does", by setting name, where the manifest has none. */
   describe?: Record<string, string>;
-  /** Attributes the live-driver feed writes; adds the "Live data" switch. */
-  feed?: string[];
+  /** Drive the stage with the live-driver feed; on by default for an element the driver knows. */
+  live?: boolean;
+}
+
+/** A scenario bound to its component: a custom element tag or a CSS block name. */
+export interface Workbench extends Scenario {
+  tag?: string;
+  /** CSS block name from talos-classes.json (e.g. "talos-button"). */
+  block?: string;
 }
 
 /** The settings of one workbench: what the panel renders and the Settings table lists. */
@@ -271,13 +256,16 @@ export function workbenchSettings(w: Workbench): Setting[] {
 export function takes(s: Setting): string {
   if (s.kind === "switch") return "on or off";
   if (s.kind === "choice") {
-    const values = (s.options ?? []).filter((o) => o.value !== "").map((o) => o.value).join(", ");
+    const values = (s.options ?? [])
+      .filter((o) => o.value !== "")
+      .map((o) => (o.value === s.bare ? "the bare attribute" : o.value))
+      .join(", ");
     return s.options?.some((o) => o.value === "") ? `${values}, or none` : values;
   }
   if (s.kind === "number") {
-    if (!s.range) return "a number";
     const b = (x: Bound) => (typeof x === "number" ? String(x) : x.attr);
-    return `${b(s.range.min)} to ${b(s.range.max)}`;
+    const numbers = s.range ? `${b(s.range.min)} to ${b(s.range.max)}` : "a number";
+    return s.specials ? `${numbers}, or ${s.specials.map((o) => o.value).join(", ")}` : numbers;
   }
   return "text";
 }

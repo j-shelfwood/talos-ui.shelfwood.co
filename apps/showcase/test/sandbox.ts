@@ -1,12 +1,14 @@
 /**
  * Browser check of the component workbench against a served build.
  *
- * Gauge: three controls of three kinds (switch, slider, number field) write
- * their attributes on the live element; the code pane shows only non-default
- * settings; the URL holds exactly the changed settings; loading that URL
- * restores them; Reset clears them. Button: the style toggle writes its
- * modifier class. Screenshots of both pages at desktop and phone width go to
- * SHOTS when set.
+ * Gauge: the arc and size are sliders with the manifest's `x-talos-range`;
+ * a switch, two sliders and a choice write their attributes on the live
+ * element (the choice a value of the manifest's union type); warn's slider is
+ * bounded by max (a named range bound) and follows a change of max; the code
+ * pane shows only non-default settings; the URL holds exactly the changed
+ * settings; loading that URL restores them; Reset clears them. Button: the
+ * style toggle writes its modifier class. Screenshots of both pages at desktop
+ * and phone width go to SHOTS when set.
  *
  * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun test/sandbox.ts
  * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; SHOTS=/tmp/dir for screenshots)
@@ -33,29 +35,57 @@ const target = (page: Page) => page.locator("[data-sandbox-target]");
 const code = (page: Page) => page.locator("[data-sandbox-code]").textContent();
 const params = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams);
 
-// --- gauge: change three controls --------------------------------------------
+const rangeOf = (page: Page, name: string) =>
+  page.locator(`input[type="range"][data-setting="${name}"]`).evaluate((i: HTMLInputElement) => [i.min, i.max, i.step]);
+
+// --- gauge: manifest ranges ---------------------------------------------------
 const gauge = await open("/docs/instruments/gauge/");
 assert.deepEqual(params(gauge), {}, "a fresh page has no settings in its URL");
 assert.equal(await gauge.locator("[data-sandbox-feed]").isChecked(), true, "the live feed starts on");
+assert.deepEqual(await rangeOf(gauge, "sweep"), ["180", "300", "10"], "arc is a slider over the manifest range");
+assert.deepEqual(await rangeOf(gauge, "size"), ["48", "320", "8"], "size is a slider over the manifest range");
 
+// --- a named range bound: warn runs min..max and follows max -------------------
+assert.deepEqual(await rangeOf(gauge, "warn"), ["0", "100", "1"], "warn is bounded by min and max (their defaults)");
+await gauge.locator(".sandbox__more > summary").click();
+await gauge.locator('[data-setting="max"]').fill("150");
+assert.equal(await target(gauge).getAttribute("max"), "150", "slider writes max");
+assert.deepEqual(await rangeOf(gauge, "warn"), ["0", "150", "1"], "warn's slider follows max");
+await gauge.locator("[data-sandbox-reset]").click();
+assert.deepEqual(await rangeOf(gauge, "warn"), ["0", "100", "1"], "Reset puts warn's bound back");
+
+// --- gauge: change four controls ---------------------------------------------
 await gauge.locator('[data-setting="invert"]').check();
 await gauge.locator('[data-setting="warn"]').fill("55");
-const sweep = gauge.locator('[data-setting="sweep"] input');
-await sweep.fill("200");
-await sweep.press("Enter");
+await gauge.locator('[data-setting="sweep"]').fill("200");
+const state = gauge.locator('[data-setting="state"]');
+await state.click();
+await state.getByRole("option", { name: "Stale" }).click();
 
 assert.equal(await target(gauge).getAttribute("invert"), "", "switch writes the boolean attribute");
 assert.equal(await target(gauge).getAttribute("warn"), "55", "slider writes warn");
-assert.equal(await target(gauge).getAttribute("sweep"), "200", "number field writes sweep");
+assert.equal(await target(gauge).getAttribute("sweep"), "200", "slider writes sweep");
+assert.equal(await target(gauge).getAttribute("state"), "stale", "choice writes a value of the union type");
 
 const html = (await code(gauge))!;
-for (const part of [" invert", 'warn="55"', 'sweep="200"', 'crit="90"', 'label="cpu"', 'size="180"']) {
+for (const part of [" invert", 'warn="55"', 'sweep="200"', 'state="stale"', 'crit="90"', 'label="cpu"', 'size="180"']) {
   assert.ok(html.includes(part), `code pane has ${part}: ${html}`);
 }
-for (const absent of ["min=", "max=", "state=", "static", "format="]) {
+for (const absent of ["min=", "max=", "static", "format="]) {
   assert.ok(!html.includes(absent), `code pane leaves out default ${absent}: ${html}`);
 }
-assert.deepEqual(params(gauge), { invert: "1", warn: "55", sweep: "200" }, "URL holds only the changed settings (the fed value stays out)");
+assert.deepEqual(
+  params(gauge),
+  { invert: "1", warn: "55", sweep: "200", state: "stale" },
+  "URL holds only the changed settings (the fed value stays out)",
+);
+
+// --- choosing the union's default writes nothing ------------------------------
+await state.click();
+await state.getByRole("option", { name: "Live" }).click();
+assert.equal(await target(gauge).getAttribute("state"), null, "the default value removes the attribute");
+await state.click();
+await state.getByRole("option", { name: "Stale" }).click();
 
 // --- the URL restores the state ----------------------------------------------
 const shared = gauge.url();
@@ -65,7 +95,9 @@ assert.equal(await target(restored).getAttribute("warn"), "55");
 assert.equal(await target(restored).getAttribute("sweep"), "200");
 assert.equal(await restored.locator('[data-setting="invert"]').isChecked(), true, "switch reflects the URL");
 assert.equal(await restored.locator('[data-setting="warn"]').inputValue(), "55", "slider reflects the URL");
-assert.equal(await restored.locator('[data-setting="sweep"]').getAttribute("value"), "200", "number field reflects the URL");
+assert.equal(await restored.locator('[data-setting="sweep"]').inputValue(), "200", "sweep slider reflects the URL");
+assert.equal(await target(restored).getAttribute("state"), "stale");
+assert.equal(await restored.locator('[data-setting="state"]').getAttribute("value"), "stale", "choice reflects the URL");
 assert.equal(await restored.locator("[data-sandbox-link]").getAttribute("value"), shared, "copy link carries the settings");
 
 // --- Reset --------------------------------------------------------------------
@@ -73,6 +105,7 @@ await restored.locator("[data-sandbox-reset]").click();
 assert.equal(await target(restored).getAttribute("invert"), null);
 assert.equal(await target(restored).getAttribute("warn"), "70");
 assert.equal(await target(restored).getAttribute("sweep"), null);
+assert.equal(await target(restored).getAttribute("state"), null);
 assert.deepEqual(params(restored), {}, "Reset clears the URL");
 
 // --- a control on the fed attribute stops the feed ----------------------------
@@ -108,4 +141,4 @@ if (SHOTS) {
 
 assert.deepEqual(errors, [], "no page errors");
 await browser.close();
-console.log("sandbox: gauge controls, code, URL, restore, reset, feed; button modifier: ok");
+console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier: ok");

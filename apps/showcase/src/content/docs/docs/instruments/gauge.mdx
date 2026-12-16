@@ -1,22 +1,12 @@
 ---
 title: Gauge
+workbench: talos-gauge
 description: Radial gauge that renders a value's meaning — needle is the value, arc colour is the threshold band it falls in.
 ---
 
-import Sandbox from "../../../../components/sandbox/Sandbox.astro";
-import TunePanel from "../../../../components/tune/TunePanel.astro";
-import SettingsTable from "../../../../components/sandbox/SettingsTable.astro";
 import Variants from "../../../../components/sandbox/Variants.astro";
-import GaugeScene from "../../../../components/sandbox/scenes/GaugeScene.astro";
-import { gauge } from "../../../../components/sandbox/scenarios";
 import Demo from "../../../../components/Demo.astro";
 import StatesGallery from "../../../../components/StatesGallery.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
-
-<Sandbox {...gauge}>
-  <GaugeScene />
-  <TunePanel slot="every-component" />
-</Sandbox>
 
 ## States
 
@@ -97,9 +87,3 @@ and the needle keep-out all scale from it, so the gauge stays legible at any siz
 All attributes are reactive — re-set any of them and the gauge re-renders.
 Exposes `role="meter"` with live `aria-valuenow`/`min`/`max`. Shares its band
 model (`warn`/`crit`/`invert`) with [`<talos-meter>`](/docs/instruments/meter/).
-
-## Settings
-
-<SettingsTable {...gauge} />
-
-<ElementApi tag="talos-gauge" attributes={false} />
