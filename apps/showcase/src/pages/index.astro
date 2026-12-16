@@ -8,6 +8,8 @@ import "@j_shelfwood/talos-ui/all.css";
 import Meta from "../components/Meta.astro";
 import FontPreload from "../components/FontPreload.astro";
 import { talosVersion } from "../talos-version";
+import TuneBoot from "../components/tune/TuneBoot.astro";
+import TunePanel from "../components/tune/TunePanel.astro";
 
 const title = "Talos UI — interfaces that visualise a running system";
 const description =
@@ -24,6 +26,7 @@ const description =
     <meta name="description" content={description} />
     <Meta title={title} description={description} />
     <FontPreload />
+    <TuneBoot />
     <style>
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }
@@ -126,6 +129,7 @@ const description =
       .lede { max-width: 48ch; color: var(--talos-muted-foreground); font-size: calc(clamp(1rem,1.3vw,1.18rem) * var(--talos-type-scale)); line-height: 1.6; }
       .scene-title { font-size: var(--talos-text-xs); text-transform: uppercase; letter-spacing: var(--talos-tracking-hud); color: var(--talos-text-tertiary, var(--talos-muted-foreground)); }
       .center { text-align: center; }
+      .hero-tune { margin-top: 1.5rem; max-width: 100%; }
       .row { display:flex; gap:2.5rem; flex-wrap:wrap; align-items:center; justify-content:center; }
       .cta { display:inline-flex; gap:.9rem; margin-top:1.5rem; flex-wrap:wrap; justify-content:center; }
       .cta a { display:inline-flex; align-items:center; padding:.6rem 1.2rem; font-size:var(--talos-text-sm); text-transform:uppercase; letter-spacing:.06em; text-decoration:none; border:1px solid var(--talos-edge-default); color:var(--talos-foreground); transition:border-color .18s, background .18s; clip-path: polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%); }
@@ -402,6 +406,7 @@ const description =
           <span class="eyebrow">// @j_shelfwood/talos-ui — v{talosVersion} · CORE://TALOS-1</span>
           <h1 class="display">Interfaces that<br />visualise a<br />running system</h1>
           <p class="lede">This page is a reactor console — and the reactor is the page itself. Every gauge, trend and meter ahead is bound to a <em>real</em> signal of this tab, read as a core vital. Scroll to run it.</p>
+          <div class="hero-tune"><TunePanel variant="bar" title="Tune every component" /></div>
         </section>
 
         <!-- 1 — CORE CONSOLE. Not three cards in the void — one zoned reactor
