@@ -3,14 +3,17 @@
 // pinned package's Custom Elements Manifest, so the tables cannot drift from
 // the installed version. Sections with no entries are omitted.
 import manifest from "@j_shelfwood/talos-ui/custom-elements.json";
+import { CONTRACT_DESCRIPTIONS } from "./sandbox/schema";
 
 interface Props {
   /** The element's tag name, e.g. "talos-gauge". */
   tag: string;
   /** Also list the --talos-* custom properties the element reads. */
   cssProperties?: boolean;
+  /** Show the attribute table; a workbench page lists attributes in its Settings table instead. */
+  attributes?: boolean;
 }
-const { tag, cssProperties = false } = Astro.props;
+const { tag, cssProperties = false, attributes: showAttributes = true } = Astro.props;
 
 type Named = { name: string; description?: string; default?: string; type?: { text?: string } };
 const decl = (manifest as any).modules
@@ -18,24 +21,9 @@ const decl = (manifest as any).modules
   .find((d: any) => d.tagName === tag);
 if (!decl) throw new Error(`ElementApi: ${tag} is not in custom-elements.json`);
 
-// The instrument-contract attributes are shared across elements and carry no
-// per-element description in the manifest; describe them once here.
-const contract: Record<string, string> = {
-  format: "number | compact | percent | bytes | duration | currency; the readout's number format",
-  precision: "fraction digits of the formatted value",
-  currency: "ISO 4217 code when format=currency",
-  locale: "BCP 47 locale for formatting; defaults to the page locale",
-  state: "live | loading | stale | offline | unknown; sets data-state on the host",
-  "updated-at": "time of the last sample (ISO or epoch ms); drives the age caption",
-  "stale-after": "seconds after updated-at at which the element reads stale",
-  static: "boolean; turns motion off for this element only",
-  duration: "transition length in ms",
-  label: "caption and accessible name",
-};
-
 const attributes: Named[] = (decl.attributes ?? []).map((a: Named) => ({
   ...a,
-  description: a.description ?? contract[a.name],
+  description: a.description ?? CONTRACT_DESCRIPTIONS[a.name],
 }));
 const members: Named[] = (decl.members ?? []).filter((m: any) => !m.privacy || m.privacy === "public");
 const events: Named[] = decl.events ?? [];
@@ -46,6 +34,7 @@ const contractHref = "/docs/instruments/contract/";
 ---
 
 <div class="element-api">
+  {showAttributes && (<>
   <h2 id="attributes">Attributes</h2>
   <p>
     Generated from <code>custom-elements.json</code> in the installed package.
@@ -65,6 +54,7 @@ const contractHref = "/docs/instruments/contract/";
       ))}
     </tbody>
   </table></div>
+  </>)}
 
   {members.length > 0 && (
     <>

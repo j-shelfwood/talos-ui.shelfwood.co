@@ -274,9 +274,10 @@ const drivers: Record<string, Driver> = {
 
 const SELECTOR = Object.keys(drivers).join(",");
 
-function start(root: HTMLElement) {
+/** Drive every instrument inside `root` while it is in view; returns the stop handle. */
+export function driveLive(root: HTMLElement): () => void {
   const targets = [...root.querySelectorAll<HTMLElement>(SELECTOR)];
-  if (!targets.length) return;
+  if (!targets.length) return () => {};
   let tick = 0;
   let timer: number | undefined;
   const step = () => {
@@ -296,9 +297,14 @@ function start(root: HTMLElement) {
   // instrument (an orbital with no nodes reads "0 NODES"); the timer only
   // runs while the demo is in view.
   step();
-  new IntersectionObserver((entries) => {
+  const io = new IntersectionObserver((entries) => {
     for (const e of entries) (e.isIntersecting ? run : stop)();
-  }).observe(root);
+  });
+  io.observe(root);
+  return () => {
+    io.disconnect();
+    stop();
+  };
 }
 
 export async function startLiveDemos() {
@@ -308,5 +314,5 @@ export async function startLiveDemos() {
   // instrument's own setters rather than shadowing them on the plain element.
   const names = new Set(roots.flatMap((r) => [...r.querySelectorAll(SELECTOR)].map((el) => el.localName)));
   await Promise.all([...names].map((n) => customElements.whenDefined(n)));
-  roots.forEach(start);
+  roots.forEach((r) => driveLive(r));
 }

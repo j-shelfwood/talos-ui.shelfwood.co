@@ -274,7 +274,14 @@ const COLUMNS: Column[] = [
   { key: "offline", title: "offline", cell: (row) => ({ ...held(row), state: "offline" }) },
 ];
 
-const cells = instruments.map((tag) => {
+interface Props {
+  /** One instrument's row only (a component page's States section). */
+  only?: string;
+}
+const { only } = Astro.props;
+if (only && !instruments.includes(only)) throw new Error(`StatesGallery: ${only} is not a gallery instrument`);
+
+const cells = instruments.filter((t) => !only || t === only).map((tag) => {
   const row = ROWS[tag];
   return {
     tag,
@@ -316,9 +323,11 @@ const cells = instruments.map((tag) => {
       </tbody>
     </table>
   </div>
+{!only && (
   <p class="states__skipped">
     Not in the gallery (no <code>stale-after</code> attribute in the manifest): {skipped.map((t, i) => <>{i > 0 && ", "}<code>{t}</code></>)}.
   </p>
+  )}
 </div>
 
 <script>
