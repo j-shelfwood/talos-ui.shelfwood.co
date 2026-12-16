@@ -1,5 +1,6 @@
 ---
-// Every instrument (a manifest element that takes the shared `state` attribute)
+// Every instrument (a manifest element that takes the shared data contract:
+// `state`, `updated-at`, `stale-after`)
 // in seven columns: three bands, then the four data states. Generated from the
 // table below; the instruments that take their data by property get it from the
 // bundled script, keyed by `data-fill` and `data-sample`. A manifest instrument
@@ -31,6 +32,112 @@ const range3 = (attr: string, a: string, b: string, c: string): Record<Band, Att
 const fed: Record<Band, Attrs> = { nominal: {}, warning: {}, critical: {} };
 
 const ROWS: Record<string, Row> = {
+  "talos-arc-picker": {
+    base: { size: "88", warn: "60", crit: "85", unit: "%" },
+    bands: range3("value", "34", "72", "93"),
+    note: "an input with bands",
+  },
+  "talos-bars": {
+    base: { warn: "60", crit: "85", static: "", style: "width:170px" },
+    bands: fed,
+    fill: true,
+    note: "per-bar band",
+  },
+  "talos-chart": {
+    base: { min: "0", max: "100", warn: "60", crit: "85", width: "170", height: "70", static: "" },
+    bands: range3("data", "40 44 38 35 33 34", "40 48 55 61 66 70", "50 62 70 78 88 93"),
+    note: "band on the last point",
+  },
+  "talos-horizon": {
+    base: { bands: "3", width: "170", "row-height": "18" },
+    bands: fed,
+    fill: true,
+    note: "no bands: folds",
+  },
+  "talos-journey": {
+    base: { current: "1", progress: "0.5", orientation: "vertical", static: "", style: "width:170px" },
+    bands: fed,
+    fill: true,
+    note: "current stage's band",
+  },
+  "talos-multiples": {
+    base: { min: "0", max: "100", warn: "60", crit: "85", columns: "2", height: "36", style: "width:170px" },
+    bands: fed,
+    fill: true,
+    note: "band per cell",
+  },
+  "talos-ribbon": {
+    base: { static: "", style: "width:170px" },
+    bands: fed,
+    fill: true,
+    note: "no bands: ranks",
+  },
+  "talos-ridge": {
+    base: { min: "0", max: "100", width: "170", "row-height": "22" },
+    bands: fed,
+    fill: true,
+    note: "no bands: distributions",
+  },
+  "talos-rings": {
+    base: { max: "100", warn: "60", crit: "85", static: "", style: "width:150px" },
+    bands: fed,
+    fill: true,
+    note: "per-ring band",
+  },
+  "talos-scatter": {
+    base: { min: "0", max: "100", "x-min": "0", "x-max": "100", width: "170", height: "110" },
+    bands: fed,
+    fill: true,
+    note: "no bands: two measures",
+  },
+  "talos-seat-map": {
+    base: { rows: "3", cols: "4", taken: "A2 C3" },
+    bands: range3("value", "B1", "B1", "B1"),
+    note: "no bands: a choice",
+  },
+  "talos-share": {
+    base: { shape: "donut", max: "100", warn: "60", crit: "85", static: "", style: "width:120px" },
+    bands: range3("value", "34", "72", "93"),
+  },
+  "talos-slope": {
+    base: { width: "170", height: "110" },
+    bands: fed,
+    fill: true,
+    note: "no bands: moves",
+  },
+  "talos-stat-chart": {
+    base: { min: "0", max: "100", warn: "60", crit: "85", unit: "%", static: "" },
+    bands: range3("data", "40 44 38 35 33 34", "40 48 55 61 66 70", "50 62 70 78 88 93"),
+    note: "band on the last point",
+  },
+  "talos-sunburst": {
+    base: { static: "", style: "width:140px" },
+    bands: fed,
+    fill: true,
+    note: "no bands: a hierarchy",
+  },
+  "talos-swarm": {
+    base: { min: "0", max: "100", width: "170", height: "60" },
+    bands: range3("data", "12 30 34 41 45 52 58 63 70", "12 30 34 41 45 52 58 63 70", "12 30 34 41 45 52 58 63 70"),
+    note: "no bands: a spread",
+  },
+  "talos-treemap": {
+    base: { warn: "60", crit: "85", static: "", style: "width:170px;height:100px" },
+    bands: fed,
+    fill: true,
+    note: "per-tile band",
+  },
+  "talos-waterfall": {
+    base: { warn: "60", crit: "85", static: "", style: "width:170px" },
+    bands: fed,
+    fill: true,
+    note: "band on the total",
+  },
+  "talos-world-clock": {
+    base: { zones: "Europe/Amsterdam Asia/Tokyo", value: "1797422400000" },
+    bands: range3("value", "1797422400000", "1797422400000", "1797422400000"),
+    note: "no bands: one time",
+  },
   "talos-compass": {
     base: { size: "96", target: "90", warn: "20", crit: "45", label: "hdg", static: "" },
     bands: range3("heading", "96", "122", "160"),
@@ -146,7 +253,7 @@ const ROWS: Record<string, Row> = {
 
 const decls: any[] = (manifest as any).modules.flatMap((m: any) => m.declarations ?? []);
 const instruments: string[] = decls
-  .filter((d) => d.tagName && (d.attributes ?? []).some((a: any) => a.name === "state"))
+  .filter((d) => d.tagName && (d.attributes ?? []).some((a: any) => a.name === "stale-after"))
   .map((d) => d.tagName as string)
   .sort();
 const skipped: string[] = decls
@@ -210,7 +317,7 @@ const cells = instruments.map((tag) => {
     </table>
   </div>
   <p class="states__skipped">
-    Not in the gallery (no <code>state</code> attribute in the manifest): {skipped.map((t, i) => <>{i > 0 && ", "}<code>{t}</code></>)}.
+    Not in the gallery (no <code>stale-after</code> attribute in the manifest): {skipped.map((t, i) => <>{i > 0 && ", "}<code>{t}</code></>)}.
   </p>
 </div>
 
@@ -239,7 +346,40 @@ const cells = instruments.map((tag) => {
     });
 
   type Fill = (el: any, band: Band) => void;
+  const CATS = ["api", "db", "cache", "queue"];
+  /** Category values whose worst sits in `band`. */
+  const amounts = (band: Band) => CATS.map((label, i) => ({ label, value: i === 1 ? CENTRE[band] : 20 + i * 6 }));
+  const walkSeries = (seed: number, n = 12) => Array.from({ length: n }, (_, i) => Math.round(clamp(40 + (noise(i + seed) - 0.5) * 50)));
   const FILLS: Record<string, Fill> = {
+    "talos-bars": (el, band) => (el.items = amounts(band)),
+    "talos-treemap": (el, band) => (el.items = amounts(band)),
+    "talos-rings": (el, band) => (el.items = amounts(band).slice(0, 3)),
+    "talos-waterfall": (el, band) => {
+      const total = CENTRE[band];
+      el.items = [{ label: "base", value: 20 }, { label: "load", value: total - 30 }, { label: "cache", value: 10 }, { label: "total", total: true }];
+    },
+    "talos-multiples": (el, band) => {
+      el.series = [
+        { label: "api", values: walkSeries(1, 8) },
+        { label: "db", values: [...walkSeries(2, 7), CENTRE[band]] },
+      ];
+    },
+    "talos-horizon": (el) => (el.series = [{ label: "api", values: walkSeries(3).map((v) => v - 40) }, { label: "db", values: walkSeries(4).map((v) => v - 40) }]),
+    "talos-slope": (el) => (el.series = [{ label: "api", values: [30, 55] }, { label: "db", values: [60, 42] }, { label: "edge", values: [45, 48] }]),
+    "talos-scatter": (el) => (el.series = [{ label: "hosts", points: CATS.map((_, i) => ({ x: 15 + i * 22, y: 20 + noise(i) * 60 })) }]),
+    "talos-ridge": (el) => (el.groups = [{ label: "eu", values: walkSeries(5, 30) }, { label: "us", values: walkSeries(6, 30).map((v) => v + 15) }]),
+    "talos-sunburst": (el) => (el.items = [{ label: "eu", children: [{ label: "api", value: 30 }, { label: "db", value: 20 }] }, { label: "us", value: 35 }]),
+    "talos-ribbon": (el) => {
+      el.categories = ["q1", "q2", "q3"];
+      el.series = [{ label: "api", values: [30, 45, 40] }, { label: "db", values: [40, 35, 50] }];
+    },
+    "talos-journey": (el, band) => {
+      el.stages = [
+        { label: "Queued", at: "2026-12-14T09:12:00Z" },
+        { label: "Running", at: "2026-12-15T21:40:00Z", severity: band === "nominal" ? undefined : band },
+        { label: "Done" },
+      ];
+    },
     "talos-histogram": (el, band) => {
       el.values = Array.from({ length: 160 }, (_, i) =>
         clamp(CENTRE[band] + (noise(i) + noise(i + 500) - 1) * 18),
