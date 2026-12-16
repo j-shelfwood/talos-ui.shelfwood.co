@@ -54,6 +54,45 @@ classes or Astro components. Then `bun --filter showcase check` and
 `bun run build`. A new CSS module needs a docs page and a `docs-nav.ts` entry
 to show on the site; `BaseLayout.astro` loads it through `all.css` already.
 
+## Component workbench pages
+
+A component page becomes a workbench (live stage, control panel, code pane,
+Settings table) with one frontmatter key. Code in
+`apps/showcase/src/components/sandbox/`.
+
+- **Controls come from the manifests.** A custom element's controls are typed
+  by `custom-elements.json` alone (`schema.ts` `readAttribute`): a union of
+  string literals is a choice, `boolean` a switch, `boolean | "x"` a choice
+  with the bare attribute, a number with `x-talos-range` a slider (a bound that
+  names another attribute, such as warn's `max`, follows that attribute live),
+  `number | "auto"` a slider plus a toggle of the named values. A missing or
+  wrong control is fixed in the talos package's docblock, never in the site.
+  CSS blocks (`talos-classes.json`) carry no types, so their scenario hints
+  name the exclusive groups, attributes and descriptions.
+- **Scenarios** are one module per component:
+  `sandbox/scenarios/<tag-or-block>.ts` (default export `satisfies Scenario`:
+  `scene`, `surface`, `labels`, `omit`, `describe`, `hints`, `live`), plus an
+  optional `<tag-or-block>.scene.astro` it imports, whose target element
+  carries `data-sandbox-target`. `scenarios/index.ts` discovers them by file
+  name. Without a file the stage is the bare element at its defaults; an
+  element `live-driver.ts` knows runs its live feed behind "Live data".
+
+Converting one page (`src/content/docs/docs/<group>/<page>.mdx`):
+
+1. Add `workbench: <tag or block>` to the frontmatter, e.g.
+   `workbench: talos-meter` or `workbench: talos-badge`.
+2. Delete the page's own `<Sandbox>`, `<SettingsTable>`, `<ElementApi>` and any
+   attribute table, with their imports: `WorkbenchPage.astro` renders the
+   stage on top and `## Settings` plus the element API after the body.
+3. Order the body `## States` (instruments: `<StatesGallery only="<tag>" />`;
+   blocks: a `<Variants>` row of states), `## Variants` (`<Variants>`),
+   `## How to use it` (the existing prose and demos). A class reference table
+   stays as its own `## Classes` section at the end of the body.
+4. Optional, in its own file: `sandbox/scenarios/<tag-or-block>.ts` with a
+   scene, the settings to surface first and plain-language labels.
+5. `bun --filter showcase check`, `bun run build`, then open the page at 1280
+   and 430 px.
+
 ## Deployment — Coolify (live Coolify state is the source of truth)
 
 The live site is a **standalone Coolify application** on the
