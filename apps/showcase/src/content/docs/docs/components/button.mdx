@@ -3,7 +3,54 @@ title: Button
 description: Chamfered HUD action with a bottom-right cut; variants shift emphasis through edge + fill, not colour.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Sandbox from "../../../../components/sandbox/Sandbox.astro";
+import SettingsTable from "../../../../components/sandbox/SettingsTable.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import ButtonScene from "../../../../components/sandbox/scenes/ButtonScene.astro";
+import { button } from "../../../../components/sandbox/scenarios";
+
+<Sandbox {...button}>
+  <ButtonScene />
+</Sandbox>
+
+## States
+
+<Variants
+  as="button"
+  corner="state"
+  base={{ type: "button", class: "talos-button talos-button--ghost" }}
+  html='<span class="talos-button__label">Deploy</span>'
+  rows={[{ label: "ghost", attrs: {} }]}
+  cols={[
+    { label: "ready", attrs: {} },
+    { label: "working", attrs: { class: "talos-button--loading" } },
+    { label: "pressed", attrs: { "aria-pressed": "true" } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="button"
+  corner="style"
+  base={{ type: "button", class: "talos-button" }}
+  html='<span class="talos-button__label">Deploy</span>'
+  rows={[
+    { label: "primary", attrs: {} },
+    { label: "secondary", attrs: { class: "talos-button--secondary" } },
+    { label: "ghost", attrs: { class: "talos-button--ghost" } },
+    { label: "solid", attrs: { class: "talos-button--solid" } },
+  ]}
+  cols={[
+    { label: "xs", attrs: { class: "talos-button--xs" } },
+    { label: "sm", attrs: { class: "talos-button--sm" } },
+    { label: "md", attrs: {} },
+    { label: "lg", attrs: { class: "talos-button--lg" } },
+  ]}
+/>
+
+## How to use it
 
 `.talos-button` is the chamfered call-to-action. It rides the
 [chamfer engine](/docs/components/chamfer/): a real 1px border and a `clip-path`
@@ -13,22 +60,7 @@ monochrome — variants move the edge brightness and fill, never the hue — so 
 button reads its weight from contrast, not colour. Render `<a>` when it links,
 `<button>` when it acts.
 
-## Variants
-
-<Demo>
-  <a class="talos-button" href="#">
-    <span class="talos-button__label">Primary</span>
-  </a>
-  <button class="talos-button talos-button--secondary">
-    <span class="talos-button__label">Secondary</span>
-  </button>
-  <button class="talos-button talos-button--ghost">
-    <span class="talos-button__label">Ghost</span>
-  </button>
-  <button class="talos-button talos-button--solid">
-    <span class="talos-button__label">Solid</span>
-  </button>
-</Demo>
+### Styles
 
 ```html
 <a class="talos-button" href="#">…</a>
@@ -42,22 +74,7 @@ dims the edge for an alternative action; `--ghost` drops the fill to transparent
 for a tertiary, text-weight control that fills only on hover. `--solid` is the
 loud call to action: light fill, dark label.
 
-## Sizes
-
-<Demo>
-  <button class="talos-button talos-button--xs">
-    <span class="talos-button__label">Extra small</span>
-  </button>
-  <button class="talos-button talos-button--sm">
-    <span class="talos-button__label">Small</span>
-  </button>
-  <button class="talos-button">
-    <span class="talos-button__label">Medium</span>
-  </button>
-  <button class="talos-button talos-button--lg">
-    <span class="talos-button__label">Large</span>
-  </button>
-</Demo>
+### Sizes in markup
 
 ```html
 <button class="talos-button talos-button--xs">…</button>
@@ -71,13 +88,7 @@ Default (md) is `2.5rem` tall. `--xs` is `1.75rem`, the same height as a
 `--lg` grows to `3rem` with wider padding for a hero CTA. Combine one variant
 with one optional size: `talos-button talos-button--ghost talos-button--sm`.
 
-## Disabled
-
-<Demo>
-  <button class="talos-button" disabled>
-    <span class="talos-button__label">Locked</span>
-  </button>
-</Demo>
+### Disabled
 
 ```html
 <button class="talos-button" disabled>Locked</button>
@@ -85,19 +96,7 @@ with one optional size: `talos-button talos-button--ghost talos-button--sm`.
 
 `[disabled]` / `:disabled` dims to 0.5 and removes pointer events.
 
-## Selected
-
-<Demo>
-  <button class="talos-button talos-button--ghost" aria-pressed="true">
-    <span class="talos-button__label">Pressed</span>
-  </button>
-  <button class="talos-button talos-button--ghost" aria-pressed="false">
-    <span class="talos-button__label">Not pressed</span>
-  </button>
-  <a class="talos-button talos-button--ghost" href="#" aria-current="page">
-    <span class="talos-button__label">Current</span>
-  </a>
-</Demo>
+### Selected
 
 ```html
 <button class="talos-button talos-button--ghost" aria-pressed="true">Pressed</button>
@@ -108,7 +107,7 @@ with one optional size: `talos-button talos-button--ghost talos-button--sm`.
 (current-location links) recolour the edge and label to `--talos-accent`. The
 state lives on the ARIA attribute, so the markup and the look cannot disagree.
 
-## Markup
+### Markup
 
 `.talos-button` needs no child element: a bare `<a>` or `<button>` carries the
 cut. The optional `.talos-button__label` wraps content that mixes text and icons.
@@ -131,7 +130,11 @@ import Button from "@j_shelfwood/talos-ui/astro/Button.astro";
 only when they differ from the default; the slot always lands in
 `.talos-button__label`. Without `href` it renders a `<button>`.
 
-## Classes
+## Settings
+
+<SettingsTable {...button} />
+
+### Classes
 
 | Class | Kind | Effect |
 | --- | --- | --- |

@@ -1,0 +1,111 @@
+/**
+ * Browser check of the component workbench against a served build.
+ *
+ * Gauge: three controls of three kinds (switch, slider, number field) write
+ * their attributes on the live element; the code pane shows only non-default
+ * settings; the URL holds exactly the changed settings; loading that URL
+ * restores them; Reset clears them. Button: the style toggle writes its
+ * modifier class. Screenshots of both pages at desktop and phone width go to
+ * SHOTS when set.
+ *
+ * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun test/sandbox.ts
+ * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; SHOTS=/tmp/dir for screenshots)
+ */
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { chromium, type Page } from "playwright-core";
+
+const BASE = process.env.SANDBOX_BASE ?? "http://127.0.0.1:4881";
+const SHOTS = process.env.SHOTS;
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
+const errors: string[] = [];
+
+async function open(path: string, width = 1280): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  page.on("pageerror", (e) => errors.push(`${path}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && errors.push(`${path}: ${m.text()}`));
+  await page.goto(BASE + path);
+  await page.waitForFunction(() => !!customElements.get("talos-number-field") && !!document.querySelector("[data-sandbox-code]")?.textContent);
+  return page;
+}
+
+const target = (page: Page) => page.locator("[data-sandbox-target]");
+const code = (page: Page) => page.locator("[data-sandbox-code]").textContent();
+const params = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams);
+
+// --- gauge: change three controls --------------------------------------------
+const gauge = await open("/docs/instruments/gauge/");
+assert.deepEqual(params(gauge), {}, "a fresh page has no settings in its URL");
+assert.equal(await gauge.locator("[data-sandbox-feed]").isChecked(), true, "the live feed starts on");
+
+await gauge.locator('[data-setting="invert"]').check();
+await gauge.locator('[data-setting="warn"]').fill("55");
+const sweep = gauge.locator('[data-setting="sweep"] input');
+await sweep.fill("200");
+await sweep.press("Enter");
+
+assert.equal(await target(gauge).getAttribute("invert"), "", "switch writes the boolean attribute");
+assert.equal(await target(gauge).getAttribute("warn"), "55", "slider writes warn");
+assert.equal(await target(gauge).getAttribute("sweep"), "200", "number field writes sweep");
+
+const html = (await code(gauge))!;
+for (const part of [" invert", 'warn="55"', 'sweep="200"', 'crit="90"', 'label="cpu"', 'size="180"']) {
+  assert.ok(html.includes(part), `code pane has ${part}: ${html}`);
+}
+for (const absent of ["min=", "max=", "state=", "static", "format="]) {
+  assert.ok(!html.includes(absent), `code pane leaves out default ${absent}: ${html}`);
+}
+assert.deepEqual(params(gauge), { invert: "1", warn: "55", sweep: "200" }, "URL holds only the changed settings (the fed value stays out)");
+
+// --- the URL restores the state ----------------------------------------------
+const shared = gauge.url();
+const restored = await open(new URL(shared).pathname + new URL(shared).search);
+assert.equal(await target(restored).getAttribute("invert"), "");
+assert.equal(await target(restored).getAttribute("warn"), "55");
+assert.equal(await target(restored).getAttribute("sweep"), "200");
+assert.equal(await restored.locator('[data-setting="invert"]').isChecked(), true, "switch reflects the URL");
+assert.equal(await restored.locator('[data-setting="warn"]').inputValue(), "55", "slider reflects the URL");
+assert.equal(await restored.locator('[data-setting="sweep"]').getAttribute("value"), "200", "number field reflects the URL");
+assert.equal(await restored.locator("[data-sandbox-link]").getAttribute("value"), shared, "copy link carries the settings");
+
+// --- Reset --------------------------------------------------------------------
+await restored.locator("[data-sandbox-reset]").click();
+assert.equal(await target(restored).getAttribute("invert"), null);
+assert.equal(await target(restored).getAttribute("warn"), "70");
+assert.equal(await target(restored).getAttribute("sweep"), null);
+assert.deepEqual(params(restored), {}, "Reset clears the URL");
+
+// --- a control on the fed attribute stops the feed ----------------------------
+await restored.locator('[data-setting="value"]').fill("88");
+assert.equal(await restored.locator("[data-sandbox-feed]").isChecked(), false, "setting the reading stops the feed");
+await restored.waitForTimeout(2500);
+assert.equal(await target(restored).getAttribute("value"), "88", "the reading holds with the feed off");
+assert.deepEqual(params(restored), { value: "88" });
+
+// --- button: a CSS block -----------------------------------------------------
+const button = await open("/docs/components/button/");
+await button.locator('[data-setting="style"]').getByText("Ghost", { exact: true }).click();
+await button.locator('[data-setting="label"]').fill("Ship it");
+assert.ok((await target(button).getAttribute("class"))!.split(" ").includes("talos-button--ghost"), "toggle writes the modifier");
+const bhtml = (await code(button))!;
+assert.ok(bhtml.includes('class="talos-button talos-button--ghost"') && bhtml.includes("Ship it"), `button code: ${bhtml}`);
+assert.deepEqual(params(button), { label: "Ship it", style: "ghost" });
+assert.ok(!bhtml.includes("data-astro") && !bhtml.includes("data-sandbox"), `button code carries no build attributes: ${bhtml}`);
+
+// --- screenshots ----------------------------------------------------------------
+if (SHOTS) {
+  mkdirSync(SHOTS, { recursive: true });
+  for (const [name, path] of [["gauge", "/docs/instruments/gauge/"], ["button", "/docs/components/button/"]]) {
+    const desk = await open(path, 1280);
+    await desk.screenshot({ path: `${SHOTS}/${name}-desktop.png`, fullPage: true });
+    const phone = await open(path, 430);
+    await phone.screenshot({ path: `${SHOTS}/${name}-phone.png` });
+    await phone.locator("[data-sandbox-tune]").click();
+    await phone.waitForTimeout(400);
+    await phone.screenshot({ path: `${SHOTS}/${name}-phone-sheet.png` });
+  }
+}
+
+assert.deepEqual(errors, [], "no page errors");
+await browser.close();
+console.log("sandbox: gauge controls, code, URL, restore, reset, feed; button modifier: ok");

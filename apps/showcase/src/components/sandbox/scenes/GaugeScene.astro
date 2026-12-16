@@ -1,0 +1,55 @@
+---
+/**
+ * Gauge scenario: one host's CPU in a fleet console window, beside the memory
+ * and temperature readouts and the load trace it is read against. The gauge is
+ * the workbench target; the live feed drives every instrument in the window.
+ */
+---
+
+<section class="talos-window talos-chamfer scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">infra-02 · eu-west · compute</span>
+  </header>
+  <div class="talos-window__body scene__body">
+    <talos-gauge data-sandbox-target value="62" warn="70" crit="90" label="cpu" unit="%" size="180"></talos-gauge>
+    <div class="scene__side">
+      <talos-readout label="memory" value="48" warn="80" crit="92" unit="%"></talos-readout>
+      <talos-readout label="temp" value="61" min="20" max="100" warn="75" crit="88" unit="°C"></talos-readout>
+      <div class="scene__trace">
+        <span class="talos-eyebrow">load · 1m</span>
+        <talos-spark min="0" max="100" warn="70" crit="90" data="40,44,52,48,58,61,57,62"></talos-spark>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene {
+    width: min(100%, 34rem);
+  }
+  .scene__body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .scene__side {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .scene__trace {
+    display: grid;
+    gap: 0.35rem;
+  }
+  @media (max-width: 520px) {
+    .scene__body {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    .scene__side {
+      width: 100%;
+    }
+  }
+</style>

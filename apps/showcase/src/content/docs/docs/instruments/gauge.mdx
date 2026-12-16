@@ -3,9 +3,43 @@ title: Gauge
 description: Radial gauge that renders a value's meaning — needle is the value, arc colour is the threshold band it falls in.
 ---
 
+import Sandbox from "../../../../components/sandbox/Sandbox.astro";
+import SettingsTable from "../../../../components/sandbox/SettingsTable.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import GaugeScene from "../../../../components/sandbox/scenes/GaugeScene.astro";
+import { gauge } from "../../../../components/sandbox/scenarios";
 import Demo from "../../../../components/Demo.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 import ElementApi from "../../../../components/ElementApi.astro";
 
+<Sandbox {...gauge}>
+  <GaugeScene />
+</Sandbox>
+
+## States
+
+<StatesGallery only="talos-gauge" />
+
+## Variants
+
+<Variants
+  as="talos-gauge"
+  corner="sweep"
+  base={{ warn: "60", crit: "85", unit: "%", size: "120", static: true }}
+  rows={[
+    { label: "180°", attrs: { sweep: "180" } },
+    { label: "240°", attrs: { sweep: "240" } },
+    { label: "300°", attrs: { sweep: "300" } },
+  ]}
+  cols={[
+    { label: "nominal", attrs: { value: "42" } },
+    { label: "warning", attrs: { value: "74" } },
+    { label: "critical", attrs: { value: "92" } },
+    { label: "low is bad", attrs: { value: "32", warn: "40", crit: "20", invert: true } },
+  ]}
+/>
+
+## How to use it
 
 `<talos-gauge>` is a data-binding instrument: the needle angle *is* the value
 and the arc colour *is* the threshold band it lands in (nominal / warning /
@@ -13,17 +47,11 @@ critical). Colour is the state, not a decoration applied beside it — set
 `warn`/`crit` and a reading that crosses them recolours the arc, needle, hub and
 readout at once. Every attribute is reactive; re-setting `value` re-renders.
 
-## Default
+With no `warn`/`crit` the band is always nominal, so the arc stays in
+`--talos-success`. The `label` sets the caption under the dial; `unit` is
+appended to the readout.
 
-<Demo live code>
-  <talos-gauge value="62" label="cpu" unit="%"></talos-gauge>
-</Demo>
-
-Single-band gauge over the default `0–100` domain. With no `warn`/`crit` the band
-is always nominal, so the arc stays in `--talos-success`. The `label` sets the
-caption under the dial; `unit` is appended to the readout.
-
-## Bands — warning & critical
+### Bands — warning & critical
 
 <Demo code>
   <talos-gauge value="42" warn="60" crit="85" label="nominal" unit="%"></talos-gauge>
@@ -34,19 +62,17 @@ caption under the dial; `unit` is appended to the readout.
 Bands are inclusive-from: `value >= crit` → critical (`--talos-danger`); else
 `value >= warn` → warning (`--talos-warning`); else nominal (`--talos-success`).
 
-## Inverted — low is bad
-
-<Demo code>
-  <talos-gauge value="80" warn="40" crit="20" invert label="battery" unit="%"></talos-gauge>
-  <talos-gauge value="32" warn="40" crit="20" invert label="battery" unit="%"></talos-gauge>
-  <talos-gauge value="15" warn="40" crit="20" invert label="battery" unit="%"></talos-gauge>
-</Demo>
+### Inverted — low is bad
 
 `invert` flips the comparison: warning/critical trip when value *falls* to/below
 the threshold. For "low = bad" signals — battery, coolant reserve, frame rate,
 signal strength — a dangerously low reading reads red, no separate instrument.
 
-## Domain — custom min / max
+```html
+<talos-gauge value="15" warn="40" crit="20" invert label="battery" unit="%"></talos-gauge>
+```
+
+### Domain — custom min / max
 
 <Demo code>
   <talos-gauge value="3200" min="800" max="6000" warn="4500" crit="5400" label="rpm"></talos-gauge>
@@ -56,32 +82,22 @@ signal strength — a dangerously low reading reads red, no separate instrument.
 fraction is `(value − min) / (max − min)`; `warn`/`crit` are expressed in the
 same domain units.
 
-## Sweep — arc span
-
-<Demo code>
-  <talos-gauge value="62" sweep="180" label="180°" unit="%"></talos-gauge>
-  <talos-gauge value="62" sweep="240" label="240°" unit="%"></talos-gauge>
-  <talos-gauge value="62" sweep="300" label="300°" unit="%"></talos-gauge>
-</Demo>
+### Sweep and size
 
 `sweep` is the arc span in degrees, clamped to `180–300` (default `240`). The
 arc opens at the bottom and fills left→right across the top.
 
-## Size
-
-<Demo code>
-  <talos-gauge value="62" size="96" warn="60" crit="85" unit="%"></talos-gauge>
-  <talos-gauge value="62" size="160" warn="60" crit="85" unit="%"></talos-gauge>
-  <talos-gauge value="62" size="220" warn="60" crit="85" unit="%"></talos-gauge>
-</Demo>
-
 `size` is the px square of the dial (default `160`). Stroke, readout text, hub
 and the needle keep-out all scale from it, so the gauge stays legible at any size.
 
-## Behaviour
+### Behaviour
 
 All attributes are reactive — re-set any of them and the gauge re-renders.
 Exposes `role="meter"` with live `aria-valuenow`/`min`/`max`. Shares its band
 model (`warn`/`crit`/`invert`) with [`<talos-meter>`](/docs/instruments/meter/).
 
-<ElementApi tag="talos-gauge" />
+## Settings
+
+<SettingsTable {...gauge} />
+
+<ElementApi tag="talos-gauge" attributes={false} />

@@ -1,0 +1,45 @@
+---
+/**
+ * Button scenario: the confirm step of a production deploy, where the primary
+ * action sits beside a quiet cancel. The deploy button is the workbench target.
+ */
+---
+
+<section class="talos-window talos-chamfer scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">deploy · 4f2c1 → production</span>
+  </header>
+  <div class="talos-window__body scene__body">
+    <p class="scene__text">
+      Rolls 4f2c1 out to 12 hosts in eu-west, four at a time. Health checks gate each step; a failed
+      check stops the rollout and keeps the previous release serving.
+    </p>
+    <div class="scene__actions">
+      <button type="button" class="talos-button talos-button--ghost"><span class="talos-button__label">Cancel</span></button>
+      <button type="button" class="talos-button" data-sandbox-target><span class="talos-button__label">Deploy</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene {
+    width: min(100%, 30rem);
+  }
+  .scene__body {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .scene__text {
+    margin: 0;
+    font-size: var(--talos-text-sm);
+    line-height: 1.6;
+    color: var(--talos-text-secondary);
+  }
+  .scene__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+</style>
