@@ -4,6 +4,7 @@ description: Chamfered HUD action with a bottom-right cut; variants shift emphas
 ---
 
 import Sandbox from "../../../../components/sandbox/Sandbox.astro";
+import TunePanel from "../../../../components/tune/TunePanel.astro";
 import SettingsTable from "../../../../components/sandbox/SettingsTable.astro";
 import Variants from "../../../../components/sandbox/Variants.astro";
 import ButtonScene from "../../../../components/sandbox/scenes/ButtonScene.astro";
@@ -11,6 +12,7 @@ import { button } from "../../../../components/sandbox/scenarios";
 
 <Sandbox {...button}>
   <ButtonScene />
+  <TunePanel slot="every-component" />
 </Sandbox>
 
 ## States

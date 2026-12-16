@@ -4,6 +4,7 @@ description: Radial gauge that renders a value's meaning — needle is the value
 ---
 
 import Sandbox from "../../../../components/sandbox/Sandbox.astro";
+import TunePanel from "../../../../components/tune/TunePanel.astro";
 import SettingsTable from "../../../../components/sandbox/SettingsTable.astro";
 import Variants from "../../../../components/sandbox/Variants.astro";
 import GaugeScene from "../../../../components/sandbox/scenes/GaugeScene.astro";
@@ -14,6 +15,7 @@ import ElementApi from "../../../../components/ElementApi.astro";
 
 <Sandbox {...gauge}>
   <GaugeScene />
+  <TunePanel slot="every-component" />
 </Sandbox>
 
 ## States
