@@ -250,6 +250,7 @@ const checks: Check[] = [
     control: { setting: "open", value: true, attr: ["open", ""] },
     act: (p) => t(p).click(),
     event: "talos:open",
+    code: ['<talos-cover label="Reveal recovery code">', '  <span slot="cover">Reveal recovery code</span>', '  <div class="scene__secret">', "</talos-cover>"],
   },
   {
     path: "/docs/page/text-reveal/",
