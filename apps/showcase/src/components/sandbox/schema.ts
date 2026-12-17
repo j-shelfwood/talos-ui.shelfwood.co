@@ -153,14 +153,18 @@ export interface BlockHints {
 /**
  * Settings for a CSS block from `talos-classes.json`. Size modifiers become one
  * choice; the hints name the other exclusive groups; every modifier left over
- * becomes a switch.
+ * becomes a switch. Element modifiers (`__item--critical`) sit on a child, not
+ * on the block, so they are not settings of the block.
  */
 export function blockSettings(block: string, hints: BlockHints = {}): Setting[] {
   const entry = (classes as { modules: { blocks: { name: string; modifiers: string[] }[] }[] }).modules
     .flatMap((m) => m.blocks)
     .find((b) => b.name === block);
   if (!entry) throw new Error(`sandbox: .${block} is not in talos-classes.json`);
-  const mods = entry.modifiers.map((m) => m.replace(/^--/, "")).filter((m) => !hints.omit?.includes(m));
+  const mods = entry.modifiers
+    .filter((m) => m.startsWith("--"))
+    .map((m) => m.slice(2))
+    .filter((m) => !hints.omit?.includes(m));
   const grouped = new Set<string>();
   const settings: Setting[] = [];
   const modifier = { kind: "modifier", block } as WrittenAs;
@@ -189,7 +193,7 @@ export function blockSettings(block: string, hints: BlockHints = {}): Setting[] 
   const sizes = mods.filter((m) => SIZES.includes(m) && !grouped.has(m));
   if (sizes.length) {
     sizes.forEach((s) => grouped.add(s));
-    const ordered = [...sizes, "md"].sort((a, b) => SIZES.indexOf(a) - SIZES.indexOf(b));
+    const ordered = [...new Set([...sizes, "md"])].sort((a, b) => SIZES.indexOf(a) - SIZES.indexOf(b));
     settings.push({
       name: "size",
       label: "Size",

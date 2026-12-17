@@ -1,0 +1,129 @@
+---
+/**
+ * One gallery card: the live component in its compact scene with 1-3 of its
+ * settings as in-card controls, and a footer with its name, its purpose and a
+ * link to its docs page when the site has one. The scene and controls sit in a
+ * `<template>` that `gallery.ts` mounts when the card nears the viewport, so
+ * the page upgrades only the components a reader scrolls to.
+ */
+import type { Card } from "./catalog";
+import Control from "../sandbox/Control.astro";
+
+interface Props {
+  card: Card;
+  /** The card's docs page, when the route exists in this build. */
+  href?: string;
+  /** Unique per card: prefixes the control ids. */
+  uid: string;
+}
+const { card, href, uid } = Astro.props;
+const Scene = card.scene as ((p: Record<string, never>) => unknown) | undefined;
+const Tag = card.name as "div";
+const label = card.kind === "element" ? `<${card.name}>` : `.${card.name}`;
+const config = JSON.stringify({
+  tag: card.kind === "element" ? card.name : null,
+  block: card.kind === "block" ? card.name : null,
+  settings: card.controls.map(({ description: _d, ...s }) => s),
+  live: card.live,
+});
+const search = [card.name, card.purpose, ...card.members].join(" ").toLowerCase();
+---
+
+<article class="gcard" data-gcard data-category={card.category} data-search={search} aria-label={label}>
+  <div class="gcard__body" data-gcard-body>
+    <template data-gcard-tpl>
+      <div class="gcard__stage">
+        <div class="gcard__scene" data-gcard-scene>
+          {Scene ? <Scene /> : card.markup ? <Fragment set:html={card.markup} /> : card.kind === "element" ? <Tag /> : <div class={card.name}>{card.name}</div>}
+        </div>
+      </div>
+      {card.controls.length > 0 && (
+        <div class="gcard__controls">
+          {card.controls.map((s) => <Control setting={s} uid={uid} />)}
+        </div>
+      )}
+    </template>
+  </div>
+  <footer class="gcard__foot">
+    {href ? <a class="gcard__name" href={href}>{label}</a> : <span class="gcard__name">{label}</span>}
+    <p class="gcard__purpose">{card.purpose}</p>
+    {card.members.length > 0 && <p class="gcard__members">with {card.members.map((m) => `.${m}`).join(" ")}</p>}
+  </footer>
+  <script type="application/json" data-gcard-config set:html={config} />
+</article>
+
+<style>
+  .gcard {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--talos-edge-default);
+    background: var(--talos-surface-1);
+  }
+  .gcard[hidden] {
+    display: none;
+  }
+  .gcard__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 15rem;
+  }
+  .gcard__stage {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 12rem;
+    padding: 1.25rem 1rem;
+    overflow: hidden;
+    background-color: var(--talos-background);
+    background-image:
+      linear-gradient(hsl(var(--talos-foreground-hsl) / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--talos-foreground-hsl) / 0.035) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .gcard__scene {
+    display: grid;
+    place-items: center;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .gcard__controls {
+    display: grid;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--talos-edge-subtle);
+  }
+  .gcard__foot {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem 0.9rem;
+    border-top: 1px solid var(--talos-edge-subtle);
+  }
+  .gcard__name {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-primary);
+    text-decoration: none;
+    justify-self: start;
+  }
+  a.gcard__name:hover,
+  a.gcard__name:focus-visible {
+    color: var(--talos-accent, var(--talos-text-primary));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .gcard__purpose {
+    margin: 0;
+    font-size: var(--talos-text-sm);
+    line-height: 1.45;
+    color: var(--talos-text-secondary);
+  }
+  .gcard__members {
+    margin: 0;
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-tertiary, var(--talos-text-secondary));
+    overflow-wrap: anywhere;
+  }
+</style>

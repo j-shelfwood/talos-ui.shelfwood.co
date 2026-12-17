@@ -6,16 +6,19 @@
  * `<talos-number-field>`, text → `.talos-input`. A number that also takes named
  * values (`number | "auto"`) gets a toggle of those values plus "Number" above
  * its slider. The client module binds it by `data-setting`; values start empty
- * and are read from the live element.
+ * and are read from the live element. Several bindings on one page give each
+ * its own `uid`, so the label `for` ids stay unique.
  */
 import type { Bound, Setting } from "./schema";
 import { NONE, NUMERIC } from "./sandbox";
 
 interface Props {
   setting: Setting;
+  /** Prefix of the control's id, unique per binding on the page (gallery cards). */
+  uid?: string;
 }
-const { setting: s } = Astro.props;
-const id = `sb-${s.name}`;
+const { setting: s, uid = "sb" } = Astro.props;
+const id = `${uid}-${s.name}`;
 const options = (s.options ?? []).map((o) => ({ value: o.value === "" ? NONE : o.value, label: o.label }));
 const segmented = s.kind === "choice" && options.length <= 4;
 const specials = s.specials ? [...s.specials, { value: NUMERIC, label: "Number" }] : null;
