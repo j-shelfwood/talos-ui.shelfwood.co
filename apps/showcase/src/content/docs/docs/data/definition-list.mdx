@@ -1,65 +1,58 @@
 ---
 title: Definition list
+workbench: talos-dl
 description: Key/value spec sheet — uppercase HUD terms against right-aligned tabular values.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-dl` lays a `<dl>` out as a two-column spec sheet: the `<dt>` terms read
-as uppercase HUD labels on the left, the `<dd>` values right-align with tabular
-figures so a stacked column of numbers lines up to the decimal. Each row carries
-a hairline rule underneath — the grid *is* the read order.
+## States
 
-## Default
+<Variants
+  as="dl"
+  corner="value"
+  base={{ class: "talos-dl", style: "width:16rem" }}
+  rows={[
+    { label: "text", html: "<dt>Region</dt><dd>eu-west-3</dd><dt>Agent</dt><dd>2.14.1</dd>" },
+    { label: "numbers", html: "<dt>Uptime</dt><dd>99.982%</dd><dt>Load</dt><dd>0.62</dd><dt>Disk</dt><dd>78.4%</dd>" },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
 
-<Demo>
-  <dl class="talos-dl" style="min-width:280px">
-    <dt>Node</dt>
-    <dd>atlas-01</dd>
-    <dt>Region</dt>
-    <dd>eu-west-1</dd>
-    <dt>Uptime</dt>
-    <dd>99.982%</dd>
-    <dt>Load</dt>
-    <dd>62.4</dd>
-  </dl>
-</Demo>
+## Variants
+
+<Variants
+  as="dl"
+  corner="layout"
+  base={{ style: "width:16rem" }}
+  rows={[
+    { label: "grid", attrs: { class: "talos-dl" }, html: "<dt>cpu</dt><dd>42%</dd><dt>mem</dt><dd>6.1 / 16 GB</dd><dt>net</dt><dd>118 Mb/s</dd>" },
+    { label: "inline", attrs: { class: "talos-dl talos-dl--inline" }, html: "<div><dt>cpu</dt><dd>42%</dd></div><div><dt>mem</dt><dd>6.1 / 16 GB</dd></div><div><dt>net</dt><dd>118 Mb/s</dd></div>" },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-dl` lays a `<dl>` out as a spec sheet: uppercase HUD terms on the
+left, values right-aligned in tabular figures so a column of numbers lines up,
+a hairline under every row. Use it for the facts of one thing (a host, a run,
+an invoice) where a table would have a single row.
 
 ```html
 <dl class="talos-dl">
-  <dt>Node</dt>
-  <dd>atlas-01</dd>
-  <dt>Region</dt>
-  <dd>eu-west-1</dd>
-  <dt>Uptime</dt>
-  <dd>99.982%</dd>
+  <dt>Region</dt><dd>eu-west-3</dd>
+  <dt>Agent</dt><dd>talos-agent 2.14.1</dd>
+  <dt>Uptime</dt><dd>41 d 06 h</dd>
 </dl>
 ```
 
-A `max-content 1fr` grid: terms size to their content, values take the rest and
-right-align. Values lock to `tabular-nums`, so numeric columns stay aligned.
-
-## Inline
-
-<Demo>
-  <dl class="talos-dl talos-dl--inline" style="min-width:280px">
-    <div><dt>cpu</dt><dd>42%</dd></div>
-    <div><dt>mem</dt><dd>6.1/16 GB</dd></div>
-    <div><dt>net</dt><dd>118 Mb/s</dd></div>
-  </dl>
-</Demo>
-
-```html
-<dl class="talos-dl talos-dl--inline">
-  <div><dt>cpu</dt><dd>42%</dd></div>
-  <div><dt>mem</dt><dd>6.1/16 GB</dd></div>
-  <div><dt>net</dt><dd>118 Mb/s</dd></div>
-</dl>
-```
-
-`--inline` drops the grid and wraps each pair in a flex `<div>` row: term left,
-value pushed to the right edge. Use it when you need self-contained rows rather
-than one aligned column.
+The grid is `max-content 1fr`: terms size to the longest, values take the
+rest. `--inline` needs each pair in its own `<div>` (HTML allows it) and lays
+every pair out as a flex row, term left, value pushed right, with the rule per
+pair: use it when rows must stand on their own, such as in a narrow side
+panel or when some rows are links. The workbench leaves `--inline` out of its
+panel because it needs that different markup; the Variants row shows it.
 
 ## Classes
 
@@ -67,5 +60,5 @@ than one aligned column.
 | --- | --- |
 | `.talos-dl` | two-column `max-content 1fr` grid; hairline rule per row |
 | `.talos-dl--inline` | flat key/value rows — each pair wrapped in a `<div>`, value pushed right |
-| `dt` | uppercase HUD term, tracked, tertiary colour |
+| `dt` | uppercase HUD term, tracked, secondary colour |
 | `dd` | right-aligned value, tabular figures, primary colour |

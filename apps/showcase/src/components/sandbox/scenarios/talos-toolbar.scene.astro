@@ -1,0 +1,19 @@
+---
+/**
+ * Toolbar scenario: the strip above a hosts table: selection actions, a
+ * separator, the view options, and the export pushed to the far edge. The
+ * strip is the workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="fleet · hosts · 3 selected" width="36rem">
+  <div class="talos-toolbar" role="toolbar" aria-label="Hosts" data-sandbox-target>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm">Restart</button>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm">Drain</button>
+    <span class="talos-toolbar__sep" role="separator"></span>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm" aria-pressed="true">Degraded only</button>
+    <span class="talos-toolbar__spacer"></span>
+    <button type="button" class="talos-button talos-button--secondary talos-button--sm">Export CSV</button>
+  </div>
+</ChartWindow>

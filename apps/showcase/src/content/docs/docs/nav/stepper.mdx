@@ -1,95 +1,78 @@
 ---
 title: Stepper
+workbench: talos-steps
 description: A horizontal wizard track whose connector hairline fills as steps complete, so progress reads off the line itself.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-steps` lays out a row of `.talos-step` nodes joined by a connector
-hairline. Each node carries an `__index` chip and an `__label`. Progress is
-encoded in the line, not a bar: a `--done` step both inverts its chip and
-brightens the connector running to the next node, so the filled segment *is* the
-progress.
+export const step = (cls, index, label, current = false) => `<li class="talos-step${cls ? " talos-step--" + cls : ""}"${current ? ' aria-current="step"' : ""}><span class="talos-step__index">${index}</span><span class="talos-step__label">${label}</span></li>`;
 
-## Default
+## States
 
-<Demo>
-  <div class="talos-steps" style="width:100%;max-width:520px">
-    <div class="talos-step"><span class="talos-step__index">1</span><span class="talos-step__label">Plan</span></div>
-    <div class="talos-step"><span class="talos-step__index">2</span><span class="talos-step__label">Build</span></div>
-    <div class="talos-step"><span class="talos-step__index">3</span><span class="talos-step__label">Verify</span></div>
-    <div class="talos-step"><span class="talos-step__index">4</span><span class="talos-step__label">Ship</span></div>
-  </div>
-</Demo>
+<Variants
+  as="ol"
+  corner="step"
+  base={{ class: "talos-steps", style: "width:32rem;margin:0;padding:0;list-style:none" }}
+  rows={[{ label: "each state", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html={step("done", "✓", "Done") + step("current", "2", "Current", true) + step("", "3", "Upcoming") + step("error", "!", "Error") + step("blocked", "5", "Blocked")}
+/>
 
-```html
-<div class="talos-steps">
-  <div class="talos-step">
-    <span class="talos-step__index">1</span><span class="talos-step__label">Plan</span>
-  </div>
-  <div class="talos-step">
-    <span class="talos-step__index">2</span><span class="talos-step__label">Build</span>
-  </div>
-  <div class="talos-step">
-    <span class="talos-step__index">3</span><span class="talos-step__label">Verify</span>
-  </div>
-  <div class="talos-step">
-    <span class="talos-step__index">4</span><span class="talos-step__label">Ship</span>
-  </div>
-</div>
-```
+## Variants
 
-Each `.talos-step` flexes to an equal width. The `__index` is a square chip;
-every node but the last draws a subtle connector hairline to its right neighbour.
+<Variants
+  as="ol"
+  corner="direction"
+  base={{ style: "margin:0;padding:0;list-style:none" }}
+  html={step("done", "✓", "Build") + step("done", "✓", "Test") + step("current", "3", "Migrate the database schema", true) + step("", "4", "Canary 5%")}
+  rows={[
+    { label: "horizontal", attrs: { class: "talos-steps", style: "width:30rem;margin:0;padding:0;list-style:none" } },
+    { label: "vertical", attrs: { class: "talos-steps talos-steps--vertical", style: "width:16rem;margin:0;padding:0;list-style:none" } },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
 
-## Done
+## How to use it
 
-<Demo>
-  <div class="talos-steps" style="width:100%;max-width:520px">
-    <div class="talos-step talos-step--done"><span class="talos-step__index">✓</span><span class="talos-step__label">Plan</span></div>
-    <div class="talos-step talos-step--done"><span class="talos-step__index">✓</span><span class="talos-step__label">Build</span></div>
-    <div class="talos-step"><span class="talos-step__index">3</span><span class="talos-step__label">Verify</span></div>
-    <div class="talos-step"><span class="talos-step__index">4</span><span class="talos-step__label">Ship</span></div>
-  </div>
-</Demo>
+`.talos-steps` shows a fixed sequence and how far through it a process is: a
+release pipeline, an onboarding wizard, a migration. Each `.talos-step` is a
+node with an `__index` chip and an `__label`, joined to the next by a hairline.
+Progress is in the line: a done step inverts its chip and brightens the
+connector to its neighbour, so the lit stretch is the distance covered.
 
 ```html
-<div class="talos-step talos-step--done">
-  <span class="talos-step__index">✓</span><span class="talos-step__label">Plan</span>
-</div>
+<ol class="talos-steps" aria-label="Release stages">
+  <li class="talos-step talos-step--done"><span class="talos-step__index">✓</span><span class="talos-step__label">Build</span></li>
+  <li class="talos-step talos-step--current" aria-current="step"><span class="talos-step__index">2</span><span class="talos-step__label">Migrate</span></li>
+  <li class="talos-step"><span class="talos-step__index">3</span><span class="talos-step__label">Canary 5%</span></li>
+</ol>
 ```
 
-`--done` inverts the chip — foreground fill, background glyph — and brightens its
-outgoing connector to `--talos-edge-strong`. Swap the index for a `✓` to read as
-complete.
+| Step state | Markup | Look |
+| --- | --- | --- |
+| upcoming | `.talos-step` | square chip, dim connector |
+| done | `--done` | inverted chip (put ✓ in it), bright outgoing connector |
+| current | `--current` or `aria-current="step"` | accent-outlined chip with a glow, label in the primary colour |
+| error | `--error` | danger chip and label: the step failed |
+| blocked | `--blocked` | the same with a dashed chip: it cannot start; the leg out of it stays dark |
 
-## Current
-
-<Demo>
-  <div class="talos-steps" style="width:100%;max-width:520px">
-    <div class="talos-step talos-step--done"><span class="talos-step__index">✓</span><span class="talos-step__label">Plan</span></div>
-    <div class="talos-step talos-step--current"><span class="talos-step__index">2</span><span class="talos-step__label">Build</span></div>
-    <div class="talos-step"><span class="talos-step__index">3</span><span class="talos-step__label">Verify</span></div>
-    <div class="talos-step"><span class="talos-step__index">4</span><span class="talos-step__label">Ship</span></div>
-  </div>
-</Demo>
-
-```html
-<div class="talos-step talos-step--current">
-  <span class="talos-step__index">2</span><span class="talos-step__label">Build</span>
-</div>
-```
-
-`--current` outlines the chip in `--talos-accent` with a 1px accent glow and
-lifts its label to the primary text colour — the active node, no fill.
+Use an `<ol>` so the order is in the markup, and put `aria-current="step"` on
+the current step; the attribute alone gives it the current look. Steps share
+the width equally and long labels ellipsize. `--vertical` stacks the nodes in a
+column with the labels to the right and lets labels wrap: use it in a side
+panel or when the labels are sentences.
 
 ## Classes
 
 | Class | Effect |
 | --- | --- |
 | `.talos-steps` | flex row track; lays out and joins the steps |
+| `.talos-steps--vertical` | column track, labels right, connector runs down |
 | `.talos-step` | one node; flexes to equal width, draws the connector to the next |
 | `.talos-step__index` | square index chip (number or `✓`) |
-| `.talos-step__label` | uppercase HUD caption under the chip |
+| `.talos-step__label` | uppercase HUD caption |
 | `.talos-step--done` | inverts the chip and brightens the outgoing connector |
-| `.talos-step--current` | accent-outlined chip + glow, label raised to primary |
+| `.talos-step--current` / `[aria-current="step"]` | accent-outlined chip + glow, label raised to primary |
+| `.talos-step--error` | danger chip and label |
+| `.talos-step--blocked` | danger label, dashed danger chip |

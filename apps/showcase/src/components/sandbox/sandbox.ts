@@ -38,7 +38,8 @@ function read(el: HTMLElement, s: Setting): Value {
     return s.bare !== undefined && v === "" ? s.bare : v;
   }
   if (w.kind === "modifier") {
-    const on = (s.options ?? []).find((o) => o.value !== "" && el.classList.contains(`${w.block}--${o.value}`));
+    const node = w.selector ? el.querySelector(w.selector) : el;
+    const on = (s.options ?? []).find((o) => o.value !== "" && node?.classList.contains(`${w.block}--${o.value}`));
     if (s.kind === "switch") return on ? "" : null;
     return on ? on.value : "";
   }
@@ -54,9 +55,11 @@ function write(el: HTMLElement, s: Setting, v: Value) {
     return;
   }
   if (w.kind === "modifier") {
-    for (const o of s.options ?? []) if (o.value) el.classList.remove(`${w.block}--${o.value}`);
+    const node = w.selector ? el.querySelector(w.selector) : el;
+    if (!node) return;
+    for (const o of s.options ?? []) if (o.value) node.classList.remove(`${w.block}--${o.value}`);
     const cls = s.kind === "switch" ? (v === null ? "" : s.options?.[0]?.value) : v;
-    if (cls) el.classList.add(`${w.block}--${cls}`);
+    if (cls) node.classList.add(`${w.block}--${cls}`);
     return;
   }
   const node = w.selector ? el.querySelector(w.selector) : el;

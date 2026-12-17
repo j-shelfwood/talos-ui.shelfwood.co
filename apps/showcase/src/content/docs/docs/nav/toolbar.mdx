@@ -1,91 +1,73 @@
 ---
 title: Toolbar
+workbench: talos-toolbar
 description: A hairline-bordered strip that groups action controls, dividing them with separators and pushing trailing actions to the far edge.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-toolbar` is a flex strip of grouped controls on a `--talos-surface-1`
-band with a single hairline border — no fill per control. It holds whatever you
-put in it (usually `.talos-button --sm --ghost`); the layout primitives are a
-1px `__sep` divider between groups and a `__spacer` that eats the remaining
-width so the rest is flushed right.
+export const b = (label, extra = "") => `<button type="button" class="talos-button talos-button--ghost talos-button--sm"${extra}>${label}</button>`;
 
-## Default
+## States
 
-<Demo>
-  <div class="talos-toolbar">
-    <button class="talos-button talos-button--sm talos-button--ghost">Bold</button>
-    <button class="talos-button talos-button--sm talos-button--ghost">Italic</button>
-    <button class="talos-button talos-button--sm talos-button--ghost">Underline</button>
-  </div>
-</Demo>
+<Variants
+  as="div"
+  corner="control"
+  base={{ class: "talos-toolbar", role: "toolbar", "aria-label": "States" }}
+  rows={[{ label: "buttons", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html={b("Default") + b("Pressed", ' aria-pressed="true"') + b("Disabled", " disabled")}
+/>
 
-```html
-<div class="talos-toolbar">
-  <button class="talos-button talos-button--sm talos-button--ghost">Bold</button>
-  <button class="talos-button talos-button--sm talos-button--ghost">Italic</button>
-  <button class="talos-button talos-button--sm talos-button--ghost">Underline</button>
-</div>
-```
+## Variants
 
-Centre-aligned row, `--talos-space-2` gap. The strip carries the band colour and
-border; the controls inside it stay ghost so the toolbar reads as one chrome.
+<Variants
+  as="div"
+  corner="layout"
+  base={{ class: "talos-toolbar", role: "toolbar", "aria-label": "Variants", style: "width:24rem" }}
+  rows={[
+    { label: "one group", html: b("Restart") + b("Drain") + b("Logs") },
+    { label: "separator", html: b("Restart") + b("Drain") + '<span class="talos-toolbar__sep" role="separator"></span>' + b("Degraded only", ' aria-pressed="true"') },
+    { label: "spacer", html: b("Restart") + b("Drain") + '<span class="talos-toolbar__spacer"></span><button type="button" class="talos-button talos-button--secondary talos-button--sm">Export CSV</button>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
 
-## Separator
+## How to use it
 
-<Demo>
-  <div class="talos-toolbar">
-    <button class="talos-button talos-button--sm talos-button--ghost">Cut</button>
-    <button class="talos-button talos-button--sm talos-button--ghost">Copy</button>
-    <span class="talos-toolbar__sep"></span>
-    <button class="talos-button talos-button--sm talos-button--ghost">Paste</button>
-  </div>
-</Demo>
+`.talos-toolbar` is the strip of controls above the thing they act on: a
+table's selection actions, an editor's formatting, a chart's view options. It
+draws one band (`--talos-surface-1`) with one hairline; the controls inside
+stay ghost buttons so the strip reads as one piece of chrome.
 
 ```html
-<div class="talos-toolbar">
-  <button class="talos-button talos-button--sm talos-button--ghost">Cut</button>
-  <button class="talos-button talos-button--sm talos-button--ghost">Copy</button>
-  <span class="talos-toolbar__sep"></span>
-  <button class="talos-button talos-button--sm talos-button--ghost">Paste</button>
-</div>
-```
-
-`__sep` is a 1px full-height hairline that divides logical groups of controls.
-
-## Spacer
-
-<Demo>
-  <div class="talos-toolbar" style="width:100%;max-width:420px">
-    <button class="talos-button talos-button--sm talos-button--ghost">Bold</button>
-    <button class="talos-button talos-button--sm talos-button--ghost">Italic</button>
-    <span class="talos-toolbar__sep"></span>
-    <span class="talos-toolbar__spacer"></span>
-    <button class="talos-button talos-button--sm talos-button--ghost">Export</button>
-  </div>
-</Demo>
-
-```html
-<div class="talos-toolbar">
-  <button class="talos-button talos-button--sm talos-button--ghost">Bold</button>
-  <button class="talos-button talos-button--sm talos-button--ghost">Italic</button>
-  <span class="talos-toolbar__sep"></span>
+<div class="talos-toolbar" role="toolbar" aria-label="Hosts">
+  <button type="button" class="talos-button talos-button--ghost talos-button--sm">Restart</button>
+  <button type="button" class="talos-button talos-button--ghost talos-button--sm">Drain</button>
+  <span class="talos-toolbar__sep" role="separator"></span>
+  <button type="button" class="talos-button talos-button--ghost talos-button--sm" aria-pressed="true">Degraded only</button>
   <span class="talos-toolbar__spacer"></span>
-  <button class="talos-button talos-button--sm talos-button--ghost">Export</button>
+  <button type="button" class="talos-button talos-button--secondary talos-button--sm">Export CSV</button>
 </div>
 ```
 
-`__spacer` is `flex: 1` — it absorbs the slack and pushes everything after it to
-the far edge.
+`__sep` is a 1px full-height divider between groups of related controls.
+`__spacer` takes the free width, so everything after it sits at the far edge:
+the place for the one action that is not about the selection. The strip wraps
+onto further rows instead of pushing the page wider. A toggle in the toolbar
+is a [button](/docs/components/button/) with `aria-pressed`.
+
+`role="toolbar"` and an `aria-label` name the group. The CSS adds no keyboard
+behaviour; with more than a handful of controls, give the toolbar one tab stop
+and move between controls with the arrow keys from your script.
+
+For a dropdown of grouped actions instead, see the
+[menu button](/docs/nav/menu-button/).
 
 ## Classes
 
 | Class | Effect |
 | --- | --- |
-| `.talos-toolbar` | flex strip on `--talos-surface-1` with a 1px hairline border |
+| `.talos-toolbar` | wrapping flex strip on `--talos-surface-1` with a 1px hairline border |
 | `.talos-toolbar__sep` | 1px full-height divider between control groups |
 | `.talos-toolbar__spacer` | `flex: 1` filler that pushes trailing items to the far edge |
-
-Fill it with [`.talos-button`](/docs/components/button/) (`--sm --ghost` reads best).
-For a dropdown of grouped actions instead, see [`.talos-menu`](/docs/nav/menu/).

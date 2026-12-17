@@ -100,11 +100,13 @@ await tone.evaluate((t: any) => {
   t.value = "critical";
   t.dispatchEvent(new Event("change", { bubbles: true }));
 });
-assert.ok(await badge.locator(".talos-badge").evaluate((b) => b.classList.contains("talos-badge--critical")), "a block control writes its modifier");
+assert.ok(await badge.locator("[data-sandbox-target]").evaluate((b) => b.classList.contains("talos-badge--critical")), "a block control writes its modifier");
 
-// --- block settings: element modifiers are not block switches; md is one size --
-const status = page.locator('[data-gcard][aria-label=".talos-status"] [data-setting]');
-assert.equal(await status.count(), 0, ".talos-status offers no __item--* modifier as a block setting");
+// --- block settings: element modifiers are settings only where hints.parts names them; md is one size --
+const windowDot = page.locator('[data-gcard][aria-label=".talos-window"] [data-setting="dot"]');
+assert.equal(await windowDot.count(), 0, ".talos-window offers no __dot--* modifier: its scenario names no part");
+const statusItem = page.locator('[data-gcard][aria-label=".talos-status"] [data-setting="item"]');
+assert.equal(await statusItem.count(), 1, ".talos-status offers its __item state: its scenario names the part");
 const sizes = await page.locator('[data-gcard][aria-label=".talos-input"] talos-toggle[data-setting="size"]').getAttribute("options");
 // The input's scenario names its sizes: no class is the padding-driven height, --md is 40px.
 assert.deepEqual(sizes!.split(",").map((o) => o.split(":")[1]), ["Auto", "SM", "MD", "LG"], "input sizes list md once, apart from the classless auto");

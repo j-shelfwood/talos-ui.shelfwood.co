@@ -1,100 +1,83 @@
 ---
 title: Menu
+workbench: talos-menu
 description: A floating overlay surface of stacked actions — accent-on-hover rows, right-flushed shortcuts, danger items.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-menu` is the dropdown / context overlay surface: a `--surface-3` panel with
-a hairline edge and shadow, holding stacked `__item` rows. It's chrome only — no
-open/close behaviour. The Talos idea is restraint: a row never fills, it just lifts
-to `--surface-4` on hover, and meaning rides the text colour (a `--danger` item
-reads red, a `__shortcut` is muted and pushed to the far edge).
+## States
 
-## Default
+<Variants
+  as="div"
+  corner="item"
+  base={{ class: "talos-menu", style: "position:relative" }}
+  rows={[{ label: "items", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html='<button type="button" class="talos-menu__item">Default <span class="talos-menu__shortcut">R</span></button><button type="button" class="talos-menu__item" aria-disabled="true">Disabled</button><button type="button" class="talos-menu__item" role="menuitemcheckbox" aria-checked="true">Checked</button><button type="button" class="talos-menu__item" role="menuitemradio" aria-checked="true">Picked</button><button type="button" class="talos-menu__item talos-menu__item--danger">Danger</button>'
+/>
 
-<Demo>
-  <div class="talos-menu" style="position:relative">
-    <div class="talos-menu__label">Actions</div>
-    <button class="talos-menu__item">Restart node <span class="talos-menu__shortcut">⌘R</span></button>
-    <button class="talos-menu__item">Drain traffic</button>
-    <hr class="talos-menu__sep" />
-    <button class="talos-menu__item talos-menu__item--danger">Terminate</button>
-  </div>
-</Demo>
+Hover and keyboard focus lift a row to `--talos-surface-4`; the row never
+fills with colour.
 
-```html
-<div class="talos-menu">
-  <div class="talos-menu__label">Actions</div>
-  <button class="talos-menu__item">
-    Restart node <span class="talos-menu__shortcut">⌘R</span>
-  </button>
-  <button class="talos-menu__item">Drain traffic</button>
-  <hr class="talos-menu__sep" />
-  <button class="talos-menu__item talos-menu__item--danger">Terminate</button>
-</div>
-```
+## Variants
 
-`__label` is the uppercase HUD section heading. `__shortcut` flushes right with
-`margin-left:auto` and renders tabular-num. `__sep` is a hairline `<hr>` divider;
-`--danger` recolours the item to `--talos-danger`.
+<Variants
+  as="div"
+  corner="parts"
+  base={{ class: "talos-menu", style: "position:relative" }}
+  rows={[
+    { label: "flat", html: '<button type="button" class="talos-menu__item">Restart agent</button><button type="button" class="talos-menu__item">Drain traffic</button><a class="talos-menu__item" href="#how-to-use-it">Open logs</a>' },
+    { label: "sections", html: '<div class="talos-menu__label">Host</div><button type="button" class="talos-menu__item">Restart agent <span class="talos-menu__shortcut">R</span></button><hr class="talos-menu__sep" /><div class="talos-menu__label">Danger zone</div><button type="button" class="talos-menu__item talos-menu__item--danger">Terminate <span class="talos-menu__shortcut">⌫</span></button>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
 
-## Items — links & disabled
+## How to use it
 
-<Demo>
-  <div class="talos-menu" style="position:relative">
-    <a class="talos-menu__item" href="#">View logs</a>
-    <a class="talos-menu__item" href="#">Open dashboard <span class="talos-menu__shortcut">⌘O</span></a>
-    <button class="talos-menu__item" aria-disabled="true">Snapshot (queued)</button>
-  </div>
-</Demo>
-
-```html
-<a class="talos-menu__item" href="#">View logs</a>
-<a class="talos-menu__item" href="#">Open dashboard <span class="talos-menu__shortcut">⌘O</span></a>
-<button class="talos-menu__item" aria-disabled="true">Snapshot (queued)</button>
-```
-
-`__item` styles `<button>` and `<a>` identically. Set `aria-disabled="true"` to dim
-the row to 0.4 and block the pointer — there is no `disabled` *class*, the state is
-the attribute.
-
-## Sections
-
-<Demo>
-  <div class="talos-menu" style="position:relative">
-    <div class="talos-menu__label">Node</div>
-    <button class="talos-menu__item">Restart <span class="talos-menu__shortcut">⌘R</span></button>
-    <button class="talos-menu__item">Drain traffic</button>
-    <hr class="talos-menu__sep" />
-    <div class="talos-menu__label">Danger</div>
-    <button class="talos-menu__item talos-menu__item--danger">Terminate <span class="talos-menu__shortcut">⌫</span></button>
-  </div>
-</Demo>
+`.talos-menu` is the surface of a dropdown or context menu: a `--surface-3`
+panel with a hairline edge and a shadow, holding stacked `__item` rows. It is
+the look only. To open it from a button with the keys, roles and placement
+done, wrap it in [`<talos-menu-button>`](/docs/nav/menu-button/); for a
+right-click menu use `<talos-context-menu>`.
 
 ```html
 <div class="talos-menu">
-  <div class="talos-menu__label">Node</div>
-  <button class="talos-menu__item">Restart</button>
+  <div class="talos-menu__label">Host</div>
+  <button type="button" class="talos-menu__item">Restart agent <span class="talos-menu__shortcut">R</span></button>
+  <a class="talos-menu__item" href="/hosts/edge-03/logs">Open logs</a>
+  <button type="button" class="talos-menu__item" aria-disabled="true">Snapshot (running)</button>
   <hr class="talos-menu__sep" />
-  <div class="talos-menu__label">Danger</div>
-  <button class="talos-menu__item talos-menu__item--danger">Terminate</button>
+  <button type="button" class="talos-menu__item talos-menu__item--danger">Terminate</button>
 </div>
 ```
 
-Stack `__label` + `__sep` to break a long menu into titled groups.
+`__item` styles `<button>` and `<a>` alike. Meaning rides the text colour:
+`--danger` reads red for a destructive action; `__shortcut` is muted and
+pushed to the far edge. `aria-disabled="true"` dims a row and blocks the
+pointer (there is no disabled class; the state is the attribute). An item with
+`aria-checked` gets a check column: ✓ for `menuitemcheckbox`, ● for
+`menuitemradio`. `__label` and `__sep` split a long menu into titled groups.
+
+### Open and closed
+
+A menu with no `data-open` is always shown. With `data-open="false"` it fades
+and scales out and then drops its visibility, so a closed menu takes no focus;
+any other value shows it, entering with the same fade. Reduced motion keeps the
+fade and drops the scale. `<talos-menu-button>` sets all of this for you.
 
 ## Classes
 
-| Class | Effect |
+| Class / attribute | Effect |
 | --- | --- |
 | `.talos-menu` | overlay surface — `--surface-3` panel, hairline edge, shadow, `z-overlay` |
-| `.talos-menu__label` | uppercase HUD section heading on `--text-tertiary` |
+| `.talos-menu[data-open="false"]` | closed: faded out, hidden, no pointer |
+| `.talos-menu__label` | uppercase HUD section heading |
 | `.talos-menu__item` | stacked action row (`<button>` or `<a>`); lifts to `--surface-4` on hover |
 | `.talos-menu__item--danger` | recolours the row text to `--talos-danger` |
-| `.talos-menu__shortcut` | right-flushed (`margin-left:auto`), muted, tabular-num shortcut hint |
+| `.talos-menu__shortcut` | right-flushed, muted, tabular shortcut hint |
 | `.talos-menu__sep` | hairline `<hr>` divider between groups |
 | `[aria-disabled="true"]` | on an item: dims to 0.4, blocks the pointer |
+| `[aria-checked]` | on an item: check column (✓ checkbox, ● radio) |
 
-`.talos-menu` ships in the opt-in `talos-nav.css` module — import it after
-`talos.css`. The panel is the surface only; wire open/close and focus yourself.
+`.talos-menu` ships in the `talos-nav.css` module: import it after `talos.css`, or import `all.css`, which has it.

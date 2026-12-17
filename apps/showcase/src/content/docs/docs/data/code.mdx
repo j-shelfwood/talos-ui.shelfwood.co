@@ -1,100 +1,84 @@
 ---
 title: Code block
+workbench: talos-code
 description: A bordered code panel with an uppercase title bar, copy affordance, and a horizontally-scrolling body.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-code` is a framed code panel: a `__bar` carries the filename in the HUD
-display face, a `__copy` button sits at its right edge, and the `__body` is the
-monospaced `<pre>` below. The chrome is structural, not chromatic — the bar is
-the only thing that distinguishes it from a bare `<pre>`, so the panel reads as
-"this is a copyable artifact" before you read a single line.
+## States
 
-## Default
+<Variants
+  as="div"
+  corner="copy button"
+  base={{ class: "talos-code", style: "width:18rem" }}
+  rows={[
+    { label: "ready", html: '<div class="talos-code__bar"><span>nginx.conf</span><button type="button" class="talos-code__copy">Copy</button></div><pre class="talos-code__body">try_files $uri $uri/ =404;</pre>' },
+    { label: "copied", html: '<div class="talos-code__bar"><span>nginx.conf</span><button type="button" class="talos-code__copy" data-copied>Copied</button></div><pre class="talos-code__body">try_files $uri $uri/ =404;</pre>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
 
-<Demo>
-  <div class="talos-code" style="max-width:420px">
-    <div class="talos-code__bar"><span>button.astro</span><button class="talos-code__copy">copy</button></div>
-    <pre class="talos-code__body">{'<Button variant="ghost">Engage</Button>'}</pre>
-  </div>
-</Demo>
+## Variants
+
+<Variants
+  as="div"
+  corner="body"
+  base={{ class: "talos-code", style: "width:18rem" }}
+  rows={[
+    { label: "read-only bar", html: '<div class="talos-code__bar"><span>nginx.conf</span></div><pre class="talos-code__body">try_files $uri $uri/ =404;</pre>' },
+    { label: "long line", html: '<div class="talos-code__bar"><span>deploy.sh</span></div><pre class="talos-code__body">docker ps --format &apos;{{.Names}}&apos; | grep api-gateway | xargs -n1 docker restart</pre>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-code` frames a snippet the reader will copy or read as an artifact:
+a command in a runbook, a config file, the markup of a component. The bar
+carries a file name or language on the left and the copy button on the right;
+the body is the monospaced `<pre>`.
 
 ```html
 <div class="talos-code">
   <div class="talos-code__bar">
-    <span>button.astro</span>
-    <button class="talos-code__copy">copy</button>
+    <span>restart-agent.sh</span>
+    <talos-copy><button type="button" class="talos-code__copy">Copy</button></talos-copy>
   </div>
-  <pre class="talos-code__body">&lt;Button variant="ghost"&gt;Engage&lt;/Button&gt;</pre>
+  <pre class="talos-code__body">sudo systemctl restart talos-agent</pre>
 </div>
 ```
 
-`__bar` is uppercase display text on `--talos-surface-2`; `__body` is
-ui-monospace on `--talos-surface-1` and scrolls horizontally on overflow rather
-than wrapping. The copy button is a static affordance — wire `click` to
-`navigator.clipboard.writeText` yourself.
+Wrap the copy button in `<talos-copy>` (registered by `@j_shelfwood/talos-ui/wc`): inside a
+`.talos-code` it copies that block's `__body` with no further wiring, turns its
+label to "Copied" (announced) and sets `[data-copied]` on the button, which the
+CSS colours, until the label resets. The bar needs no copy button for a
+read-only snippet.
 
-## Bar without copy
+Long lines do not wrap: the body scrolls sideways, and its right edge fades to
+say the line continues; where scroll-driven animations exist the fade follows
+the scroll. The package does not highlight syntax; it ships the palette as
+`--talos-code-*` variables for any highlighter (Shiki, Prism) to paint with.
 
-<Demo>
-  <div class="talos-code" style="max-width:420px">
-    <div class="talos-code__bar"><span>nginx.conf</span></div>
-    <pre class="talos-code__body">try_files $uri $uri/ =404;</pre>
-  </div>
-</Demo>
+### Inline code and keys
 
-```html
-<div class="talos-code">
-  <div class="talos-code__bar"><span>nginx.conf</span></div>
-  <pre class="talos-code__body">try_files $uri $uri/ =404;</pre>
-</div>
-```
-
-The bar uses `justify-content: space-between`, so a lone label sits left and the
-copy button is purely optional. Drop `__copy` for read-only snippets.
-
-## Long line — horizontal scroll
-
-<Demo>
-  <div class="talos-code" style="max-width:420px">
-    <div class="talos-code__bar"><span>deploy.sh</span><button class="talos-code__copy">copy</button></div>
-    <pre class="talos-code__body">{`ssh infrastructure.shelfwood.co "docker ps --format '{{.Names}}' | grep g53eqpbkjzqlilcfjx0jkw1z"`}</pre>
-  </div>
-</Demo>
+Two inline siblings live in the same CSS section: `.talos-inline-code` is a
+chip for a code span in prose, `.talos-kbd` a key cap with a 2px bottom edge.
 
 ```html
-<pre class="talos-code__body">ssh host "docker ps --format '{{.Names}}' | grep …"</pre>
-```
-
-`__body` sets `overflow-x: auto` — long lines scroll within the panel instead of
-breaking the layout.
-
-## Inline code & kbd
-
-The two inline siblings from the same CSS section. `.talos-inline-code` is a
-chip for code spans inside prose; `.talos-kbd` is a key cap with a 2px bottom
-edge.
-
-<Demo>
-  <span style="font-family:var(--talos-font-display);font-size:var(--talos-text-sm)">
-    run <span class="talos-inline-code">bun run build</span> then press
-    <span class="talos-kbd">⌘</span><span class="talos-kbd">R</span>
-  </span>
-</Demo>
-
-```html
-<span class="talos-inline-code">bun run build</span>
-<span class="talos-kbd">⌘</span><span class="talos-kbd">R</span>
+run <span class="talos-inline-code">bun run build</span>, then press
+<kbd class="talos-kbd">⌘</kbd><kbd class="talos-kbd">R</kbd>
 ```
 
 ## Classes
 
 | Class | Effect |
 | --- | --- |
-| `.talos-code` | bordered panel, rounded `--talos-radius-sm`, clips children |
-| `.talos-code__bar` | uppercase display title bar on `--talos-surface-2`; `space-between` |
-| `.talos-code__copy` | bordered copy button — hover brightens, `:focus-visible` shows the ring |
-| `.talos-code__body` | monospaced `<pre>` on `--talos-surface-1`; `overflow-x: auto` |
+| `.talos-code` | bordered panel, square corners, clips children |
+| `.talos-code__bar` | uppercase display title bar; label left, copy right |
+| `.talos-code__copy` | bordered copy button — hover brightens, `:focus-visible` ring |
+| `.talos-code__copy[data-copied]` | success colour after a copy |
+| `.talos-code__body` | monospaced `<pre>`; scrolls sideways, fades at the edge |
+| `--talos-code-*` | the syntax palette (`fg`, `bg`, `comment`, `keyword`, `string`, `tag`, …) |
 | `.talos-inline-code` | inline monospace chip for code spans in prose |
 | `.talos-kbd` | key-cap chip — display face, 2px bottom border |

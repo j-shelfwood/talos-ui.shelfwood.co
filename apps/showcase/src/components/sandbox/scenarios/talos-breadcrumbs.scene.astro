@@ -1,0 +1,26 @@
+---
+/**
+ * Breadcrumbs scenario: the header of a host's page, three levels down from
+ * the fleet. The trail is the workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="fleet console" width="30rem">
+  <nav class="talos-breadcrumbs" aria-label="Breadcrumb" data-sandbox-target>
+    <a class="talos-breadcrumb" href="#how-to-use-it">Fleet</a>
+    <a class="talos-breadcrumb" href="#how-to-use-it">eu-west-3</a>
+    <a class="talos-breadcrumb" href="#how-to-use-it">Edge</a>
+    <span class="talos-breadcrumb" aria-current="page">edge-03</span>
+  </nav>
+  <div class="crumbs-scene__title">edge-03</div>
+</ChartWindow>
+
+<style>
+  .crumbs-scene__title {
+    font-family: var(--talos-font-display);
+    font-size: var(--talos-text-xl);
+    font-weight: 300;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+</style>

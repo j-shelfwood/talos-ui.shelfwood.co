@@ -1,109 +1,72 @@
 ---
 title: Avatar
+workbench: talos-avatar
 description: Chamfered identity tile carrying initials or an image, with an optional corner status dot.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-avatar` is a square identity tile with a single top-right chamfer — the
-HUD's square-with-a-cut house silhouette. It rides the
-[chamfer engine](/docs/components/chamfer/) (1px border and clip-path, with the
-hairline carried along the cut), so the hairline follows the diagonal instead of
-being sliced off, and the optional `__status` dot encodes presence in colour
-alone.
+## States
 
-## Default
+<Variants
+  as="span"
+  corner="presence"
+  base={{ class: "talos-avatar" }}
+  rows={[{ label: "dot", attrs: {} }]}
+  cols={[
+    { label: "none", html: "MK" },
+    { label: "unset", html: 'MK<span class="talos-avatar__status"></span>' },
+    { label: "online", html: 'MK<span class="talos-avatar__status talos-avatar__status--online"></span>' },
+    { label: "warning", html: 'MK<span class="talos-avatar__status talos-avatar__status--warning"></span>' },
+    { label: "offline", html: 'MK<span class="talos-avatar__status talos-avatar__status--offline"></span>' },
+  ]}
+/>
 
-<Demo>
-  <span class="talos-avatar">JS</span>
-  <span class="talos-avatar"><img src="/avatar-demo.webp" alt="" /></span>
-</Demo>
+## Variants
 
-```html
-<span class="talos-avatar">JS</span>
-<span class="talos-avatar"><img src="/me.jpg" alt="" /></span>
-```
+<Variants
+  as="span"
+  corner="edge"
+  base={{ class: "talos-avatar" }}
+  html="MK"
+  rows={[
+    { label: "default", attrs: {} },
+    { label: "ring", attrs: { class: "talos-avatar--ring" } },
+  ]}
+  cols={[
+    { label: "sm", attrs: { class: "talos-avatar--sm" } },
+    { label: "md", attrs: {} },
+    { label: "lg", attrs: { class: "talos-avatar--lg" } },
+  ]}
+/>
 
-Holds uppercase initials (display font, tight tracking) or an `<img>` that
-object-fits inside the border. Background is `--surface-2`, edge `--edge-default`.
+## How to use it
 
-## Sizes
-
-<Demo>
-  <span class="talos-avatar talos-avatar--sm">SM</span>
-  <span class="talos-avatar">MD</span>
-  <span class="talos-avatar talos-avatar--lg">LG</span>
-</Demo>
-
-```html
-<span class="talos-avatar talos-avatar--sm">SM</span>
-<span class="talos-avatar">MD</span>
-<span class="talos-avatar talos-avatar--lg">LG</span>
-```
-
-`--sm` is 1.75rem, default 2.5rem, `--lg` 3.5rem — driven by the
-`--talos-avatar-size` var, so font size scales with the tile.
-
-## Ring
-
-<Demo>
-  <span class="talos-avatar talos-avatar--ring">AB</span>
-</Demo>
+`.talos-avatar` is a square identity tile with one top-right cut, the HUD's
+house silhouette, carrying initials or an image. Use it beside a name: an
+owner on a run, a responder on an incident, the person behind an audit entry.
 
 ```html
-<span class="talos-avatar talos-avatar--ring">AB</span>
-```
-
-`--ring` swaps the edge to `--edge-strong` for a brighter hairline — use it to
-mark the current user or a focused tile.
-
-## Status
-
-<Demo>
-  <span class="talos-avatar">ON<span class="talos-avatar__status talos-avatar__status--online"></span></span>
-  <span class="talos-avatar">WN<span class="talos-avatar__status talos-avatar__status--warning"></span></span>
-  <span class="talos-avatar">OF<span class="talos-avatar__status talos-avatar__status--offline"></span></span>
-  <span class="talos-avatar">--<span class="talos-avatar__status"></span></span>
-</Demo>
-
-```html
-<span class="talos-avatar">
-  ON<span class="talos-avatar__status talos-avatar__status--online"></span>
-</span>
-<span class="talos-avatar">
-  WN<span class="talos-avatar__status talos-avatar__status--warning"></span>
-</span>
-<span class="talos-avatar">
-  OF<span class="talos-avatar__status talos-avatar__status--offline"></span>
+<span class="talos-avatar">MK</span>
+<span class="talos-avatar"><img src="/people/maya.jpg" alt="Maya Kovač" /></span>
+<span class="talos-avatar talos-avatar--lg talos-avatar--ring">
+  MK<span class="talos-avatar__status talos-avatar__status--online"></span>
 </span>
 ```
 
-`__status` is a dot tucked into the un-chamfered bottom-right corner. Bare it
-reads `--muted-foreground`; `--online` → `--success`, `--warning` →
-`--warning`, `--offline` → `--danger`. The colour is the presence.
+It rides the [chamfer engine](/docs/components/chamfer/), so the hairline
+follows the cut. Initials are uppercase display type; an `<img>` fills the
+tile. Size is `--talos-avatar-size`: `--sm` 1.75rem, default 2.5rem, `--lg`
+3.5rem, and the initials scale with it. `--ring` brightens the edge to mark the
+current user or the one that matters in the view.
 
-## Group
+`__status` is a dot in the uncut bottom-right corner: muted with no
+modifier, then `--online`, `--warning` and `--offline` in the success, warning
+and danger colours (`--nominal` and `--critical` are the severity names). The
+dot is colour only: say the presence in the tile's `title` or next to it.
 
-<Demo>
-  <div class="talos-avatar-group">
-    <span class="talos-avatar">JS</span>
-    <span class="talos-avatar">KP<span class="talos-avatar__status talos-avatar__status--online"></span></span>
-    <span class="talos-avatar talos-avatar--lg">AB</span>
-  </div>
-</Demo>
-
-```html
-<div class="talos-avatar-group">
-  <span class="talos-avatar">JS</span>
-  <span class="talos-avatar">
-    KP<span class="talos-avatar__status talos-avatar__status--online"></span>
-  </span>
-  <span class="talos-avatar talos-avatar--lg">AB</span>
-</div>
-```
-
-`.talos-avatar-group` is a spaced inline row — distinct tiles, not an overlapped
-collaborator stack, so each chamfer reads on its own.
+`.talos-avatar-group` spaces a row of tiles apart rather than overlapping
+them, so each cut reads on its own.
 
 ## Classes
 
@@ -114,7 +77,7 @@ collaborator stack, so each chamfer reads on its own.
 | `.talos-avatar--lg` | 3.5rem tile |
 | `.talos-avatar--ring` | brighter edge (`--edge-strong`) |
 | `.talos-avatar__status` | corner presence dot (default `--muted-foreground`) |
-| `.talos-avatar__status--online` | dot in `--talos-success` |
+| `.talos-avatar__status--online` / `--nominal` | dot in `--talos-success` |
 | `.talos-avatar__status--warning` | dot in `--talos-warning` |
-| `.talos-avatar__status--offline` | dot in `--talos-danger` |
+| `.talos-avatar__status--offline` / `--critical` | dot in `--talos-danger` |
 | `.talos-avatar-group` | spaced inline row of avatars |

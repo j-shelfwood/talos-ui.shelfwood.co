@@ -1,99 +1,91 @@
 ---
 title: Alert
+workbench: talos-alert
 description: Chamfered status callout — a 1px hairline edge plus a 2px status bar, both carrying the status colour.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-alert` is the inline status callout. It's a 3-column grid (icon ·
-title+body · close) on the [chamfer engine](/docs/components/chamfer/): a 1px
-border in the status colour, a cut top-right and bottom-left, and a 2px status
-bar down the inner-left (`::after`). The status modifier rebinds one channel (`--_status-hsl`) and the
-icon, title, edge, and bar all recolour from it — form encodes function.
+## States
 
-## Default (neutral)
+<Variants
+  as="div"
+  corner="status"
+  base={{ class: "talos-alert", style: "width:18rem" }}
+  html='<span class="talos-alert__icon" aria-hidden="true">◆</span><div class="talos-alert__title">Replica lag</div><div class="talos-alert__body">db-02 is 4.2 s behind.</div>'
+  rows={[
+    { label: "neutral", attrs: {} },
+    { label: "nominal", attrs: { class: "talos-alert--nominal" } },
+    { label: "warning", attrs: { class: "talos-alert--warning" } },
+    { label: "critical", attrs: { class: "talos-alert--critical" } },
+    { label: "info", attrs: { class: "talos-alert--info" } },
+  ]}
+  cols={[{ label: "chamfered", attrs: {} }]}
+/>
 
-<Demo>
-  <div class="talos-alert" style="max-width:420px">
-    <span class="talos-alert__icon">◆</span>
-    <div class="talos-alert__title">Notice</div>
-    <div class="talos-alert__body">No status modifier — edge and bar fall back to the foreground channel.</div>
-    <button class="talos-alert__close" aria-label="Dismiss">×</button>
-  </div>
-</Demo>
+## Variants
+
+<Variants
+  as="div"
+  corner="style"
+  base={{ class: "talos-alert talos-alert--critical", style: "width:18rem" }}
+  html='<span class="talos-alert__icon" aria-hidden="true">■</span><div class="talos-alert__title">Gate failed</div><div class="talos-alert__body">3 of 12 checks did not pass.</div><button type="button" class="talos-alert__close" aria-label="Dismiss">×</button>'
+  rows={[
+    { label: "chamfered", attrs: {} },
+    { label: "bare", attrs: { class: "talos-alert--bare" } },
+  ]}
+  cols={[
+    { label: "with close", attrs: {} },
+  ]}
+/>
+
+## How to use it
+
+`.talos-alert` is the inline status callout: a sentence or two about a state
+the reader should know before acting, in the flow of the page. Use a
+[badge](/docs/feedback/badge/) when a word is enough, and a
+[toast](/docs/feedback/toast/) when the news is about something that just
+happened and goes away by itself.
 
 ```html
-<div class="talos-alert">
-  <span class="talos-alert__icon">◆</span>
-  <div class="talos-alert__title">Notice</div>
-  <div class="talos-alert__body">No status modifier — edge and bar fall back to the foreground channel.</div>
-  <button class="talos-alert__close" aria-label="Dismiss">×</button>
+<div class="talos-alert talos-alert--warning">
+  <span class="talos-alert__icon" aria-hidden="true">▲</span>
+  <div class="talos-alert__title">Replica lag</div>
+  <div class="talos-alert__body">db-02 is 4.2 s behind the primary.</div>
+  <button type="button" class="talos-alert__close" aria-label="Dismiss">×</button>
 </div>
 ```
 
-The `__close` button is optional; drop it and the grid collapses the close
-column. `__title` and `__body` can each stand alone.
+It is a three-column grid (icon · title and body · close) on the
+[chamfer engine](/docs/components/chamfer/). The status modifier rebinds one
+channel (`--_status-hsl`); the hairline edge, the 2px bar down the inner left,
+the icon and the title all read it. `--nominal`, `--warning`, `--critical` and
+`--info` follow the severity vocabulary of the web components; `--success`
+and `--danger` are older names for nominal and critical. With no modifier the
+alert is neutral.
 
-## Status — info, success, warning, danger
+Every part is optional: drop `__close` and the close column collapses;
+`__title` and `__body` can each stand alone. `--bare` drops the chamfer and
+the inner bar for a flat surface with a 2px left status border, cheaper in a
+long stack.
 
-<Demo>
-  <div style="display:flex;flex-direction:column;gap:1rem;max-width:420px">
-    <div class="talos-alert talos-alert--info">
-      <span class="talos-alert__icon">◆</span>
-      <div class="talos-alert__title">Deployment queued</div>
-      <div class="talos-alert__body">Build #482 is waiting on the test gate.</div>
-      <button class="talos-alert__close" aria-label="Dismiss">×</button>
-    </div>
-    <div class="talos-alert talos-alert--success">
-      <span class="talos-alert__icon">✓</span>
-      <div class="talos-alert__title">Synced</div>
-      <div class="talos-alert__body">All replicas consistent.</div>
-    </div>
-    <div class="talos-alert talos-alert--warning">
-      <span class="talos-alert__icon">▲</span>
-      <div class="talos-alert__title">Quota near limit</div>
-      <div class="talos-alert__body">Storage at 91% of the allotted region cap.</div>
-    </div>
-    <div class="talos-alert talos-alert--danger">
-      <span class="talos-alert__icon">✕</span>
-      <div class="talos-alert__title">Gate failed</div>
-      <div class="talos-alert__body">3 of 12 integration checks did not pass.</div>
-    </div>
-  </div>
-</Demo>
+### Arriving and leaving
 
-```html
-<div class="talos-alert talos-alert--info">…</div>
-<div class="talos-alert talos-alert--success">…</div>
-<div class="talos-alert talos-alert--warning">…</div>
-<div class="talos-alert talos-alert--danger">…</div>
+`--animated` fades and settles the alert when it is inserted. To dismiss one,
+set `data-leaving` on it and remove the node on `animationend`: the alert
+fades, then its height collapses so the content below closes the gap. Under
+reduced motion both are a plain fade. The close button carries no behaviour of
+its own; wire it to that dismissal.
+
+```js
+alert.querySelector(".talos-alert__close").addEventListener("click", () => {
+  alert.setAttribute("data-leaving", "");
+  alert.addEventListener("animationend", () => alert.remove(), { once: true });
+});
 ```
 
-Each modifier rebinds `--_status-hsl` to `--talos-info-hsl` / `--talos-success-hsl` /
-`--talos-warning-hsl` / `--talos-danger-hsl`. The hairline edge, the 2px left bar, the icon,
-and the title all read that one channel.
-
-## Bare
-
-<Demo>
-  <div class="talos-alert talos-alert--bare talos-alert--danger" style="max-width:420px">
-    <span class="talos-alert__icon">✕</span>
-    <div class="talos-alert__title">Gate failed</div>
-    <div class="talos-alert__body">A plain left-border variant — no chamfer machinery.</div>
-  </div>
-</Demo>
-
-```html
-<div class="talos-alert talos-alert--bare talos-alert--danger">
-  <span class="talos-alert__icon">✕</span>
-  <div class="talos-alert__title">Gate failed</div>
-  <div class="talos-alert__body">A plain left-border variant — no chamfer machinery.</div>
-</div>
-```
-
-`--bare` drops the chamfer (border, `clip-path`, cut radii and diagonals) and the status
-bar, leaving a flat surface with a 2px left status border. Cheaper to render and good for dense
-stacks.
+For a critical alert that appears while the reader is on the page, add
+`role="alert"` so a screen reader announces it.
 
 ## Classes
 
@@ -104,11 +96,10 @@ stacks.
 | `.talos-alert__title` | display-font, uppercase HUD heading in the status colour |
 | `.talos-alert__body` | body-font message, secondary text |
 | `.talos-alert__close` | optional dismiss button (top-right column) |
-| `.talos-alert--info` | rebinds status to `--talos-info-hsl` |
-| `.talos-alert--success` | rebinds status to `--talos-success-hsl` |
+| `.talos-alert--nominal` / `--success` | rebinds status to `--talos-success-hsl` |
 | `.talos-alert--warning` | rebinds status to `--talos-warning-hsl` |
-| `.talos-alert--danger` | rebinds status to `--talos-danger-hsl` |
+| `.talos-alert--critical` / `--danger` | rebinds status to `--talos-danger-hsl` |
+| `.talos-alert--info` | rebinds status to `--talos-info-hsl` |
 | `.talos-alert--bare` | drops the chamfer + hairline; plain left status border only |
-
-Same status vocabulary as [`.talos-badge`](/docs/feedback/badge/) and
-[`.talos-toast`](/docs/feedback/toast/).
+| `.talos-alert--animated` | fade and settle on insert |
+| `[data-leaving]` | fade, then collapse the height; remove the node on `animationend` |

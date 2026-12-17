@@ -6,7 +6,9 @@
  * CSS block's label). `props` are set as element properties (a data-fed
  * chart's `.series` or `.items`), merged the same way. With `live`, the
  * live-driver feeds every instance instead, for the instruments whose data
- * moves (property-fed instruments draw nothing without it).
+ * moves (property-fed instruments draw nothing without it). An axis's own
+ * `html` replaces the shared child markup for its instances (the column's
+ * first), for states that differ in their children rather than their attributes.
  */
 import "@j_shelfwood/talos-ui/talos.css";
 
@@ -16,6 +18,8 @@ interface Axis {
   label: string;
   attrs?: Attrs;
   props?: ElementProps;
+  /** Child markup of this row's or column's instances, instead of `html`. */
+  html?: string;
 }
 interface Props {
   /** Element to render: a custom element tag or a plain one (`button`). */
@@ -63,7 +67,7 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
             <th scope="row">{r.label}</th>
             {cols.map((c: Axis) => (
               <td>
-                {html ? <Tag {...attrsOf(r, c)} set:html={html} /> : <Tag {...attrsOf(r, c)} />}
+                {(c.html ?? r.html ?? html) ? <Tag {...attrsOf(r, c)} set:html={c.html ?? r.html ?? html} /> : <Tag {...attrsOf(r, c)} />}
               </td>
             ))}
           </tr>
