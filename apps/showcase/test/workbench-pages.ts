@@ -137,9 +137,58 @@ const checks: Check[] = [
     },
     event: "click",
   },
+  {
+    path: "/docs/lists/list-row/",
+    control: { setting: "dense", value: true, cls: "talos-list-row--dense" },
+    act: (p) => t(p).getByRole("button", { name: "Retry" }).click(),
+    event: "click",
+  },
+  {
+    path: "/docs/lists/task-list/",
+    act: (p) => t(p).getByRole("checkbox", { name: /Rotate/ }).check(),
+    event: "change",
+  },
+  {
+    path: "/docs/lists/filter-toolbar/",
+    control: { setting: "summary", value: "{count} on", attr: ["summary", "{count} on"] },
+    act: async (p) => {
+      await t(p).getByRole("button", { name: /Running/ }).click();
+      assert.equal(await t(p).getAttribute("value"), "failed,running", "a chip press adds its filter to value");
+      assert.equal(await p.locator("[data-filter-rows] > li:not([hidden])").count(), 3, "the scene shows the failed and running rows");
+    },
+    event: "talos:change",
+  },
+  {
+    path: "/docs/lists/bulk-actions/",
+    control: { setting: "count-label", value: "{count} picked", attr: ["count-label", "{count} picked"] },
+    act: async (p) => {
+      await p.locator("#bulk-runs [data-select-all]").check();
+      await p.waitForFunction(() => /4 selected/.test(document.querySelector("talos-bulk-actions[data-sandbox-target]")?.textContent ?? ""));
+    },
+    event: "talos:select",
+  },
+  {
+    path: "/docs/lists/load-more/",
+    control: { setting: "busy-label", value: "Fetching", attr: ["busy-label", "Fetching"] },
+    act: async (p) => {
+      await t(p).locator("button").click();
+      await p.waitForFunction(() => document.querySelectorAll("#audit-log > li").length === 6);
+    },
+    event: "talos:load",
+  },
+  {
+    path: "/docs/lists/reorder-list/",
+    control: { setting: "instructions", value: "Move with arrows", attr: ["instructions", "Move with arrows"] },
+    act: async (p) => {
+      await t(p).locator("[data-value='eu-west']").focus();
+      await p.keyboard.press("Alt+ArrowDown");
+      assert.equal(await t(p).getAttribute("value"), "eu-north,eu-west,us-east,ap-south", "Alt+ArrowDown moves the item one place");
+    },
+    event: "talos:change",
+  },
 ];
 
-const SHOT = new Set(["/docs/actions/action/", "/docs/actions/private/"]);
+const SHOT = new Set(["/docs/actions/action/", "/docs/actions/private/", "/docs/lists/bulk-actions/"]);
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 const failures: string[] = [];
@@ -201,5 +250,5 @@ if (SHOTS) {
 }
 
 await browser.close();
-console.log(failures.length ? `${failures.length} failed` : `${checks.length} pages ok`);
+console.log(failures.length ? `${failures.length} failed` : `${checks.filter((c) => !ONLY || c.path.includes(ONLY)).length} pages ok`);
 process.exit(failures.length ? 1 : 0);
