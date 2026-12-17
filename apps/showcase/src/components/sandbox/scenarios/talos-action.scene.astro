@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="run 4127 · nightly-backup · failed" events={["talos:action", "talos:done", "talos:failed"]}>
+<Scene card={Astro.props.card} title="run 4127 · nightly-backup · failed" events={["talos:action", "talos:done", "talos:failed"]}>
   <p class="scene__text">Step 3 of 5 (upload to cold store) exited 1 after 4m 12s. A re-run starts from step 3.</p>
   <div class="scene__row scene__end">
     <label class="talos-check-row">

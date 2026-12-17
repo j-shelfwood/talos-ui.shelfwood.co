@@ -1,7 +1,7 @@
 ---
 /**
- * ReleaseNotes scenario: the last two releases of Beacon, changes grouped by
- * kind. Each release is an <li>; the first is the target.
+ * ReleaseNotes scenario: Beacon's latest release, its changes grouped by
+ * kind. The release is the target.
  */
 import ReleaseNotes from "@j_shelfwood/talos-ui/astro/ReleaseNotes.astro";
 import MarketingScene from "./MarketingScene.astro";
@@ -9,5 +9,5 @@ import { releases } from "./data/marketing";
 ---
 
 <MarketingScene target=".talos-release" width="46rem">
-  <ReleaseNotes eyebrow="Changelog" title="What changed" releases={releases} />
+  <ReleaseNotes eyebrow="Changelog" title="What changed" releases={releases.slice(0, 1)} />
 </MarketingScene>

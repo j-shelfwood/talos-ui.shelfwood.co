@@ -14,7 +14,7 @@ const regions = [
 ];
 ---
 
-<Scene title="failover · region priority" events={["talos:change"]}>
+<Scene card={Astro.props.card} title="failover · region priority" events={["talos:change"]}>
   <talos-reorder-list data-sandbox-target name="priority" label="Failover priority">
     <ol class="talos-list talos-list--divided">
       {regions.map(([value, meta]) => (

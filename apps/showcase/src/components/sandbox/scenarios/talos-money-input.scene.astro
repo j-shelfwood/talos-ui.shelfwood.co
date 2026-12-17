@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="budget · platform team · 2027 q1" submit="Save budget">
+<FormScene card={Astro.props.card} title="budget · platform team · 2027 q1" submit="Save budget">
   <div class="talos-field">
     <label class="talos-label" for="mi-centre">Cost centre</label>
     <select class="talos-select" id="mi-centre" name="cost_centre">

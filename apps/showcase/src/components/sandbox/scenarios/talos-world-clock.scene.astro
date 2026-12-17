@@ -11,5 +11,5 @@ import EventLog from "../../EventLog.astro";
 
 <ChartWindow title="on-call handover · platform team" width="44rem">
   <talos-world-clock data-sandbox-target zones="Europe/Amsterdam Europe/London America/New_York America/Los_Angeles Asia/Tokyo" label="On-call desks" locale="en-GB"></talos-world-clock>
-  <EventLog target="talos-world-clock[data-sandbox-target]" events={["talos:change"]} />
+  {!Astro.props.card && <EventLog target="talos-world-clock[data-sandbox-target]" events={["talos:change"]} />}
 </ChartWindow>

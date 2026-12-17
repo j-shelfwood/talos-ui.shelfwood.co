@@ -2,10 +2,7 @@
  * The client side of `EventLog.astro`: one document listener per logged event
  * name, printing each event into every log on the page whose `data-events`
  * names it and whose `data-target` matches its target. Logs are looked up per
- * event, so a log mounted later (a gallery card leaving its `<template>`)
- * logs too. Imported by the component and by the gallery page, because Astro
- * places a component's script where the component first renders, which on
- * the gallery is inside a card's template.
+ * event, so one listener serves every log on the page.
  */
 const LOG_CAP = 6;
 const FLAG = "__talosEventLog";
@@ -28,14 +25,9 @@ function record(e: Event) {
   }
 }
 
-/** The event names of every log on the page, mounted or still in a template. */
+/** The event names of every log on the page. */
 function names(): Set<string> {
-  const logs = [
-    ...document.querySelectorAll<HTMLElement>("[data-event-log]"),
-    ...[...document.querySelectorAll<HTMLTemplateElement>("template")].flatMap((t) => [
-      ...t.content.querySelectorAll<HTMLElement>("[data-event-log]"),
-    ]),
-  ];
+  const logs = [...document.querySelectorAll<HTMLElement>("[data-event-log]")];
   return new Set(logs.flatMap((l) => l.dataset.events!.split(",")));
 }
 

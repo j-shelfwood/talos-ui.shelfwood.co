@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="databases · orders-db · backups" submit="Save backups">
+<FormScene card={Astro.props.card} title="databases · orders-db · backups" submit="Save backups">
   <div class="talos-field">
     <label class="talos-label" for="fs-window">Backup window</label>
     <input class="talos-input" id="fs-window" name="window" value="02:00-03:00 UTC" />

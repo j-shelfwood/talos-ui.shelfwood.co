@@ -29,7 +29,7 @@ import EventLog from "../../EventLog.astro";
       </talos-menu-button>
     </div>
   </ChartWindow>
-  <EventLog target="talos-menu-button" events={["talos:open", "talos:select", "talos:close"]} />
+  {!Astro.props.card && <EventLog target="talos-menu-button" events={["talos:open", "talos:select", "talos:close"]} />}
 </div>
 
 <style>

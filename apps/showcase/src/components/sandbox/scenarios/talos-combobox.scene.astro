@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="incidents · new · INC-2042" submit="File incident">
+<FormScene card={Astro.props.card} title="incidents · new · INC-2042" submit="File incident">
   <div class="talos-field">
     <label class="talos-label" for="cb-title">Title</label>
     <input class="talos-input" id="cb-title" name="title" value="Elevated 5xx on checkout" />

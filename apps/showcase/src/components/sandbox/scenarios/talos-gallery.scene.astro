@@ -13,5 +13,5 @@ import { PASSES } from "./data/passes";
   <talos-gallery data-sandbox-target label="NOAA-19 pass, 04:10 to 04:16 UTC" min="7rem" ratio="16/10">
     {PASSES.map((p) => <img src={p.src} width="640" height="400" alt={p.alt} data-caption={p.caption} />)}
   </talos-gallery>
-  <EventLog target="talos-gallery[data-sandbox-target]" events={["talos:open", "talos:close", "talos:select", "talos:zoom"]} />
+  {!Astro.props.card && <EventLog target="talos-gallery[data-sandbox-target]" events={["talos:open", "talos:close", "talos:select", "talos:zoom"]} />}
 </ChartWindow>

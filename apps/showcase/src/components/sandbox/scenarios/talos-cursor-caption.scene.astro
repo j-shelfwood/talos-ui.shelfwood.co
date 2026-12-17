@@ -8,7 +8,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="pipeline · release 4f2c1" events={["click"]} log=".scene__map">
+<Scene card={Astro.props.card} title="pipeline · release 4f2c1" events={["click"]} log=".scene__map">
   <talos-cursor-caption data-sandbox-target caption="Drag to pan">
     <div class="scene__map">
       <button type="button" class="talos-flag" data-caption="Open build logs">build ✓</button>

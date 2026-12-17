@@ -14,7 +14,7 @@ const runs = [
 ];
 ---
 
-<Scene title="runs · eu-west" events={["talos:select", "talos:change"]} log="talos-bulk-actions, talos-pin" width="40rem">
+<Scene card={Astro.props.card} title="runs · eu-west" events={["talos:select", "talos:change"]} log="talos-bulk-actions, talos-pin" width="40rem">
   <div class="scene__table">
     <table id="bulk-runs" class="talos-table">
       <thead>

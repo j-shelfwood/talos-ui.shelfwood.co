@@ -1,7 +1,8 @@
 ---
 /**
- * Tooltip scenario: the icon actions on a host row, each named by its
- * tooltip. The restart action is the workbench target: hover it or tab to it.
+ * Tooltip scenario: a host row whose one icon action, restart, is named by its
+ * tooltip; the labelled logs button needs none. The tooltip is the workbench
+ * target: hover the icon or tab to it.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
@@ -14,12 +15,7 @@ import ChartWindow from "./ChartWindow.astro";
       <span class="talos-has-tooltip" data-tooltip="Restart agent" data-sandbox-target>
         <button type="button" class="talos-button talos-button--ghost talos-button--xs" aria-label="Restart agent">↻</button>
       </span>
-      <span class="talos-has-tooltip" data-tooltip="Open logs">
-        <button type="button" class="talos-button talos-button--ghost talos-button--xs" aria-label="Open logs">≡</button>
-      </span>
-      <span class="talos-has-tooltip talos-has-tooltip--end" data-tooltip="Drain traffic before maintenance">
-        <button type="button" class="talos-button talos-button--ghost talos-button--xs" aria-label="Drain traffic">⇥</button>
-      </span>
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs">Logs</button>
     </span>
   </div>
 </ChartWindow>

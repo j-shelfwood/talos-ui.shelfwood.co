@@ -15,7 +15,7 @@ interface Props {
   href: string;
 }
 const { card, href } = Astro.props;
-const Scene = card.scene as ((p: Record<string, never>) => unknown) | undefined;
+const Scene = card.scene as ((p: { card?: boolean }) => unknown) | undefined;
 const Tag = card.name as "div";
 const label = card.kind === "element" ? `<${card.name}>` : `.${card.name}`;
 const config = JSON.stringify({ tag: card.kind === "element" ? card.name : null, live: card.live });
@@ -27,7 +27,7 @@ const search = [card.name, card.purpose, ...card.members].join(" ").toLowerCase(
     <template data-gcard-tpl>
       <div class="gcard__stage">
         <div class="gcard__scene" data-gcard-scene>
-          {Scene ? <Scene /> : card.markup ? <Fragment set:html={card.markup} /> : card.kind === "element" ? <Tag /> : <div class={card.name}>{card.name}</div>}
+          {Scene ? <Scene card /> : card.markup ? <Fragment set:html={card.markup} /> : card.kind === "element" ? <Tag /> : <div class={card.name}>{card.name}</div>}
         </div>
       </div>
     </template>

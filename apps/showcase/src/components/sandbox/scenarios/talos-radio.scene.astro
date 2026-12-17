@@ -1,16 +1,15 @@
 ---
 /**
- * Radio scenario: the rollout strategy of a release, one of three. "Canary" is
- * the workbench target.
+ * Radio scenario: the rollout strategy of a release, one radio group of two
+ * options. "Canary" is the workbench target.
  */
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="release · v2.14.0 → production" submit="Start rollout">
+<FormScene card={Astro.props.card} title="release · v2.14.0 → production" submit="Start rollout">
   <fieldset class="talos-fieldset">
     <legend>Rollout strategy</legend>
     <label class="talos-check-row"><input class="talos-radio" type="radio" name="strategy" value="rolling" checked /> Rolling, four hosts at a time</label>
-    <label class="talos-check-row"><input class="talos-radio" type="radio" name="strategy" value="blue-green" /> Blue-green switch</label>
     <label class="talos-check-row"><input class="talos-radio" type="radio" data-sandbox-target name="strategy" value="canary" /> Canary at 5% for 30 minutes</label>
   </fieldset>
 </FormScene>

@@ -1,22 +1,18 @@
 ---
 /**
  * Count scenario: the alert inbox button in a console header, with the count
- * of unacknowledged alerts on its corner, next to the failing-runs link. The
- * inbox count is the workbench target; "New alert" raises it the way a push
+ * of unacknowledged alerts on its corner. The count is the workbench target; "New alert" raises it the way a push
  * from the server would.
  */
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="console · header" events={["click"]} log="[data-count-demo]">
+<Scene card={Astro.props.card} title="console · header" events={["click"]} log="[data-count-demo]">
   <div class="scene__row">
     <button type="button" class="talos-button talos-button--ghost" aria-label="Alerts">
       <talos-icon name="bell" size="18"></talos-icon>
       <talos-count data-sandbox-target value="12" label="unacknowledged alerts" tone="warning" corner></talos-count>
     </button>
-    <a class="talos-button talos-button--ghost talos-button--sm" href="#runs">
-      Failing runs <talos-count value="3" label="failing" tone="critical"></talos-count>
-    </a>
     <button type="button" class="talos-button talos-button--secondary talos-button--xs" data-count-demo="add">New alert</button>
     <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-count-demo="ack">Acknowledge all</button>
   </div>

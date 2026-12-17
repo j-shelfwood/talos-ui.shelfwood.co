@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="runs · export" events={["talos:action", "talos:done", "talos:failed"]}>
+<Scene card={Astro.props.card} title="runs · export" events={["talos:action", "talos:done", "talos:failed"]}>
   <p class="scene__text">600 runs from 1 to 16 December: job, status, start, duration and bytes moved. One row per run.</p>
   <div class="scene__row scene__end">
     <talos-download data-sandbox-target href="/demo/runs-2026-12.csv" filename="runs-2026-12.csv" done-label="Saved runs-2026-12.csv">

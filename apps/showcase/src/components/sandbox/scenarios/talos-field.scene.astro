@@ -6,14 +6,10 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="health check · billing-api" submit="Save check">
+<FormScene card={Astro.props.card} title="health check · billing-api" submit="Save check">
   <div class="talos-field" data-sandbox-target>
     <label class="talos-label talos-label--required" for="fi-port">Port</label>
     <input class="talos-input" id="fi-port" name="port" value="8443" inputmode="numeric" required />
     <span class="talos-field__help">The port the probe connects to, 1 to 65535.</span>
-  </div>
-  <div class="talos-field">
-    <label class="talos-label" for="fi-path">Path</label>
-    <input class="talos-input" id="fi-path" name="path" value="/healthz" />
   </div>
 </FormScene>

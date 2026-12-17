@@ -250,29 +250,6 @@ for (const [slug, c] of Object.entries(CASES)) {
   await page.close();
 }
 
-if (!ONLY.length || ONLY.includes("gallery-log")) {
-  // A gallery card's log logs even when no card with a log mounted before it.
-  const page = await context.newPage();
-  try {
-    await page.goto(`${BASE}/gallery/`);
-    await page.waitForLoadState("load");
-    const listening = await page.evaluate(() => (window as any).__talosEventLog === true);
-    assert.ok(listening, "the event log listener is registered on page load, before any card mounts");
-    const card = page.locator('[data-gcard][aria-label="<talos-carousel>"]:not([hidden])');
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('[data-gcard][aria-label="<talos-carousel>"]:not([hidden])')?.hasAttribute("data-mounted"));
-    await card.locator("talos-carousel").locator('[part="next"]').click();
-    await page.waitForTimeout(200);
-    const line = (await card.locator("[data-event-log] li").first().textContent()) ?? "";
-    assert.ok(line.includes("talos:change"), `the carousel card's log shows talos:change: ${line}`);
-    results.push(`ok   gallery-log  ${line}`);
-  } catch (e) {
-    failed++;
-    results.push(`FAIL gallery-log  ${(e as Error).message.split("\n")[0]}`);
-  }
-  await page.close();
-}
-
 await browser.close();
 console.log(results.join("\n"));
 console.log(`${results.length - failed}/${results.length} pages pass`);

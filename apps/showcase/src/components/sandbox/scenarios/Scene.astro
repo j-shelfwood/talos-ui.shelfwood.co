@@ -2,7 +2,8 @@
 /**
  * The frame most scenarios share: an ops window with a title bar and a body,
  * and under it the event log of the events the workbench target fires, so a
- * press on the stage shows what a listener would receive.
+ * press on the stage shows what a listener would receive. A gallery card
+ * renders the window alone: the log is a workbench aid.
  */
 import EventLog from "../../EventLog.astro";
 
@@ -15,8 +16,10 @@ interface Props {
   log?: string;
   /** Max width of the window. */
   width?: string;
+  /** Rendered in a gallery card: no event log. */
+  card?: boolean;
 }
-const { title, events = [], log = "[data-sandbox-target]", width = "34rem" } = Astro.props;
+const { title, events = [], log = "[data-sandbox-target]", width = "34rem", card = false } = Astro.props;
 ---
 
 <div class="scene" style={`--scene-w: ${width}`}>
@@ -28,7 +31,7 @@ const { title, events = [], log = "[data-sandbox-target]", width = "34rem" } = A
       <slot />
     </div>
   </section>
-  {events.length > 0 && <EventLog target={log} events={events} />}
+  {!card && events.length > 0 && <EventLog target={log} events={events} />}
 </div>
 
 <style>

@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="atlas-api · audit log" events={["talos:action", "talos:load", "talos:done"]}>
+<Scene card={Astro.props.card} title="atlas-api · audit log" events={["talos:action", "talos:load", "talos:done"]}>
   <ul id="audit-log" class="talos-list talos-list--divided">
     <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">ci-bot pushed tag v4.12.0</span><span class="talos-list-row__meta">17 Dec 09:14</span></span></li>
     <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">joris rotated deploy key</span><span class="talos-list-row__meta">17 Dec 08:52</span></span></li>

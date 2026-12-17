@@ -23,13 +23,20 @@ const status = (form: HTMLFormElement) => {
   return { valid: false, text: `invalid · ${name}: ${bad.validationMessage || "invalid"}` };
 };
 
-/** Wire one scene's readout and status line to its form, once. */
+/**
+ * Wire one scene's readout and status line to its form, once. A gallery
+ * card's form has no readout; its submit only stays on the page.
+ */
 export function mountFormScene(scene: HTMLElement) {
   if (scene.hasAttribute("data-form-scene-mounted")) return;
   scene.toggleAttribute("data-form-scene-mounted", true);
   const form = scene.querySelector<HTMLFormElement>("[data-form-scene-form]")!;
-  const out = scene.querySelector<HTMLElement>("[data-form-value]")!;
-  const line = scene.querySelector<HTMLElement>("[data-form-status]")!;
+  const out = scene.querySelector<HTMLElement>("[data-form-value]");
+  const line = scene.querySelector<HTMLElement>("[data-form-status]");
+  if (!out || !line) {
+    form.addEventListener("submit", (e) => e.preventDefault());
+    return;
+  }
   let queued = false;
 
   const refresh = () => {

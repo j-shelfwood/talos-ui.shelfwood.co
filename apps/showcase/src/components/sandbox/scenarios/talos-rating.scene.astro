@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="post-incident review · INC-2041" submit="Submit review">
+<FormScene card={Astro.props.card} title="post-incident review · INC-2041" submit="Submit review">
   <div class="talos-field">
     <span class="talos-label talos-label--required">Runbook usefulness</span>
     <talos-rating data-sandbox-target name="runbook_score" label="Runbook usefulness" value="3" max="5" required></talos-rating>

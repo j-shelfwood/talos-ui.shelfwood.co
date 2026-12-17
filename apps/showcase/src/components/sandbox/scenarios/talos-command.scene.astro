@@ -40,7 +40,7 @@ import EventLog from "../../EventLog.astro";
       </talos-command>
     </dialog>
   </ChartWindow>
-  <EventLog target="talos-command" events={["talos:select"]} />
+  {!Astro.props.card && <EventLog target="talos-command" events={["talos:select"]} />}
 </div>
 
 <script>

@@ -18,7 +18,7 @@ import { PASSES } from "./data/passes";
       </figure>
     ))}
   </talos-carousel>
-  <EventLog target="talos-carousel[data-sandbox-target]" events={["talos:change"]} />
+  {!Astro.props.card && <EventLog target="talos-carousel[data-sandbox-target]" events={["talos:change"]} />}
 </ChartWindow>
 
 <style>

@@ -7,7 +7,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="billing · spend caps" submit="Save cap">
+<FormScene card={Astro.props.card} title="billing · spend caps" submit="Save cap">
   <div class="talos-search">
     <span class="talos-search__icon" aria-hidden="true">⌕</span>
     <input class="talos-input" type="search" name="account_filter" value="prod" aria-label="Filter accounts" />

@@ -8,7 +8,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="nightly-backup · recent runs" events={["click"]} log=".talos-list-row">
+<Scene card={Astro.props.card} title="nightly-backup · recent runs" events={["click"]} log=".talos-list-row">
   <ul class="talos-list talos-list--divided">
     <li class="talos-list-row" data-sandbox-target>
       <span class="talos-list-row__media"><talos-led state="critical" label="failed"></talos-led></span>

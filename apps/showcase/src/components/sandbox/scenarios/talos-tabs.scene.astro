@@ -35,7 +35,7 @@ const tabs = [
       <div class="talos-tabpanel tabs-scene__panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={i !== 0}>{text}</div>
     ))}
   </ChartWindow>
-  <EventLog target=".talos-tab" events={["click"]} />
+  {!Astro.props.card && <EventLog target=".talos-tab" events={["click"]} />}
 </div>
 
 <script>

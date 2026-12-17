@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="console · display" events={["talos:scheme"]} log="html">
+<Scene card={Astro.props.card} title="console · display" events={["talos:scheme"]} log="html">
   <div class="scene__row">
     <talos-theme-toggle data-sandbox-target></talos-theme-toggle>
     <span class="scene__text">On is the light scheme. It switches this site; press again to go back.</span>

@@ -259,8 +259,12 @@ export function blockSettings(block: string, hints: BlockHints = {}): Setting[] 
  * the scene the element sits in. Everything typed comes from the manifests.
  */
 export interface Scenario {
-  /** Astro component the stage renders; its target element carries `data-sandbox-target`. */
-  scene?: (props: Record<string, never>) => unknown;
+  /**
+   * Astro component the stage renders; its target element carries `data-sandbox-target`.
+   * A gallery card passes `card`, and the scene leaves out the workbench aids
+   * (event log, form value readout).
+   */
+  scene?: (props: { card?: boolean }) => unknown;
   /** Exclusive modifier groups, attributes and text for a CSS block. */
   hints?: BlockHints;
   /** Settings shown first, in this order; the rest sit under "More settings". */

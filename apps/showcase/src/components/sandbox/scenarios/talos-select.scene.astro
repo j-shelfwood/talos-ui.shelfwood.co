@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="databases · orders-db · add replica" submit="Create replica">
+<FormScene card={Astro.props.card} title="databases · orders-db · add replica" submit="Create replica">
   <div class="talos-field">
     <label class="talos-label talos-label--required" for="se-region">Region</label>
     <select class="talos-select" data-sandbox-target id="se-region" name="region" required>

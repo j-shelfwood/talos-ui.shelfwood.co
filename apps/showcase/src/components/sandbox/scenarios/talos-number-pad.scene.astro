@@ -7,7 +7,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="incident · INC-2041 · field report" submit="File report">
+<FormScene card={Astro.props.card} title="incident · INC-2041 · field report" submit="File report">
   <div class="talos-field">
     <label class="talos-label" for="np-severity">Severity</label>
     <select class="talos-select" id="np-severity" name="severity">

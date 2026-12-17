@@ -5,9 +5,10 @@
  * category. All groups every card under one heading per category, every
  * manifest element has a card, and every card mounts (scrolled to, one by
  * one) without a page error; a mounted element card holds its upgraded
- * element. No card carries settings controls, every card links to a docs page,
- * the cards that used to repeat their component hold it once, a form scene's
- * readout is filled, and the masonry keeps natural card heights. A category
+ * element. No card carries settings controls or a workbench aid (event log,
+ * form value readout), every card links to a docs page, the cards that used to
+ * repeat their component hold it once (a radio as one group of two), and the
+ * masonry keeps natural card heights. A category
  * tab shows exactly its count, search narrows the cards, Reset mounts a
  * changed scene afresh, and Pause sets the package's motion switch.
  * Screenshots at 375, 768 and 1440 px go to SHOTS when set.
@@ -34,6 +35,8 @@ const SINGLE = [
   "talos-stat", "talos-stat-chart", "talos-icon", ".talos-button", ".talos-alert", ".talos-dot", ".talos-flag",
   ".talos-progress", ".talos-skeleton", ".talos-status", ".talos-breadcrumb", ".talos-step", ".talos-tab", ".talos-chip",
   ".talos-avatar", ".talos-kbd", ".talos-meter", ".talos-stat",
+  "talos-pin", "talos-count", ".talos-checkbox", ".talos-switch", ".talos-badge", ".talos-has-tooltip", ".talos-task",
+  ".talos-field", ".talos-feature", ".talos-plan", ".talos-article-card", ".talos-release", ".glass-panel",
 ];
 
 async function open(width = 1280): Promise<Page> {
@@ -107,8 +110,13 @@ const repeats = await page.locator(shown).evaluateAll((cs, single) =>
     return n === 1 ? [] : [`${id}: ${n}`];
   }), SINGLE);
 assert.deepEqual(repeats, [], "each of these scenes holds its own component once");
-const readouts = await page.locator(`${shown} [data-form-value]`).evaluateAll((os) => os.map((o) => o.textContent!.trim()));
-assert.ok(readouts.length > 0 && readouts.every(Boolean), `every form scene in a card fills its readout (${readouts.length})`);
+const radios = await page.locator('[data-gcard][data-id=".talos-radio"]').evaluateAll((cs) =>
+  cs.map((c) => [...c.querySelectorAll<HTMLInputElement>("[data-gcard-scene] .talos-radio")].map((r) => r.name)));
+assert.ok(radios.length > 0 && radios.every((g) => g.length === 2 && new Set(g).size === 1), `the radio card is one group of two options (${JSON.stringify(radios)})`);
+const logged = await page.locator("[data-gcard]").evaluateAll((cs) => cs.filter((c) => c.textContent!.includes("Events appear here") || c.querySelector("[data-event-log]")).map((c) => c.getAttribute("aria-label")));
+assert.deepEqual(logged, [], "no card renders the workbench event log");
+const readouts = await page.locator("[data-gcard]").evaluateAll((cs) => cs.filter((c) => c.querySelector("[data-form-value]") || /form value/i.test(c.textContent!)).map((c) => c.getAttribute("aria-label")));
+assert.deepEqual(readouts, [], "no card renders the form value readout");
 const heights = await page.locator(shown).evaluateAll((cs) => new Set(cs.map((c) => Math.round(c.getBoundingClientRect().height))).size);
 assert.ok(heights > 20, `cards keep their natural heights (${heights} distinct)`);
 const spans = await page.locator(shown).evaluateAll((cs) =>
@@ -184,4 +192,4 @@ if (SHOTS) {
 
 await browser.close();
 assert.deepEqual(errors, [], "no page errors");
-console.log(`gallery: ${picks.length} picks, ${total} cards (${tags.length} elements) in ${headings} groups mounted; links, single scenes, readouts, tabs, search, Reset and Pause checked`);
+console.log(`gallery: ${picks.length} picks, ${total} cards (${tags.length} elements) in ${headings} groups mounted; links, single scenes, no workbench aids, tabs, search, Reset and Pause checked`);

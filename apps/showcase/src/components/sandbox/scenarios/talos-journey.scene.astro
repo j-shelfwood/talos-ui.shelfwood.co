@@ -12,7 +12,7 @@ import EventLog from "../../EventLog.astro";
 
 <ChartWindow title="release 2026.12.3 · api-gateway → production" width="28rem">
   <talos-journey data-sandbox-target data-release-journey current="3" progress="0.4" orientation="vertical" label="Release 2026.12.3" locale="en-GB" time-zone="Europe/Amsterdam"></talos-journey>
-  <EventLog target="talos-journey[data-sandbox-target]" events={["talos:band"]} />
+  {!Astro.props.card && <EventLog target="talos-journey[data-sandbox-target]" events={["talos:band"]} />}
 </ChartWindow>
 
 <script>

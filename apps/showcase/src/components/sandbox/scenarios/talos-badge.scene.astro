@@ -1,21 +1,19 @@
 ---
 /**
- * Badge scenario: the state column of a deploy queue, one chip per release.
- * The chip on the canary row is the workbench target.
+ * Badge scenario: the canary release at the head of a deploy queue, its state
+ * chip at the end of the row. The chip is the workbench target.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
 
-<ChartWindow title="deploys · api-gateway · today" width="34rem">
-  <div class="talos-table-wrap">
-    <table class="talos-table talos-table--dense">
-      <thead><tr><th>Release</th><th>Target</th><th>State</th></tr></thead>
-      <tbody>
-        <tr><td>4f2c1</td><td>canary · 5%</td><td><span class="talos-badge talos-badge--warning" data-sandbox-target>Degraded</span></td></tr>
-        <tr><td>9a07e</td><td>production</td><td><span class="talos-badge talos-badge--nominal talos-badge--dot">Live</span></td></tr>
-        <tr><td>c41d8</td><td>staging</td><td><span class="talos-badge talos-badge--info">Queued</span></td></tr>
-        <tr><td>77b30</td><td>production</td><td><span class="talos-badge talos-badge--critical">Rolled back</span></td></tr>
-      </tbody>
-    </table>
+<ChartWindow title="deploys · api-gateway · today" width="26rem">
+  <div class="talos-list-row">
+    <span class="talos-list-row__body">
+      <span class="talos-list-row__title">4f2c1 → canary · 5%</span>
+      <span class="talos-list-row__meta">p95 412 ms, budget 300 ms · 12 min in</span>
+    </span>
+    <span class="talos-list-row__trail">
+      <span class="talos-badge talos-badge--warning" data-sandbox-target>Degraded</span>
+    </span>
   </div>
 </ChartWindow>
