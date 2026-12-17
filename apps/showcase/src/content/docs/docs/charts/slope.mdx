@@ -1,0 +1,83 @@
+---
+title: Slope
+workbench: talos-slope
+description: Named items across a few ordered columns. Two columns make a before-and-after slope chart; with rank it plots places as a bump chart.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { hostLoadWeeks, latencyWeekOverWeek } from "../../../../components/sandbox/scenarios/data/fleet";
+
+## States
+
+<StatesGallery only="talos-slope" />
+
+## Variants
+
+<Variants
+  as="talos-slope"
+  corner="data"
+  base={{ "x-type": "time", width: "440", height: "220", style: "width:360px" }}
+  rows={[
+    { label: "p95 ms, two weeks", props: latencyWeekOverWeek },
+    { label: "k requests, five weeks", props: hostLoadWeeks },
+  ]}
+  cols={[
+    { label: "values", attrs: {} },
+    { label: "rank desc", attrs: { rank: "desc" } },
+    { label: "rank asc", attrs: { rank: "asc" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-slope>` follows named items across a few ordered columns, one line per
+item, labelled at both ends. With two columns it is a before-and-after (slope)
+chart: which rose, which fell, which crossed. With `rank` it plots places
+instead of values (a bump chart): who leads at each step and how places
+changed.
+
+Pick it for a handful of items compared at a few points in time: p95 per
+service last week against this week, hosts ranked by load week by week. For a
+continuous series use a [chart](/docs/charts/chart/); for a ranking together
+with totals use a [ribbon](/docs/charts/ribbon/).
+
+### Data
+
+`.series` takes one series per item and `.x` the columns, as on
+[`<talos-chart>`](/docs/charts/chart/). Columns are numbers, or dates with
+`x-type="time"`. An item with no reading in a column has no point there: its
+line breaks and it takes no place in that column's ranking.
+
+```html
+<talos-slope rank x-type="time" unit="k req" label="host rank"></talos-slope>
+<script type="module">
+  const slope = document.querySelector("talos-slope");
+  slope.x = ["2026-11-30", "2026-12-07", "2026-12-14"];
+  slope.series = [
+    { label: "api-01", values: [760, 810, 740] },
+    { label: "api-02", values: [820, 860, 880] },
+    { label: "edge-02", values: [650, 600, null] }, // no reading this week
+  ];
+</script>
+```
+
+### Values or places
+
+Without `rank` the lines plot values between `min` and `max`. `rank` (the bare
+attribute, or `rank="desc"`) plots places with 1 as the highest value;
+`rank="asc"` makes 1 the lowest, for "fastest first" rankings such as latency.
+Ties share the better place, and rank 1 sits at the top.
+
+The last column names each item's change since its last earlier reading:
+`▲ 2`, `▼ 1` or `=` places with `rank`, `▲ +12` or `▼ −3` by value. The glyph
+carries the direction, never colour alone. Each item keeps its dash and point
+mark, and the end labels are spread so they never overlap.
+
+### Keyboard
+
+Hover, or focus the plot: Up/Down pick an item (in its order at the read
+column), Left/Right and Home/End pick the column. The item is drawn bold, the
+rest dimmed, and the option names its value, place and move. The element fires
+`talos:hover` `{ id, label, index, x, value, rank, change }` (`rank` is null in
+value mode, `change` null in the first column).

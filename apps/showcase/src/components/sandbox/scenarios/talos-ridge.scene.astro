@@ -1,0 +1,17 @@
+---
+/**
+ * Ridge scenario: request latency distributions per region and endpoint, so a slower or wider region stands out.
+ * Data comes from `./data/fleet`; the workbench controls write the attributes.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="fleet · latency distribution · last hour" width="46rem">
+  <talos-ridge data-sandbox-target unit="ms" label="latency"></talos-ridge>
+</ChartWindow>
+
+<script>
+  import { latencyByGroup } from "./data/fleet";
+  const el = document.querySelector<any>("talos-ridge[data-sandbox-target]")!;
+  el.groups = latencyByGroup;
+</script>
