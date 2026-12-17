@@ -3,19 +3,24 @@
  * A variant matrix: one live instance per row x column, each the base
  * attributes plus the row's and the column's. `class` values join; every other
  * attribute is overridden left to right. `text` is the instance's content (a
- * CSS block's label).
+ * CSS block's label). `props` are set as element properties (a data-fed
+ * chart's `.series` or `.items`), merged the same way.
  */
 import "@j_shelfwood/talos-ui/talos.css";
 
 type Attrs = Record<string, string | boolean>;
+type ElementProps = Record<string, unknown>;
 interface Axis {
   label: string;
-  attrs: Attrs;
+  attrs?: Attrs;
+  props?: ElementProps;
 }
 interface Props {
   /** Element to render: a custom element tag or a plain one (`button`). */
   as: string;
   base?: Attrs;
+  /** Element properties every instance gets, e.g. `{ items: [...] }`. */
+  props?: ElementProps;
   rows: Axis[];
   cols: Axis[];
   /** Child markup of each instance, e.g. `<span class="talos-button__label">Go</span>`. */
@@ -23,7 +28,7 @@ interface Props {
   /** Caption above the row labels. */
   corner?: string;
 }
-const { as: Tag, base = {}, rows, cols, html, corner = "" } = Astro.props;
+const { as: Tag, base = {}, props = {}, rows, cols, html, corner = "" } = Astro.props;
 const merge = (...sets: Attrs[]): Attrs =>
   sets.reduce<Attrs>((acc, a) => {
     for (const [k, v] of Object.entries(a)) {
@@ -31,6 +36,12 @@ const merge = (...sets: Attrs[]): Attrs =>
     }
     return acc;
   }, {});
+/** The instance's attributes, plus its merged properties as `data-props` JSON. */
+const attrsOf = (r: Axis, c: Axis): Attrs => {
+  const p = { ...props, ...r.props, ...c.props };
+  const a = merge(base, r.attrs ?? {}, c.attrs ?? {});
+  return Object.keys(p).length ? { ...a, "data-props": JSON.stringify(p) } : a;
+};
 ---
 
 <div class="variants not-content">
@@ -48,7 +59,7 @@ const merge = (...sets: Attrs[]): Attrs =>
             <th scope="row">{r.label}</th>
             {cols.map((c: Axis) => (
               <td>
-                {html ? <Tag {...merge(base, r.attrs, c.attrs)} set:html={html} /> : <Tag {...merge(base, r.attrs, c.attrs)} />}
+                {html ? <Tag {...attrsOf(r, c)} set:html={html} /> : <Tag {...attrsOf(r, c)} />}
               </td>
             ))}
           </tr>
@@ -60,6 +71,9 @@ const merge = (...sets: Attrs[]): Attrs =>
 
 <script>
   import "@j_shelfwood/talos-ui/wc";
+  for (const el of document.querySelectorAll<HTMLElement>(".variants [data-props]")) {
+    Object.assign(el, JSON.parse(el.dataset.props!));
+  }
 </script>
 
 <style>

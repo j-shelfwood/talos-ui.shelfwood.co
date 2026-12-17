@@ -1,0 +1,40 @@
+---
+/**
+ * The console window a chart scene sits in: a title bar naming what the chart
+ * reads (host, region, period) and a body as wide as the stage allows, so the
+ * chart is seen at the size a dashboard panel gives it.
+ */
+interface Props {
+  title: string;
+  /** Upper bound on the window width (CSS length). */
+  width?: string;
+}
+const { title, width = "44rem" } = Astro.props;
+---
+
+<section class="talos-window talos-chamfer chart-window" style={`--_w:${width}`}>
+  <header class="talos-window__bar">
+    <span class="talos-window__title">{title}</span>
+  </header>
+  <div class="talos-window__body chart-window__body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .chart-window {
+    width: min(100%, var(--_w));
+  }
+  .chart-window__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    min-width: 0;
+  }
+  @media (max-width: 520px) {
+    .chart-window__body {
+      padding: 1rem;
+    }
+  }
+</style>

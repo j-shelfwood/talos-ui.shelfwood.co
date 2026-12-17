@@ -1,0 +1,81 @@
+---
+title: Waterfall
+workbench: talos-waterfall
+description: How steps add up to a total. Increases solid, decreases hatched, totals outlined from zero, with the closing total banded.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { costBridge } from "../../../../components/sandbox/scenarios/data/fleet";
+
+export const bridge = { items: costBridge };
+export const gap = { items: costBridge.map((it) => (it.label === "egress" ? { label: "egress", value: null } : it)) };
+
+## States
+
+<StatesGallery only="talos-waterfall" />
+
+## Variants
+
+<Variants
+  as="talos-waterfall"
+  corner="steps"
+  base={{ "total-label": "Dec", format: "compact", static: true, style: "width:300px" }}
+  rows={[
+    { label: "all known", props: bridge },
+    { label: "a step missing", props: gap },
+  ]}
+  cols={[
+    { label: "no band", attrs: {} },
+    { label: "over budget", attrs: { warn: "11000", crit: "12500" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-waterfall>` shows how a start value becomes an end value, step by
+step. Each step floats from the running total before it to the one after:
+increases are solid, decreases hatched and totals outlined from zero, so
+direction reads without colour. A thin level line carries each running total
+across to the next column.
+
+Pick it for a bridge: last month's spend to this month's, a budget to its
+actual, a capacity to what is left after each reservation. For amounts that do
+not add up to anything use [bars](/docs/charts/bars/); for parts of one whole
+use [share](/docs/charts/share/).
+
+### Data
+
+`.items` takes the steps as `[{ label, value }]`. The first step is usually
+the starting amount. An item with `total: true` is a subtotal column: its
+value is ignored and the running total is drawn. A closing total column always
+ends the chart, labelled by `total-label` (default "Total").
+
+```html
+<talos-waterfall total-label="Dec" format="currency" currency="EUR" warn="11000" crit="12500"></talos-waterfall>
+<script type="module">
+  document.querySelector("talos-waterfall").items = [
+    { label: "Nov", value: 9800 },
+    { label: "compute", value: 1240 },
+    { label: "reserved", value: -1850 },
+    { label: "run rate", total: true },
+    { label: "ap-south", value: 2100 },
+  ];
+</script>
+```
+
+### Honest totals
+
+A step with no value reads `—`, and every total after it is no data: the sum
+is unknown, so it is not drawn or banded. The "a step missing" row above shows
+it.
+
+### Band
+
+The final total is the one reading. It takes the band colour from `warn` and
+`crit` (`invert` for low is bad), the element emits `talos:band`, and the
+readout leads with ▲ or ■ on a warning or critical band. The scale runs from
+`min` to `max`, by default the levels with 0.
+
+The columns are not focusable: the element is one image whose label names
+every step and total.

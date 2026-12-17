@@ -172,6 +172,26 @@ export const docsNav: DocsNavGroup[] = [
     ],
   },
   {
+    label: "Charts",
+    items: [
+      { label: "Chart", slug: "docs/charts/chart" },
+      { label: "Stat chart", slug: "docs/charts/stat-chart" },
+      { label: "Small multiples", slug: "docs/charts/multiples" },
+      { label: "Horizon", slug: "docs/charts/horizon" },
+      { label: "Bars", slug: "docs/charts/bars" },
+      { label: "Waterfall", slug: "docs/charts/waterfall" },
+      { label: "Share", slug: "docs/charts/share" },
+      { label: "Treemap", slug: "docs/charts/treemap" },
+      { label: "Sunburst", slug: "docs/charts/sunburst" },
+      { label: "Rings", slug: "docs/charts/rings" },
+      { label: "Ribbon", slug: "docs/charts/ribbon" },
+      { label: "Slope", slug: "docs/charts/slope" },
+      { label: "Scatter", slug: "docs/charts/scatter" },
+      { label: "Swarm", slug: "docs/charts/swarm" },
+      { label: "Ridge", slug: "docs/charts/ridge" },
+    ],
+  },
+  {
     label: "Opt-in layers",
     items: [
       { label: "Prose", slug: "docs/prose" },
