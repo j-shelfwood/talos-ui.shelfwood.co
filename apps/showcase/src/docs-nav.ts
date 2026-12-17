@@ -72,6 +72,7 @@ export const docsNav: DocsNavGroup[] = [
       { label: "Radio", slug: "docs/forms/radio" },
       { label: "Switch", slug: "docs/forms/switch" },
       { label: "Range", slug: "docs/forms/range" },
+      { label: "Number field", slug: "docs/forms/number-field" },
       { label: "Fieldset", slug: "docs/forms/fieldset" },
     ],
   },

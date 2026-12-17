@@ -1,0 +1,101 @@
+/**
+ * Browser sweep of the form element workbench pages against a served build.
+ *
+ * Per page: the target element is defined and rendered, the control panel has
+ * controls, one control writes its attribute on the live element, a value
+ * typed or clicked on the stage appears in the "Form value" readout (what
+ * `new FormData(form)` submits), and the page logs no error. Screenshots at
+ * 1280 and 430 px go to SHOTS for the pages named in SHOT_PAGES.
+ *
+ * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun test/forms.ts
+ * (ONLY=number-field,rating to run some pages; PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium)
+ */
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { chromium, type Locator, type Page } from "playwright-core";
+
+const BASE = process.env.SANDBOX_BASE ?? "http://127.0.0.1:4881";
+const SHOTS = process.env.SHOTS;
+const SHOT_PAGES = (process.env.SHOT_PAGES ?? "").split(",").filter(Boolean);
+const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
+
+interface Case {
+  /** The `switch` control the sweep turns on, and the attribute it must write. */
+  toggle: string;
+  /** Interact with the live element on the stage. */
+  act: (target: Locator, page: Page) => Promise<void>;
+  /** A line the readout shows afterwards. */
+  expect: RegExp;
+}
+
+const CASES: Record<string, Case> = {
+  "number-field": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator("input").focus();
+      await t.locator("input").press("ArrowUp");
+    },
+    expect: /^replicas=4$/m,
+  },
+};
+
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
+const results: string[] = [];
+let failed = 0;
+
+for (const [slug, c] of Object.entries(CASES)) {
+  if (ONLY.length && !ONLY.includes(slug)) continue;
+  const tag = `talos-${slug}`;
+  const errors: string[] = [];
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  try {
+    await page.goto(`${BASE}/docs/forms/${slug}/`);
+    await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag);
+    const target = page.locator(`[data-sandbox] [data-sandbox-target]`);
+    const readout = page.locator("[data-form-value]");
+
+    assert.equal(await target.evaluate((el) => el.localName), tag, "the stage target is the element");
+    const box = await target.boundingBox();
+    assert.ok(box && box.width > 0 && box.height > 0, `the element renders a box: ${JSON.stringify(box)}`);
+    const controls = await page.locator("[data-sandbox-panel] [data-setting]").count();
+    assert.ok(controls > 0, "the control panel has controls");
+    assert.notEqual((await readout.textContent())?.trim(), "", "the readout is filled on load");
+
+    await c.act(target, page);
+    await page.waitForFunction(
+      ([re, flags]) => new RegExp(re, flags).test(document.querySelector("[data-form-value]")?.textContent ?? ""),
+      [c.expect.source, c.expect.flags] as const,
+      { timeout: 3000 },
+    ).catch(() => {});
+    const after = (await readout.textContent()) ?? "";
+    assert.match(after, c.expect, `the readout shows the stage value: ${after}`);
+
+    const toggle = page.locator(`[data-sandbox-panel] [data-setting="${c.toggle}"]`);
+    if (!(await toggle.isVisible())) await page.locator(".sandbox__more > summary").click();
+    await toggle.check();
+    assert.equal(await target.getAttribute(c.toggle), "", `the ${c.toggle} switch writes its attribute`);
+    assert.ok((await page.locator("[data-sandbox-code]").textContent())!.includes(` ${c.toggle}`), "the code pane shows it");
+
+    if (SHOTS && SHOT_PAGES.includes(slug)) {
+      mkdirSync(SHOTS, { recursive: true });
+      await toggle.uncheck();
+      await page.locator("[data-sandbox]").screenshot({ path: `${SHOTS}/${slug}-1280.png` });
+      await page.setViewportSize({ width: 430, height: 932 });
+      await page.waitForTimeout(150);
+      await page.locator(".sandbox__stage").screenshot({ path: `${SHOTS}/${slug}-430.png` });
+    }
+    assert.deepEqual(errors, [], "no page errors");
+    results.push(`ok   ${slug}  ${after.split("\n").join(" | ")}`);
+  } catch (e) {
+    failed++;
+    results.push(`FAIL ${slug}  ${(e as Error).message.split("\n")[0]}${errors.length ? `  errors: ${errors.join("; ")}` : ""}`);
+  }
+  await page.close();
+}
+
+await browser.close();
+console.log(results.join("\n"));
+console.log(`${results.length - failed}/${results.length} pages pass`);
+process.exit(failed ? 1 : 0);
