@@ -65,6 +65,23 @@ const masonry = new ResizeObserver((entries) => {
   }
 });
 
+/** Attributes that point at an element id. */
+const ID_REFS = ["for", "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "aria-activedescendant", "list", "form"];
+
+/**
+ * A Picks card is a second copy of a card in its category, so its scene's ids
+ * and the attributes pointing at them get a prefix: a label then still finds
+ * its own control when both copies are mounted.
+ */
+function prefixIds(scene: DocumentFragment, prefix: string) {
+  for (const el of scene.querySelectorAll("[id]")) el.id = prefix + el.id;
+  for (const attr of ID_REFS) {
+    for (const el of scene.querySelectorAll(`[${attr}]`)) {
+      el.setAttribute(attr, el.getAttribute(attr)!.split(/\s+/).map((id) => prefix + id).join(" "));
+    }
+  }
+}
+
 /** Start or stop one card's live feed. */
 function setFeed(card: HTMLElement, on: boolean) {
   const m = mounted.get(card);
@@ -81,7 +98,9 @@ async function render(card: HTMLElement, m: Mounted) {
   const body = card.querySelector<HTMLElement>("[data-gcard-body]")!;
   const old = body.querySelector<HTMLElement>("[data-gcard-scene]");
   if (old) fits.unobserve(old);
-  body.replaceChildren(m.tpl.content.cloneNode(true));
+  const fresh = m.tpl.content.cloneNode(true) as DocumentFragment;
+  if (card.closest('[data-gallery-section="picks"]')) prefixIds(fresh, "pick-");
+  body.replaceChildren(fresh);
   const scene = body.querySelector<HTMLElement>("[data-gcard-scene]")!;
   mountFormScenes(scene);
   if (m.cfg.tag) await customElements.whenDefined(m.cfg.tag);

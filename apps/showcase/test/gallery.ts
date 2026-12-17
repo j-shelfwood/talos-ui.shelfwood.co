@@ -111,6 +111,19 @@ const readouts = await page.locator(`${shown} [data-form-value]`).evaluateAll((o
 assert.ok(readouts.length > 0 && readouts.every(Boolean), `every form scene in a card fills its readout (${readouts.length})`);
 const heights = await page.locator(shown).evaluateAll((cs) => new Set(cs.map((c) => Math.round(c.getBoundingClientRect().height))).size);
 assert.ok(heights > 20, `cards keep their natural heights (${heights} distinct)`);
+const spans = await page.locator(shown).evaluateAll((cs) =>
+  cs.filter((c) => {
+    const span = Number(/^span (\d+)$/.exec((c as HTMLElement).style.gridRowEnd)?.[1]);
+    const rows = Math.ceil(((c as HTMLElement).offsetHeight + 16) / 4);
+    return !(span >= rows - 1 && span <= rows + 1);
+  }).map((c) => c.getAttribute("aria-label")));
+assert.deepEqual(spans, [], "every card spans the masonry rows its own height needs");
+const ids = await page.evaluate(() => {
+  const seen = new Map<string, number>();
+  for (const el of document.querySelectorAll("[data-gcard] [id]")) seen.set(el.id, (seen.get(el.id) ?? 0) + 1);
+  return [...seen].filter(([, n]) => n > 1).map(([id]) => id);
+});
+assert.deepEqual(ids, [], "no scene id repeats once Picks and their category copies are mounted");
 const order = await page.locator('[data-gallery-section="instruments"] [data-gcard]').evaluateAll((cs) => cs.slice(0, 6).map((c) => c.getBoundingClientRect().top));
 assert.ok(order[1] <= order[0] + 1 && order[2] <= order[0] + 1, "the first row reads left to right in DOM order");
 
