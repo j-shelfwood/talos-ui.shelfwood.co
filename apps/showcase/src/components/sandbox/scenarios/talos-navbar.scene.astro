@@ -40,9 +40,16 @@ import MarketingScene from "./MarketingScene.astro";
 <style>
   .mk-navframe {
     position: relative;
-    width: 100%;
+    width: 26rem;
+    max-width: 100%;
     height: 16rem;
     overflow: hidden;
     transform: translateZ(0);
+  }
+  /* Room for the pill with its links; at 640px and below they fold behind Menu. */
+  @media (min-width: 641px) {
+    .mk-navframe {
+      min-width: 24rem;
+    }
   }
 </style>

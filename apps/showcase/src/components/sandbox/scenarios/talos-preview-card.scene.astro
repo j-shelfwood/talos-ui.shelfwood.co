@@ -2,7 +2,8 @@
 /**
  * PreviewCard scenario: an incident note that names the on-call engineer; the
  * name peeks a person card. The card lives in a <talos-popover> after the
- * trigger, so the stage opens it once and the card is the target.
+ * trigger, so the workbench stage opens it once (a gallery card leaves it
+ * closed, where an open popover would cover the next card); the card is the target.
  */
 import PreviewCard from "@j_shelfwood/talos-ui/astro/PreviewCard.astro";
 import MarketingScene from "./MarketingScene.astro";
@@ -19,7 +20,7 @@ import MarketingScene from "./MarketingScene.astro";
 </MarketingScene>
 <script is:inline>
   (function (scene) {
-    var pop = scene && scene.querySelector(".mk-note talos-popover");
+    var pop = scene && scene.hasAttribute("data-sandbox-scene") && scene.querySelector(".mk-note talos-popover");
     if (pop) customElements.whenDefined("talos-popover").then(function () { pop.setAttribute("open", ""); });
   })(document.currentScript.parentElement);
 </script>
