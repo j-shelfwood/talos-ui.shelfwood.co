@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test:sandbox": "bun test/sandbox.ts"
+    "test:sandbox": "bun test/sandbox.ts",
+    "test:gallery": "bun test/gallery.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "4.3.3",

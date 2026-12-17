@@ -97,6 +97,22 @@ Converting one page (`src/content/docs/docs/<group>/<page>.mdx`):
 5. `bun --filter showcase check`, `bun run build`, then open the page at 1280
    and 430 px.
 
+## Card gallery (`/gallery`)
+
+Generated from the pinned manifests (`src/components/gallery/catalog.ts`): one
+card per custom element and one per CSS block family (`families.ts` groups
+blocks; `MEMBER_OF` places the ones naming cannot). Each category is one module
+in `gallery/categories/<key>.ts` naming its cards with a compact scene; a CSS
+card also needs a `purpose` line. A manifest component no module names fails
+the build, so a pin bump that adds elements means adding them there. A scenario
+file under `sandbox/scenarios/` wins over the category scene. Chart data set by
+property lives in `gallery/feeds.ts`.
+
+```sh
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:gallery   # every card mounts, tabs, search, controls, Reset, Pause
+SANDBOX_BASE=http://127.0.0.1:<port> bun apps/showcase/test/gallery-perf.ts /gallery/ 4   # LCP / TBT at 4x CPU
+```
+
 ## Deployment — Coolify (live Coolify state is the source of truth)
 
 The live site is a **standalone Coolify application** on the
