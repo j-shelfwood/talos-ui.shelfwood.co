@@ -13,7 +13,8 @@
     "test:workbench": "bun test/workbench.ts",
     "test:media": "bun test/media.ts",
     "test:marketing": "bun test/marketing.ts",
-    "test:feedback-data-nav": "bun test/feedback-data-nav.ts"
+    "test:feedback-data-nav": "bun test/feedback-data-nav.ts",
+    "test:pages": "bun test/workbench-pages.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "4.3.3",
