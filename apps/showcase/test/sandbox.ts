@@ -9,7 +9,8 @@
  * settings; loading that URL restores them; Reset clears them. Button: the
  * style toggle writes its modifier class. Trend: min, a `number | "auto"`
  * setting, starts on auto with no attribute, Number writes the slider's value,
- * Auto removes it. Meter: ticks, a `boolean | "off"` choice, writes the bare
+ * Auto removes it. Ground track: every instance of a `live` Variants
+ * matrix is fed by the live-driver. Meter: ticks, a `boolean | "off"` choice, writes the bare
  * attribute for On (code pane, URL and restore agree) and its literal for Off.
  * Screenshots of both pages at desktop
  * and phone width go to SHOTS when set.
@@ -172,6 +173,13 @@ assert.equal(await meterRestored.locator('[data-setting="ticks"]').getAttribute(
 await ticks.getByText("Default", { exact: true }).click();
 assert.equal(await target(meter).getAttribute("ticks"), null, "Default removes it");
 
+// --- live variants: property-fed instances get data -----------------------------
+const track = await open("/docs/instruments/groundtrack/");
+await track.waitForFunction(() =>
+  [...document.querySelectorAll<HTMLElement & { sats?: unknown[] }>("[data-variants-live] talos-groundtrack")].every((el) => (el.sats?.length ?? 0) > 0),
+);
+assert.equal(await track.locator("[data-variants-live] talos-groundtrack").count(), 6, "every variant instance is fed");
+
 // --- screenshots ----------------------------------------------------------------
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
@@ -188,4 +196,4 @@ if (SHOTS) {
 
 assert.deepEqual(errors, [], "no page errors");
 await browser.close();
-console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier; trend number|auto; meter bare choice: ok");
+console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier; trend number|auto; live variants; meter bare choice: ok");

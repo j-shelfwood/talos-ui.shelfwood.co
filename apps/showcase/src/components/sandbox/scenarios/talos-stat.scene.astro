@@ -1,8 +1,8 @@
 ---
 /**
  * Stat scenario: the top row of a cluster console wall, three stat cells with
- * their supporting instruments in the slot. The CPU cell is the workbench
- * target; the live feed walks every figure and pushes the load trace.
+ * the CPU cell carrying its load trace in the slot. The CPU cell is the
+ * workbench target; the live feed walks every figure and pushes the trace.
  */
 import "./scene.css";
 ---
@@ -16,12 +16,8 @@ import "./scene.css";
       <talos-stat data-sandbox-target value="42" warn="60" crit="85" label="cpu" unit="%">
         <talos-spark min="0" max="100" warn="60" crit="85" data="36,40,38,44,41,45,43,42"></talos-spark>
       </talos-stat>
-      <talos-stat value="57" warn="80" crit="92" label="memory" unit="%">
-        <talos-meter compact="" value="57" warn="80" crit="92"></talos-meter>
-      </talos-stat>
-      <talos-stat value="71" warn="40" crit="20" invert="" label="error budget" unit="%">
-        <talos-dots value="6" total="8" warn="3" crit="1" invert=""></talos-dots>
-      </talos-stat>
+      <talos-stat value="57" warn="80" crit="92" label="memory" unit="%"></talos-stat>
+      <talos-stat value="71" warn="40" crit="20" invert="" label="error budget" unit="%"></talos-stat>
     </div>
   </div>
   <footer class="hud-scene__foot"><span>38 nodes · 3 zones</span><span>slo window 28 d</span></footer>

@@ -53,7 +53,7 @@ jobs, where a full readout would be noise.
 
 Drive it qualitatively with `state`: `ok` → `--talos-success`, `warn` →
 `--talos-warning`, `crit` → `--talos-danger`, `idle` → muted ("nothing to
-report"); default `ok`. Shape carries the band too, so it reads without colour:
+report"). With neither `state` nor `value` the light reads idle ("no data"). Shape carries the band too, so it reads without colour:
 round for nominal and idle, a triangle for warning, a square for critical (the
 [band glyph](/docs/instruments/contract/#band-glyph)). Or bind a numeric `value`
 against `warn`/`crit` and it bands like the gauge; with both present the
