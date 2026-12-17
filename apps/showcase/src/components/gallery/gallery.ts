@@ -19,12 +19,15 @@ interface CardConfig extends SandboxConfig {
 const bound = new Map<HTMLElement, { binding: Binding; cfg: CardConfig }>();
 const paused = () => getTune().motion === "off";
 
-/** Scale a scene down to the card's width when its natural width is larger. */
+/** Tallest a scene may stand in a card, in CSS pixels. */
+const MAX_SCENE_HEIGHT = 420;
+
+/** Scale a scene down to the card's width, and to MAX_SCENE_HEIGHT, when it is larger. */
 function fit(stage: HTMLElement, scene: HTMLElement) {
   scene.style.zoom = "";
   const room = stage.clientWidth - 24;
-  const need = scene.scrollWidth;
-  if (need > room && room > 0) scene.style.zoom = String(Math.max(0.5, room / need));
+  const scale = Math.min(1, room > 0 ? room / scene.scrollWidth : 1, MAX_SCENE_HEIGHT / scene.scrollHeight);
+  if (scale < 1) scene.style.zoom = String(Math.max(0.4, scale));
 }
 
 async function mount(card: HTMLElement) {
@@ -46,8 +49,16 @@ async function mount(card: HTMLElement) {
   if (paused()) binding.setFeed(false);
   binding.render();
   bound.set(card, { binding, cfg });
-  requestAnimationFrame(() => fit(stage, scene));
+  fits.observe(scene);
 }
+
+/** Charts draw after they mount, so a scene is fitted again whenever its size settles. */
+const fits = new ResizeObserver((entries) => {
+  for (const e of entries) {
+    const scene = e.target as HTMLElement;
+    if (scene.parentElement) fit(scene.parentElement, scene);
+  }
+});
 
 /** Show the cards of the active tab that match the search; returns how many show. */
 function filter(cards: HTMLElement[], category: string, query: string): number {
