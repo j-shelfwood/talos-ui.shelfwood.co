@@ -1,55 +1,53 @@
 ---
 title: Ticker
+workbench: talos-ticker
 description: "A live event stream: newest on top, severity as colour, arrival as motion, announced to screen readers as it lands."
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-ticker" />
+
+## Variants
+
+<Variants
+  as="talos-ticker"
+  corner="window"
+  live
+  base={{ label: "events", style: "display:block;width:260px" }}
+  rows={[{ label: "live feed", attrs: {} }]}
+  cols={[
+    { label: "cap 3", attrs: { cap: "3" } },
+    { label: "cap 6", attrs: { cap: "6" } },
+  ]}
+/>
+
+## How to use it
 
 `<talos-ticker>` is the discrete sibling of [`<talos-trend>`](/docs/instruments/trend/):
 a scrolling log of timestamped events where **severity is the colour** and
-**arrival is the motion**. A row sliding in is an event happening. The newest
-arrives at the top and the oldest falls off a fixed window. It is the live
-instrument for the static [`.talos-log`](/docs/data/log/) markup.
+**arrival is the motion**. The newest event arrives at the top and the oldest
+falls off a window of `cap` rows (default 8). It is the live instrument for the
+static [`.talos-log`](/docs/data/log/) markup: use it for deploys, alerts and
+state changes an operator should see land.
 
-## Default — `push()`
-
-<Demo live>
-  <talos-ticker cap="6" label="events" style="width:100%;max-width:420px"></talos-ticker>
-</Demo>
-
-```html
-<talos-ticker cap="6" label="events"></talos-ticker>
-<script type="module">
-  const el = document.querySelector("talos-ticker");
-  el.push({ msg: "deploy 4f2c1 rolled out", level: "nominal" });
-  el.push({ msg: "queue depth above 800", level: "warning" });
-  el.push({ msg: "db replica lag 9 s", level: "critical" });
-</script>
-```
-
-The demo pushes one event per second. An event without `time` is stamped
-`HH:MM:SS` on arrival. The entrance is a one-shot slide that is dropped under
-`prefers-reduced-motion`; the row is fully present either way.
-
-## Seeding the window
+### Data wiring
 
 ```js
-el.events = [
+ticker.push({ msg: "deploy 4f2c1 rolled out", level: "nominal" });
+ticker.events = [
   { msg: "gateway gw-07 reconnected", level: "ok", time: "14:02:11" },
   { msg: "cert renewal in 6 days", level: "warn", time: "14:02:40" },
 ];
 ```
 
-`el.events = [...]` replaces the whole window at once.
-
-## Behaviour
-
-`el.push({ msg, level?, time? })` adds one event at the top and scrolls the
-window; `el.events` gets or replaces the whole window. `level` is per event:
-`nominal` / `warning` / `critical`, with the aliases `ok` / `warn` / `crit`. A
-missing level reads nominal; an unknown word reads idle (muted). The host is
-`role="log"` with `aria-live="polite"`: the one instrument where a live region
-is correct, because each announcement is an event.
-
-<ElementApi tag="talos-ticker" />
+`push({ msg, level?, time? })` adds one event at the top; `events` gets or
+replaces the whole window. `level` is `nominal` / `warning` / `critical` (or
+`ok` / `warn` / `crit`); a missing level reads nominal, an unknown word idle. An
+event without `time` is stamped `HH:MM:SS` on arrival. The entrance is a one-shot
+slide, dropped under `prefers-reduced-motion`. The host is `role="log"` with
+`aria-live="polite"`: the one instrument where a live region is correct,
+because each announcement is an event.
