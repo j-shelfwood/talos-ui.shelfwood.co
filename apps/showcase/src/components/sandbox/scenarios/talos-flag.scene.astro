@@ -1,0 +1,55 @@
+---
+/**
+ * Tag scenario: one deploy row of Beacon's release list, its tags rendered by
+ * the Tag wrapper. The environment tag is the target; the others show the
+ * tones beside it.
+ */
+import Tag from "@j_shelfwood/talos-ui/astro/Tag.astro";
+---
+
+<section class="talos-window talos-chamfer mk-tags">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">releases · billing-api</span>
+  </header>
+  <div class="talos-window__body mk-tags__body">
+    <div class="mk-tags__row">
+      <span class="mk-tags__id">4f2c1</span>
+      <span class="mk-tags__msg">Rotate the backup volume before the nightly run</span>
+      <span class="mk-tags__flags">
+        <Tag data-sandbox-target>production</Tag>
+        <Tag class="talos-flag--muted">v2.4.0</Tag>
+        <Tag class="talos-flag--warning">migration</Tag>
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mk-tags {
+    width: min(100%, 34rem);
+  }
+  .mk-tags__body {
+    padding: 1.25rem 1.5rem;
+  }
+  .mk-tags__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+  }
+  .mk-tags__id {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-tertiary);
+  }
+  .mk-tags__msg {
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-primary);
+  }
+  .mk-tags__flags {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

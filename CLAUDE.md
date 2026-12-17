@@ -34,6 +34,7 @@ bun run build                # static build → apps/showcase/dist
 # workbench browser check, against the served build (any static server on dist):
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:sandbox
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:workbench  # forms + components pages
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:marketing  # marketing + Astro wrapper pages
 ```
 
 ## Updating the design system
@@ -77,6 +78,11 @@ Settings table) with one frontmatter key. Code in
   carries `data-sandbox-target`. `scenarios/index.ts` discovers them by file
   name. Without a file the stage is the bare element at its defaults; an
   element `live-driver.ts` knows runs its live feed behind "Live data".
+- **Marketing sections** (`talos-marketing.css`, opt-in) render through their
+  Astro wrapper inside `sandbox/scenarios/MarketingScene.astro`. A wrapper that
+  passes extra attributes to its root takes `data-sandbox-target`; where the
+  block sits on a repeated child (a plan, a feature tile), `target=".talos-plan"`
+  marks the first match.
 - **Form elements** wrap their scene in `sandbox/FormScene.astro`: a real
   `<form>` with a "Form value" readout of what `new FormData(form)` submits.
   `test/forms.ts` sweeps those pages (control renders, a switch writes its

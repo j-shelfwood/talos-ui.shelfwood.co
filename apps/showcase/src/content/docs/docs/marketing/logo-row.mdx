@@ -1,0 +1,69 @@
+---
+title: LogoRow
+workbench: talos-logos
+description: The companies that use a product, in one muted row from the opt-in marketing layer; wraps by default, scrolls sideways as a marquee.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import LogoRow from "@j_shelfwood/talos-ui/astro/LogoRow.astro";
+import { logos } from "../../../../components/sandbox/scenarios/data/marketing";
+
+## Variants
+
+<Demo label="STATIC ROW">
+  <LogoRow logos={logos} />
+</Demo>
+
+## How to use it
+
+`.talos-logos` holds a `.talos-logos__list` of muted, greyscale logos (or
+wordmarks), centred and wrapping. `--marquee` scrolls it sideways: the list is
+given twice, the copy `aria-hidden` and `inert`, so the loop is seamless and
+read once. The scroll runs only when the reader has not asked for reduced
+motion (then the copy hides and the row wraps) and pauses while the pointer or
+focus is in the row. It lives in `talos-marketing.css`, which is **opt-in**:
+`all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<div class="talos-logos talos-logos--marquee" style="--talos-logos-duration: 30s">
+  <ul class="talos-logos__list" aria-label="Customers">
+    <li class="talos-logos__item"><img src="/logos/atlas.svg" alt="Atlas" loading="lazy"></li>
+    <li class="talos-logos__item">Borealis</li>
+  </ul>
+  <ul class="talos-logos__list" aria-hidden="true" inert>…the same items…</ul>
+</div>
+```
+
+Without `--marquee`, write one list.
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import LogoRow from "@j_shelfwood/talos-ui/astro/LogoRow.astro";
+---
+<LogoRow label="Customers" marquee duration="30s" logos={[
+  { name: "Atlas", src: "/logos/atlas.svg", href: "https://atlas.example" },
+  { name: "Borealis" },
+]} />
+```
+
+`marquee` writes `--marquee` and renders the copy list; a logo without `src`
+shows its `name` as a wordmark, and `href` wraps it in a link. `height` sets
+`--talos-logos-h` (logo height), `duration` sets `--talos-logos-duration`
+(one loop, default 40s). On the stage the copy hides while the marquee is
+off, as the wrapper renders it without `marquee`.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-logos` | base | the row, centred and wrapping |
+| `.talos-logos--marquee` | modifier | sideways scroll of a doubled list |
+| `.talos-logos__list` | element | one list of logos |
+| `.talos-logos__item` | element | one logo or wordmark |
+| `--talos-logos-h` | knob | logo height |
+| `--talos-logos-duration` | knob | one marquee loop |

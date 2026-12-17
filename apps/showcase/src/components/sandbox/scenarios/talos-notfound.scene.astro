@@ -1,0 +1,20 @@
+---
+/**
+ * NotFound scenario: the 404 of Beacon's docs, with the site search and the
+ * way back. NotFound hands extra attributes to its <section>, the target.
+ */
+import NotFound from "@j_shelfwood/talos-ui/astro/NotFound.astro";
+import MarketingScene from "./MarketingScene.astro";
+---
+
+<MarketingScene width="36rem">
+  <NotFound
+    id="mk-notfound"
+    body="No page lives at this address. The runbooks moved under /docs/runbooks in 2.4; search for the one you need or go back to the docs."
+    searchAction="#search"
+    searchLabel="Search the docs"
+    homeHref="#docs"
+    homeLabel="Back to the docs"
+    data-sandbox-target
+  />
+</MarketingScene>

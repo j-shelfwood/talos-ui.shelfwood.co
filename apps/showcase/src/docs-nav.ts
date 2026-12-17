@@ -221,6 +221,24 @@ export const docsNav: DocsNavGroup[] = [
     ],
   },
   {
+    label: "Marketing sections",
+    items: [
+      { label: "Section", slug: "docs/marketing/section" },
+      { label: "PageHeading", slug: "docs/marketing/page-heading" },
+      { label: "CallToAction", slug: "docs/marketing/call-to-action" },
+      { label: "FeatureGrid", slug: "docs/marketing/feature-grid" },
+      { label: "PricingPlans", slug: "docs/marketing/pricing-plans" },
+      { label: "Testimonials", slug: "docs/marketing/testimonials" },
+      { label: "LogoRow", slug: "docs/marketing/logo-row" },
+      { label: "ArticleGrid", slug: "docs/marketing/article-grid" },
+      { label: "ContactSection", slug: "docs/marketing/contact-section" },
+      { label: "SignInForm", slug: "docs/marketing/sign-in-form" },
+      { label: "NotFound", slug: "docs/marketing/not-found" },
+      { label: "ReleaseNotes", slug: "docs/marketing/release-notes" },
+      { label: "PreviewCard", slug: "docs/marketing/preview-card" },
+    ],
+  },
+  {
     label: "Astro components",
     items: [
       { label: "Navbar", slug: "docs/astro/navbar" },

@@ -1,0 +1,14 @@
+---
+/**
+ * FeatureGrid scenario: what Beacon does, five tiles on the bento grid, one
+ * of them wide. The block modifier sits on each tile, so the first tile is
+ * the target.
+ */
+import FeatureGrid from "@j_shelfwood/talos-ui/astro/FeatureGrid.astro";
+import MarketingScene from "./MarketingScene.astro";
+import { features } from "./data/marketing";
+---
+
+<MarketingScene target=".talos-feature">
+  <FeatureGrid eyebrow="Capabilities" title="What Beacon does" features={features} />
+</MarketingScene>

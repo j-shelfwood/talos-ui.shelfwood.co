@@ -1,0 +1,78 @@
+---
+title: PricingPlans
+workbench: talos-plan
+description: Plans side by side from the opt-in marketing layer, each with its price, period, included and excluded features and one action; one plan can be featured.
+---
+
+## How to use it
+
+`.talos-pricing` is a list of `.talos-plan` cards. Each plan names itself
+(`h3`), shows its amount and period, an optional line, a feature list and one
+action. `--featured` gives one plan the stronger edge and a lighter fill, and
+the plan carries a visible `.talos-plan__flag`, so the highlight never rests
+on colour alone. Excluded features are drawn with a dash and spoken through a
+visually hidden "Not included:". The stage's target is the first plan; Team
+is featured by its data. The block lives in `talos-marketing.css`, which is
+**opt-in**: `all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<ul class="talos-pricing">
+  <li class="talos-plan talos-plan--featured talos-chamfer" aria-labelledby="plan-team">
+    <span class="talos-plan__flag talos-flag">Recommended</span>
+    <h3 class="talos-plan__name" id="plan-team">Team</h3>
+    <p class="talos-plan__price">
+      <span class="talos-plan__amount">€49</span>
+      <span class="talos-plan__period">per month</span>
+    </p>
+    <p class="talos-plan__line">The fleet of one product team.</p>
+    <ul class="talos-plan__features">
+      <li class="talos-plan__feature">Up to 250 hosts</li>
+      <li class="talos-plan__feature talos-plan__feature--excluded">
+        <span class="talos-mk-sr">Not included:</span> Audit export
+      </li>
+    </ul>
+    <a class="talos-plan__action talos-button talos-button--solid" href="/team">
+      <span class="talos-button__label">Choose Team</span>
+    </a>
+  </li>
+</ul>
+```
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import PricingPlans from "@j_shelfwood/talos-ui/astro/PricingPlans.astro";
+---
+<PricingPlans eyebrow="Pricing" title="Pay for the hosts you watch" plans={[
+  { name: "Starter", price: "€0", period: "per month", features: ["Up to 25 hosts"],
+    excluded: ["Single sign-on"], action: { label: "Start free", href: "/start" } },
+  { name: "Team", price: "€49", period: "per month", featured: true,
+    features: ["Up to 250 hosts"], action: { label: "Choose Team", href: "/team" } },
+]} />
+```
+
+A plan's `featured` writes `--featured`, adds the flag (`featuredLabel`,
+default "Recommended") and makes its action solid; the others get a
+secondary action. `excluded` items are spoken after `excludedLabel` (default
+"Not included:"). The head is a [Section](/docs/marketing/section/), centred
+by default (`center={false}` to left-align).
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-pricing` | base | the list of plans |
+| `.talos-plan` | base | one plan card |
+| `.talos-plan--featured` | modifier | stronger edge, lighter fill |
+| `.talos-plan__flag` | element | the visible "Recommended" flag |
+| `.talos-plan__name` | element | the plan's `h3` |
+| `.talos-plan__price` / `__amount` / `__period` | element | the price line |
+| `.talos-plan__line` | element | one line under the price |
+| `.talos-plan__features` / `__feature` | element | the feature list |
+| `.talos-plan__feature--excluded` | element modifier | a dashed, "Not included" row |
+| `.talos-plan__action` | element | the plan's button |
+| `.talos-mk-sr` | utility | visually hidden text |

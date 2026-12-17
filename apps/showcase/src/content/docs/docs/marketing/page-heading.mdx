@@ -1,0 +1,72 @@
+---
+title: PageHeading
+workbench: talos-page-heading
+description: The title block at the top of a page from the opt-in marketing layer, breadcrumbs, eyebrow, h1, lead and the page's actions.
+---
+
+## How to use it
+
+`.talos-page-heading` heads a page: an optional breadcrumb trail, then a row
+of the title block (eyebrow, `h1`, lead) and the page's actions, which wrap
+under the title on a narrow screen. A long trail scrolls sideways on a phone
+instead of widening the page. The block has no modifiers. It lives in
+`talos-marketing.css`, which is **opt-in**: `all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<header class="talos-page-heading">
+  <div class="talos-page-heading__crumbs">
+    <nav aria-label="Breadcrumb">
+      <div class="talos-breadcrumbs">
+        <a class="talos-breadcrumb" href="/fleet">Fleet</a>
+        <span class="talos-breadcrumb" aria-current="page">atlas-01</span>
+      </div>
+    </nav>
+  </div>
+  <div class="talos-page-heading__row">
+    <div class="talos-page-heading__main">
+      <p class="talos-eyebrow">Host</p>
+      <h1 class="talos-page-heading__title">atlas-01</h1>
+      <p class="talos-page-heading__lead">eu-west-3 · 41 days up</p>
+    </div>
+    <div class="talos-page-heading__actions">
+      <a class="talos-button talos-button--solid talos-button--sm" href="/drain">
+        <span class="talos-button__label">Drain host</span>
+      </a>
+    </div>
+  </div>
+</header>
+```
+
+The crumbs use [`.talos-breadcrumbs`](/docs/nav/breadcrumbs/) from `talos-nav.css`.
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import PageHeading from "@j_shelfwood/talos-ui/astro/PageHeading.astro";
+import Button from "@j_shelfwood/talos-ui/astro/Button.astro";
+---
+<PageHeading eyebrow="Host" title="atlas-01" lead="eu-west-3 · 41 days up">
+  <nav slot="crumbs" aria-label="Breadcrumb"><div class="talos-breadcrumbs">…</div></nav>
+  <Button slot="actions" href="/drain" variant="solid" size="sm">Drain host</Button>
+</PageHeading>
+```
+
+`title` is required; `eyebrow` and `lead` are optional. The `crumbs` slot
+lands in `__crumbs`, the `actions` slot in `__actions`, and the default slot
+after the lead. Each wrapper element is rendered only when its slot is used.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-page-heading` | base | the page head |
+| `.talos-page-heading__crumbs` | element | the breadcrumb row, scrolls sideways when long |
+| `.talos-page-heading__row` | element | title block beside the actions; wraps |
+| `.talos-page-heading__main` | element | eyebrow, title, lead |
+| `.talos-page-heading__title` | element | the page's `h1` |
+| `.talos-page-heading__lead` | element | the line under the title |
+| `.talos-page-heading__actions` | element | the page's buttons |

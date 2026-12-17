@@ -1,0 +1,61 @@
+---
+title: NotFound
+workbench: talos-notfound
+description: The 404 page pattern from the opt-in marketing layer, on the empty state, with the code, what happened, a site search and a way back.
+---
+
+## How to use it
+
+`.talos-notfound` extends the [empty state](/docs/feedback/empty/)
+(`.talos-empty`): a large status code above the title, the body line, an
+optional site search and the way back. The code is `aria-hidden`; the
+heading says what happened in words. The block has no modifiers. It lives in
+`talos-marketing.css`, which is **opt-in**: `all.css` does not import it; the
+empty state and the search field need `talos-feedback.css` and
+`talos-forms.css`.
+
+### Plain HTML and Blade
+
+```html
+<section class="talos-empty talos-notfound" aria-labelledby="nf-title">
+  <p class="talos-notfound__code" aria-hidden="true">404</p>
+  <h1 class="talos-empty__title" id="nf-title">Page not found</h1>
+  <div class="talos-empty__body">No page lives at this address.</div>
+  <form class="talos-notfound__search" role="search" action="/search" method="get">
+    <div class="talos-search">
+      <span class="talos-search__icon" aria-hidden="true"></span>
+      <input class="talos-input" type="search" name="q" placeholder="Search the docs" aria-label="Search the docs">
+    </div>
+  </form>
+  <div class="talos-empty__actions">
+    <a class="talos-button talos-button--solid" href="/docs/"><span class="talos-button__label">Back to the docs</span></a>
+  </div>
+</section>
+```
+
+Serve it with a real 404 status: this site's nginx uses
+`try_files … =404` with `error_page 404 /404.html`.
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import NotFound from "@j_shelfwood/talos-ui/astro/NotFound.astro";
+---
+<NotFound searchAction="/search" homeHref="/docs/" homeLabel="Back to the docs" />
+```
+
+Every string has a default: `code` "404", `title` "Page not found", a `body`
+line, `searchLabel` "Search the site", `homeLabel` "Back home". Omit
+`searchAction` to drop the search; `searchName` (default `q`) names the query
+parameter. The default slot replaces the body line, the `actions` slot the
+button.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-notfound` | base | the 404 layout on `.talos-empty` |
+| `.talos-notfound__code` | element | the large status code |
+| `.talos-notfound__search` | element | the search form |

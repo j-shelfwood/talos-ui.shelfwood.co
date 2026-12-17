@@ -1,9 +1,10 @@
 ---
 title: Navbar
+workbench: talos-navbar
 description: The marketing navbar from talos-marketing.css, a fixed HUD pill that compacts on scroll, folds its links behind one Menu control on phones and can carry an "On this page" table of contents.
 ---
 
-import NavbarDemo from "../../../../components/NavbarDemo.astro";
+## How to use it
 
 `Navbar` renders `<header class="talos-navbar">`: a fixed, auto-width glass pill
 with the brand, a hairline separator and the links. The pill on top of this page
@@ -18,21 +19,13 @@ on Astro view transitions): past 48px of scroll the pill compacts to the brand
 mark; at 640px and below the link strip becomes a **Menu** disclosure that opens
 the links as a card under the pill (Escape closes it and returns focus).
 Without the script the strip scrolls sideways, so every link stays reachable.
+The stage gives the fixed pill a containing block so it renders inside it,
+and holds it expanded; scroll this page to watch the site's own pill compact.
+The script sets `--menu-open` and `--toc-open`; the panel's Menu open switch
+shows the first without a click (the stage has no contents toggle, which would
+widen the pill past it).
 
-## Default
-
-The demo frames below give the fixed pill a containing block so it renders
-inside the preview, and hold it expanded; scroll this page to watch the site's
-own pill compact.
-
-<NavbarDemo
-  links={[
-    { label: "Work", href: "#default", key: "work" },
-    { label: "Writing", href: "#default", key: "writing" },
-    { label: "Contact", href: "#default", key: "contact" },
-  ]}
-  active="work"
-/>
+### Links and the active page
 
 ```astro
 ---
@@ -42,11 +35,11 @@ import Navbar from "@j_shelfwood/talos-ui/astro/Navbar.astro";
 ---
 <Navbar
   links={[
-    { label: "Work", href: "/work/", key: "work" },
-    { label: "Writing", href: "/writing/", key: "writing" },
-    { label: "Contact", href: "/contact/", key: "contact" },
+    { label: "Product", href: "/product/", key: "product" },
+    { label: "Pricing", href: "/pricing/", key: "pricing" },
+    { label: "Docs", href: "/docs/", key: "docs" },
   ]}
-  active="work"
+  active="pricing"
 />
 ```
 
@@ -54,24 +47,12 @@ import Navbar from "@j_shelfwood/talos-ui/astro/Navbar.astro";
 the current path starts with its `href`. The active link gets
 `aria-current="page"`.
 
-## Table of contents
+### Table of contents
 
 Pass the page's headings as `toc` and the pill grows an **On this page** toggle
 that opens a list of anchors under it. Depth 2 and 3 render; depth 3 is
-indented. In an Astro content page the headings come from `render(entry)`.
-
-<NavbarDemo
-  tall
-  links={[{ label: "Docs", href: "#table-of-contents", key: "docs" }]}
-  active="docs"
-  toc={[
-    { slug: "default", text: "Default", depth: 2 },
-    { slug: "table-of-contents", text: "Table of contents", depth: 2 },
-    { slug: "centered", text: "Centered", depth: 2 },
-    { slug: "props", text: "Props", depth: 2 },
-    { slug: "css-knobs", text: "CSS knobs", depth: 3 },
-  ]}
-/>
+indented. In an Astro content page the headings come from
+`render(entry)`.
 
 ```astro
 ---
@@ -86,11 +67,11 @@ The toggle keeps its icon when the label collapses on scroll, so the TOC stays
 reachable from the compact pill. Supply the icon through the `toc-icon` slot
 (the component has no icon dependency); the fallback is a `≡` glyph.
 
-## Centered
+### Centered
 
-`centered` puts the brand in the middle with the `left` slot and the TOC
-flanking it symmetrically: a reading layout (back · brand · contents). It has no
-link strip and no Menu disclosure.
+`centered` (the `--centered` modifier) puts the brand in the middle with the
+`left` slot and the TOC flanking it symmetrically: a reading layout (back ·
+brand · contents). It has no link strip and no Menu disclosure.
 
 ```astro
 <Navbar centered toc={headings}>

@@ -1,0 +1,85 @@
+---
+title: ContactSection
+workbench: talos-contact
+description: A contact form beside the other routes in (mail, phone, office, a booking link), from the opt-in marketing layer.
+---
+
+## How to use it
+
+`.talos-contact` sets a form of talos-forms fields beside a chamfered side
+panel of the other ways in, each route an icon, a label and a value (a link
+where it has one). The two stack below 48rem. The block has no modifiers. It
+lives in `talos-marketing.css`, which is **opt-in**: `all.css` does not import
+it; the fields need `talos-forms.css`.
+
+### Plain HTML and Blade
+
+```html
+<section class="talos-contact" aria-labelledby="contact-title">
+  <form class="talos-contact__form" action="/contact" method="post">
+    <h2 class="talos-section__title" id="contact-title">Talk to the team</h2>
+    <div class="talos-contact__row">
+      <div class="talos-field">
+        <label class="talos-label" for="contact-name">Name</label>
+        <input class="talos-input" id="contact-name" name="name" autocomplete="name" required>
+      </div>
+      <div class="talos-field">
+        <label class="talos-label" for="contact-email">Email</label>
+        <input class="talos-input" id="contact-email" name="email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+    <div class="talos-field">
+      <label class="talos-label" for="contact-message">Message</label>
+      <textarea class="talos-textarea" id="contact-message" name="message" rows="5" required></textarea>
+    </div>
+    <div class="talos-contact__actions">
+      <button class="talos-button talos-button--solid" type="submit"><span class="talos-button__label">Send message</span></button>
+    </div>
+  </form>
+  <aside class="talos-contact__aside talos-chamfer" aria-labelledby="contact-aside">
+    <p class="talos-eyebrow" id="contact-aside">Other routes</p>
+    <ul class="talos-contact__routes">
+      <li class="talos-contact__route">
+        <span class="talos-contact__route-icon" aria-hidden="true"><svg>…</svg></span>
+        <span class="talos-contact__route-label">Mail</span>
+        <a class="talos-contact__route-value" href="mailto:ops@beacon.example">ops@beacon.example</a>
+      </li>
+    </ul>
+  </aside>
+</section>
+```
+
+In Blade, add `@csrf` inside the form.
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import ContactSection from "@j_shelfwood/talos-ui/astro/ContactSection.astro";
+---
+<ContactSection title="Talk to the team" action="/contact" routes={[
+  { kind: "mail", label: "Mail", value: "ops@beacon.example", href: "mailto:ops@beacon.example" },
+  { kind: "office", label: "Office", value: "Utrecht, NL" },
+]}>
+  <svg slot="icon-mail" viewBox="0 0 24 24">…</svg>
+</ContactSection>
+```
+
+A route's `kind` (`mail`, `phone`, `office`, `calendar` or `chat`) names its
+icon slot: `icon-mail` fills the mail route. The default slot replaces the
+name, email and message fields (keep the `.talos-field` markup), the `aside`
+slot adds to the panel. `method` (default `post`), `submitLabel`,
+`asideLabel` and `labels` (`name`, `email`, `message`) cover the text.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-contact` | base | form beside the routes panel; stacks below 48rem |
+| `.talos-contact__form` | element | the form |
+| `.talos-contact__row` | element | two fields side by side |
+| `.talos-contact__actions` | element | the submit row |
+| `.talos-contact__aside` | element | the routes panel |
+| `.talos-contact__routes` / `__route` | element | the list of routes |
+| `.talos-contact__route-icon` / `-label` / `-value` | element | one route's parts |

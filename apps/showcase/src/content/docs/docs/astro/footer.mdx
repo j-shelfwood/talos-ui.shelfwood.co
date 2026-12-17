@@ -1,29 +1,17 @@
 ---
 title: Footer
+workbench: talos-footer
 description: Astro wrapper for a three-column marketing footer (links, brand, contact) on a GlassPanel with a copyright rule.
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import Footer from "@j_shelfwood/talos-ui/astro/Footer.astro";
+## How to use it
 
 `Footer` renders `<footer class="talos-footer">` with a `GlassPanel` holding
 three columns: text links on the left, the `BrandMark` in the middle and
 contact rows on the right, over a hairline copyright line. It is opt-in
 marketing chrome: it needs `talos-marketing.css` (not in `all.css`) plus
-`talos.css` for the panel.
-
-## Default
-
-<Demo>
-  <div style="width:100%">
-    <Footer
-      links={[{ label: "Docs", href: "#" }, { label: "Instruments", href: "#" }, { label: "Changelog", href: "#" }]}
-      contact={{ email: "hello@example.com", location: "Utrecht, NL" }}
-      calendarUrl="#"
-      copyright="Example B.V."
-    />
-  </div>
-</Demo>
+`talos.css` for the panel. The block has no modifiers; the panel edits the
+contact heading.
 
 ```astro
 ---
@@ -32,9 +20,9 @@ import Footer from "@j_shelfwood/talos-ui/astro/Footer.astro";
 ---
 <Footer
   links={[{ label: "Docs", href: "/docs/" }, { label: "Changelog", href: "/changelog" }]}
-  contact={{ email: "hello@example.com", location: "Utrecht, NL" }}
+  contact={{ email: "ops@beacon.example", location: "Utrecht, NL" }}
   calendarUrl="https://cal.com/you"
-  copyright="Example B.V."
+  copyright="Beacon B.V."
 >
   <Icon slot="icon-email" name="lucide:mail" />
 </Footer>

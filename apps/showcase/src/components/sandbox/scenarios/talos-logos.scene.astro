@@ -1,0 +1,33 @@
+---
+/**
+ * LogoRow scenario: the customers row under Beacon's hero, as wordmarks. The
+ * wrapper renders the list twice for the marquee (the copy aria-hidden and
+ * inert); the scene hides that copy while the marquee class is off, which is
+ * what the wrapper renders without `marquee`. LogoRow hands extra attributes
+ * to its outer <div>, the target.
+ */
+import LogoRow from "@j_shelfwood/talos-ui/astro/LogoRow.astro";
+import MarketingScene from "./MarketingScene.astro";
+import { logos } from "./data/marketing";
+---
+
+<MarketingScene width="44rem">
+  <div class="mk-logos">
+    <p class="talos-eyebrow">Trusted by the teams that run</p>
+    <LogoRow label="Customers" marquee duration="30s" logos={logos} data-sandbox-target />
+  </div>
+</MarketingScene>
+
+<style>
+  .mk-logos {
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+  }
+  .mk-logos :global(.talos-logos) {
+    width: 100%;
+  }
+  .mk-logos :global(.talos-logos:not(.talos-logos--marquee) > [aria-hidden="true"]) {
+    display: none;
+  }
+</style>

@@ -49,10 +49,6 @@ export default {
       purpose: "A status dot beside a label.",
       scene: `<span class="talos-row" style="gap:1rem"><span><span class="talos-dot" style="color:var(--talos-status-nominal)"></span> online</span><span><span class="talos-dot" style="color:var(--talos-status-warning)"></span> degraded</span></span>`,
     },
-    ".talos-flag": {
-      purpose: "A chamfered HUD flag for a section or a state.",
-      hints: { groups: { tone: { label: "Tone", default: "plain", values: ["active", "warning", "danger", "muted"] } } },
-      scene: `<span class="talos-flag">LIVE</span>`,
-    },
+    ".talos-flag": { purpose: "A chamfered HUD flag for a section or a state." },
   },
 } satisfies Category;
