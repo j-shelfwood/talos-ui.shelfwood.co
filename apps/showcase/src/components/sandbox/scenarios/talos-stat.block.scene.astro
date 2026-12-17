@@ -1,28 +1,23 @@
 ---
 /**
- * Stat scenario: the KPI strip of an API gateway for the last hour. The p95
- * latency card is the workbench target.
+ * Stat scenario: the p95 latency of an API gateway for the last hour, the
+ * stat as the lead figure of its panel with the trend and the SLO it is read
+ * against beside it. The stat is the workbench target.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
 
-<ChartWindow title="api-gateway · eu-west · last hour" width="40rem">
+<ChartWindow title="api-gateway · eu-west · last hour" width="30rem">
   <div class="stat-scene">
-    <div class="talos-stat">
-      <span class="talos-stat__label">Requests</span>
-      <span class="talos-stat__value">14.2k</span>
-      <span class="talos-stat__delta talos-stat__delta--up">8.4% vs prev hr</span>
-    </div>
     <div class="talos-stat" data-sandbox-target>
       <span class="talos-stat__label">Latency p95</span>
       <span class="talos-stat__value">182 ms</span>
       <span class="talos-stat__delta talos-stat__delta--down">12% vs prev hr</span>
       <span class="talos-stat__sub">SLO 250 ms</span>
     </div>
-    <div class="talos-stat">
-      <span class="talos-stat__label">Error rate</span>
-      <span class="talos-stat__value">0.21%</span>
-      <span class="talos-stat__delta">no change</span>
+    <div class="stat-scene__side">
+      <talos-spark data="214 208 220 205 198 191 196 188 185 182" warn="250" crit="400" fill="" label="p95, last hour"></talos-spark>
+      <span class="talos-badge talos-badge--dot talos-badge--nominal">within slo</span>
     </div>
   </div>
 </ChartWindow>
@@ -30,7 +25,14 @@ import ChartWindow from "./ChartWindow.astro";
 <style>
   .stat-scene {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .stat-scene__side {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    min-width: 0;
   }
 </style>

@@ -1,8 +1,8 @@
 ---
 /**
- * Chip scenario: an incident timeline row that names the run, the host and the
- * pull request it is about. The run chip, a button that would open the run, is
- * the workbench target.
+ * Chip scenario: an incident timeline that names the run it is about as a
+ * chip, a button that would open the run, with the host and the fix in plain
+ * text and a link. The run chip is the workbench target.
  */
 ---
 
@@ -20,12 +20,12 @@
         <span class="talos-chip__meta">2 retries</span>
       </button>
       failed on
-      <span class="talos-chip talos-chip--sm"><span class="talos-chip__kind">Host</span><span class="talos-chip__title">db-primary</span></span>
+      <code class="talos-inline-code">db-primary</code>
     </p>
     <p class="scene__line">
       <span class="scene__time">14:41</span>
       fix in
-      <a class="talos-chip talos-chip--sm talos-chip--info" href="#pr-311"><span class="talos-chip__kind">PR</span><span class="talos-chip__title">#311 rotate backup volume</span></a>
+      <a class="talos-link" href="#pr-311">#311 rotate backup volume</a>
     </p>
   </div>
 </section>

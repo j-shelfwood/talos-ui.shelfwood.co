@@ -1,7 +1,8 @@
 ---
 /**
- * Avatar scenario: the on-call strip of an incident, one tile per responder
- * with their presence. The incident commander's tile is the workbench target.
+ * Avatar scenario: the incident commander of an incident, their avatar with
+ * presence beside their name and role, and the page that brought them in. The
+ * avatar is the workbench target.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
@@ -10,13 +11,14 @@ import ChartWindow from "./ChartWindow.astro";
   <div class="avatar-scene">
     <div class="avatar-scene__person">
       <span class="talos-avatar talos-avatar--lg talos-avatar--ring" data-sandbox-target>MK<span class="talos-avatar__status talos-avatar__status--online"></span></span>
-      <div><div class="avatar-scene__name">Maya Kovač</div><div class="avatar-scene__role">incident commander</div></div>
+      <div>
+        <div class="avatar-scene__name">Maya Kovač</div>
+        <div class="avatar-scene__role">incident commander</div>
+      </div>
     </div>
-    <div class="talos-avatar-group" aria-label="Responders">
-      <span class="talos-avatar" title="Jonas Berg, online">JB<span class="talos-avatar__status talos-avatar__status--online"></span></span>
-      <span class="talos-avatar" title="Ana Ruiz, away">AR<span class="talos-avatar__status talos-avatar__status--warning"></span></span>
-      <span class="talos-avatar" title="Sam Okafor, offline">SO<span class="talos-avatar__status talos-avatar__status--offline"></span></span>
-      <span class="talos-avatar"><img src="/avatar-demo.webp" alt="Lee Chen" /></span>
+    <div class="avatar-scene__meta">
+      <span class="talos-badge talos-badge--dot talos-badge--nominal">acknowledged 12:43</span>
+      <span class="avatar-scene__role">+4 responders</span>
     </div>
   </div>
 </ChartWindow>
@@ -33,6 +35,11 @@ import ChartWindow from "./ChartWindow.astro";
     display: flex;
     align-items: center;
     gap: 0.85rem;
+  }
+  .avatar-scene__meta {
+    display: grid;
+    justify-items: end;
+    gap: 0.35rem;
   }
   .avatar-scene__name {
     font-size: var(--talos-text-sm);

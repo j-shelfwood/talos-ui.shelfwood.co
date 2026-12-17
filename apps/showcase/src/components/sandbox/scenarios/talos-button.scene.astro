@@ -1,7 +1,8 @@
 ---
 /**
- * Button scenario: the confirm step of a production deploy, where the primary
- * action sits beside a quiet cancel. The deploy button is the workbench target.
+ * Button scenario: the confirm step of a production deploy, the one primary
+ * action under the rollout plan, with a quiet link to the diff beside it. The
+ * deploy button is the workbench target.
  */
 ---
 
@@ -15,7 +16,7 @@
       check stops the rollout and keeps the previous release serving.
     </p>
     <div class="scene__actions">
-      <button type="button" class="talos-button talos-button--ghost"><span class="talos-button__label">Cancel</span></button>
+      <a class="talos-link scene__diff" href="#diff">Review the diff</a>
       <button type="button" class="talos-button" data-sandbox-target><span class="talos-button__label">Deploy</span></button>
     </div>
   </div>
@@ -39,7 +40,11 @@
   .scene__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: 1.25rem;
+  }
+  .scene__diff {
+    font-size: var(--talos-text-sm);
   }
 </style>

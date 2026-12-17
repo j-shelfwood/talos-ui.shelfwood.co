@@ -5,22 +5,17 @@
  * The manifests decide which cards must exist; these modules only place them
  * and give each a compact scene.
  */
-import type { BlockHints } from "../sandbox/schema";
-
 export interface CardEntry {
   /**
-   * Compact scene markup. Its target is the element carrying
-   * `data-sandbox-target`, else the first element named by the card (the tag,
-   * or the family's block class). Absent: the bare element at its defaults.
-   * A scenario file under `sandbox/scenarios/` wins over this.
+   * Compact scene markup: one instance of the component in a small real use,
+   * built from other talos components. Absent: the bare element at its
+   * defaults. A scenario file under `sandbox/scenarios/` wins over this.
    */
   scene?: string;
   /** One-line purpose of a CSS family (the class manifest has no descriptions). */
   purpose?: string;
-  /** Exclusive modifier groups of a CSS block, where no scenario file names them. */
-  hints?: BlockHints;
-  /** Settings to offer in the card first, where no scenario file names them. */
-  surface?: string[];
+  /** Docs page id (`utilities`, `nav/stepper`), where no page is named after the card or mentions it. */
+  docs?: string;
 }
 
 export interface Category {

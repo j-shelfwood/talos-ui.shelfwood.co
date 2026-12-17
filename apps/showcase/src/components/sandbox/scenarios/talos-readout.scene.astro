@@ -1,8 +1,8 @@
 ---
 /**
- * Readout scenario: one database host's vitals, each figure decoding as a new
- * reading lands. The CPU readout is the workbench target; the live feed walks
- * the percentage readouts, while the host facts stay put.
+ * Readout scenario: the CPU of a database primary as the big number of its
+ * host panel, with the host facts and the connection pool beside it. The
+ * readout is the workbench target; the live feed walks its value.
  */
 import "./scene.css";
 ---
@@ -14,13 +14,9 @@ import "./scene.css";
   <div class="talos-window__body hud-scene__body hud-scene__body--stack">
     <div class="hud-scene__row">
       <talos-readout data-sandbox-target value="42" warn="70" crit="90" label="cpu" unit="%"></talos-readout>
-      <talos-readout value="61" warn="80" crit="92" label="memory" unit="%"></talos-readout>
-      <talos-readout value="88" warn="40" crit="20" invert="" label="cache hit" unit="%"></talos-readout>
-    </div>
-    <div class="hud-scene__row">
       <div class="hud-scene__cell"><span class="talos-eyebrow">host</span><span class="hud-scene__figure">atlas-01</span></div>
-      <div class="hud-scene__cell"><span class="talos-eyebrow">connections</span><span class="hud-scene__figure">184<small>/ 400</small></span></div>
     </div>
+    <talos-meter value="46" warn="80" crit="95" label="connections" unit="%" width="320"></talos-meter>
   </div>
   <footer class="hud-scene__foot"><span>replicas 2 · lag 0.3 s</span><span>wal 41 MB/s</span></footer>
 </section>

@@ -1,31 +1,23 @@
 ---
 /**
- * Skeleton scenario: a host card while its metrics load, holding the place of
- * the avatar, the host name and two lines of detail. The host-name line is the
- * workbench target.
+ * Skeleton scenario: a host card whose facts have loaded while its uptime is
+ * still on its way, so the skeleton holds that one value's place. The
+ * skeleton is the workbench target.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
 
-<ChartWindow title="hosts · loading" width="26rem">
-  <div class="skeleton-scene" aria-busy="true" aria-label="Loading host">
-    <span class="talos-skeleton talos-skeleton--circle"></span>
-    <div class="skeleton-scene__lines">
-      <span class="talos-skeleton talos-skeleton--text" style="width:55%" data-sandbox-target></span>
-      <span class="talos-skeleton talos-skeleton--text" style="width:90%"></span>
-      <span class="talos-skeleton talos-skeleton--text" style="width:70%"></span>
-    </div>
-  </div>
+<ChartWindow title="hosts · atlas-01" width="26rem">
+  <dl class="talos-dl skeleton-scene">
+    <dt>Region</dt><dd>eu-west-3</dd>
+    <dt>Kernel</dt><dd>6.8.0-49</dd>
+    <dt>Uptime</dt>
+    <dd aria-busy="true" aria-label="Loading uptime"><span class="talos-skeleton talos-skeleton--text" style="width:7rem" data-sandbox-target></span></dd>
+  </dl>
 </ChartWindow>
 
 <style>
   .skeleton-scene {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem;
-    align-items: start;
-  }
-  .skeleton-scene__lines {
-    display: grid;
+    margin: 0;
   }
 </style>

@@ -1,37 +1,41 @@
 ---
 /**
- * Status-legend scenario: the agent column of a fleet list, one state dot per
- * host. The status of edge-02 is the workbench target.
+ * Status-legend scenario: the header of one fleet host's agent panel, its
+ * state in the status row beside the host name, with the facts that explain
+ * it below. The status is the workbench target.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
 
 <ChartWindow title="fleet · eu-west · agents" width="26rem">
-  <ul class="status-scene">
-    <li><span class="status-scene__host">edge-01</span><span class="talos-status"><span class="talos-status__item talos-status__item--online">Online</span></span></li>
-    <li><span class="status-scene__host">edge-02</span><span class="talos-status" data-sandbox-target><span class="talos-status__item talos-status__item--degraded">Degraded</span></span></li>
-    <li><span class="status-scene__host">edge-03</span><span class="talos-status"><span class="talos-status__item talos-status__item--offline">Offline</span></span></li>
-    <li><span class="status-scene__host">batch-01</span><span class="talos-status"><span class="talos-status__item talos-status__item--idle">Idle</span></span></li>
-  </ul>
+  <div class="status-scene">
+    <div class="status-scene__head">
+      <span class="status-scene__host">edge-02</span>
+      <span class="talos-status" data-sandbox-target><span class="talos-status__item talos-status__item--degraded">Degraded</span></span>
+    </div>
+    <dl class="talos-dl">
+      <dt>Last check-in</dt><dd>48 s ago</dd>
+      <dt>Agent</dt><dd>v3.12.1</dd>
+      <dt>Reason</dt><dd>disk 91% full</dd>
+    </dl>
+  </div>
 </ChartWindow>
 
 <style>
   .status-scene {
     display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    gap: 0.9rem;
   }
-  .status-scene li {
+  .status-scene__head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.55rem 0;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
     border-bottom: 1px solid var(--talos-edge-subtle);
   }
   .status-scene__host {
     font-family: var(--talos-font-mono);
-    font-size: var(--talos-text-sm);
+    font-size: var(--talos-text-lg);
   }
 </style>

@@ -1,8 +1,8 @@
 ---
 /**
- * Flow scenario: the links of an event pipeline, edge to ingest to queue to
- * workers, each a flow whose dash speed is its throughput. The edge-to-ingest
- * link is the workbench target; the live feed walks every link's rate.
+ * Flow scenario: the link from the edge into ingest of an event pipeline, a
+ * flow whose dash speed is its throughput, between the two stages' figures.
+ * The flow is the workbench target; the live feed walks its rate.
  */
 import "./scene.css";
 ---
@@ -12,20 +12,21 @@ import "./scene.css";
     <span class="talos-window__title">events · pipeline · prod</span>
   </header>
   <div class="talos-window__body hud-scene__body hud-scene__body--stack">
-    <ul class="hud-scene__list">
-      <li class="hud-scene__item">
-        <span class="talos-eyebrow">edge → ingest</span>
-        <talos-flow data-sandbox-target rate="62" max="100" warn="75" crit="90" width="150" height="32" label="edge to ingest"></talos-flow>
-      </li>
-      <li class="hud-scene__item">
-        <span class="talos-eyebrow">ingest → queue</span>
-        <talos-flow rate="58" max="100" warn="75" crit="90" width="150" height="32" label="ingest to queue"></talos-flow>
-      </li>
-      <li class="hud-scene__item">
-        <span class="talos-eyebrow">queue → workers</span>
-        <talos-flow rate="40" max="100" warn="30" crit="15" invert="" width="150" height="32" label="queue to workers"></talos-flow>
-      </li>
-    </ul>
+    <div class="flow-scene">
+      <div class="hud-scene__cell"><span class="talos-eyebrow">edge</span><span class="hud-scene__figure">62<small>k/s</small></span></div>
+      <talos-flow data-sandbox-target rate="62" max="100" warn="75" crit="90" width="180" height="40" label="edge to ingest"></talos-flow>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">ingest</span><span class="hud-scene__figure">61<small>k/s</small></span></div>
+    </div>
+    <talos-meter value="38" warn="75" crit="90" label="ingest buffer" unit="%" width="320"></talos-meter>
   </div>
   <footer class="hud-scene__foot"><span>kafka · 24 partitions</span><span>consumer lag 1.2 s</span></footer>
 </section>
+
+<style>
+  .flow-scene {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+</style>

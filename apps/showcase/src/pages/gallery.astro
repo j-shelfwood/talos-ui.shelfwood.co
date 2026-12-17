@@ -2,10 +2,10 @@
 /**
  * The card gallery: every custom element and every CSS block family of the
  * pinned package as a live card, generated from its manifests
- * (`components/gallery/catalog.ts`). Category tabs with counts, a search, the
- * tune bar, and page-wide Reset and Pause. A card links to its docs page when
- * this build has one: the page whose `workbench` frontmatter names it, else the
- * page named after it.
+ * (`components/gallery/catalog.ts`). It opens on the hand-ordered Picks
+ * (`components/gallery/picks.ts`); All and each category tab group the cards
+ * under one heading per category. A search, the tune bar, and page-wide Reset
+ * and Pause. Every card links to its docs page, where its settings live.
  */
 import { getCollection } from "astro:content";
 import Landing from "../layouts/Landing.astro";
@@ -18,24 +18,35 @@ import { slugToHref } from "../docs-nav";
 import { isElement } from "../components/sandbox/schema";
 import { talosVersion } from "../talos-version";
 
-const { cards, categories } = buildCatalog();
+const { cards, picks, categories } = buildCatalog();
 const docs = await getCollection("docs");
 
-/** The docs page of a card: a `workbench` match wins, then a page named after it that mentions it. */
-function docsHref(card: Card): string | undefined {
+/**
+ * The docs page of a card: the page its category module names, else a
+ * `workbench` match, then a page named after it that mentions it, then the
+ * page that mentions it most. A card no page covers fails the build.
+ */
+function docsHref(card: Card): string {
+  if (card.docs) {
+    if (!docs.some((d) => d.id === `docs/${card.docs}`)) throw new Error(`gallery: ${card.id} names docs/${card.docs}, which does not exist`);
+    return slugToHref(`docs/${card.docs}`);
+  }
   const short = card.name.replace(/^talos-/, "");
   const mention = card.kind === "element" ? `<${card.name}` : card.name;
+  const word = new RegExp(`(?<![\\w-])${mention.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9])(?!-(?!-))`, "g");
   const bench = card.kind === "block" && isElement(card.name) ? card.id : card.name;
   let best: { id: string; score: number } | undefined;
   for (const d of docs) {
     const base = d.id.split("/").pop()!;
-    let score = d.data.workbench === bench ? 4 : base === short || base === `${short}s` ? 1 : 0;
-    if (!score) continue;
-    if (d.body?.includes(mention)) score += 2;
-    if (!best || score > best.score) best = { id: d.id, score };
+    const mentions = d.body?.match(word)?.length ?? 0;
+    const named = d.data.workbench === bench ? 4 : base === short || base === `${short}s` ? 1 : 0;
+    const score = named ? 1000 * (named + (mentions ? 2 : 0)) : mentions;
+    if (score && (!best || score > best.score)) best = { id: d.id, score };
   }
-  return best && slugToHref(best.id);
+  if (!best) throw new Error(`gallery: no docs page for ${card.id} (name one with \`docs\` in its category module)`);
+  return slugToHref(best.id);
 }
+const hrefs = new Map(cards.map((c) => [c.id, docsHref(c)]));
 
 const elements = cards.filter((c) => c.kind === "element").length;
 const families = cards.length - elements;
@@ -47,14 +58,17 @@ const families = cards.length - elements;
       <span class="talos-eyebrow">// Gallery · v{talosVersion}</span>
       <h1 class="gallery__title">Every component, live</h1>
       <p class="talos-muted gallery__lead">
-        {elements} elements and {families} CSS families, each running in a small scene. Change a card's settings in place, or tune them all at once.
+        {elements} elements and {families} CSS families, each running in a small scene of real use. Open a card for its settings, or tune them all at once.
       </p>
       <div class="gallery__tune"><TunePanel variant="bar" title="Tune every card" /></div>
     </header>
 
     <div class="gallery__bar">
       <div class="talos-tabs gallery__tabs" role="tablist" aria-label="Categories">
-        <button type="button" class="talos-tab" role="tab" aria-selected="true" data-gallery-tab="all">
+        <button type="button" class="talos-tab" role="tab" aria-selected="true" data-gallery-tab="picks">
+          Picks <span class="talos-tab__count">{picks.length}</span>
+        </button>
+        <button type="button" class="talos-tab" role="tab" aria-selected="false" data-gallery-tab="all">
           All <span class="talos-tab__count">{cards.length}</span>
         </button>
         {categories.map((c) => (
@@ -69,15 +83,27 @@ const families = cards.length - elements;
           <input class="talos-input" type="search" placeholder="Search components ( / )" aria-label="Search components" data-gallery-search autocomplete="off" />
           <button class="talos-search__clear" type="button" aria-label="Clear search" data-gallery-clear>×</button>
         </div>
-        <span class="talos-muted gallery__shown" aria-live="polite"><output data-gallery-shown>{cards.length}</output> shown</span>
+        <span class="talos-muted gallery__shown" aria-live="polite"><output data-gallery-shown>{picks.length}</output> shown</span>
         <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-gallery-reset>Reset</button>
         <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-gallery-pause aria-pressed="false">Pause</button>
       </div>
     </div>
 
-    <div class="gallery__grid">
-      {cards.map((card, i) => <GalleryCard card={card} href={docsHref(card)} uid={`g${i}`} />)}
-    </div>
+    <section class="gallery__section" data-gallery-section="picks" aria-label="Picks">
+      <div class="gallery__grid">
+        {picks.map((card) => <GalleryCard card={card} href={hrefs.get(card.id)!} />)}
+      </div>
+    </section>
+    {categories.map((c) => (
+      <section class="gallery__section" data-gallery-section={c.key} aria-labelledby={`gallery-${c.key}`} hidden>
+        <h2 class="gallery__heading" id={`gallery-${c.key}`} data-gallery-heading>
+          {c.label} <span class="talos-muted">· {c.count}</span>
+        </h2>
+        <div class="gallery__grid">
+          {cards.filter((card) => card.category === c.key).map((card) => <GalleryCard card={card} href={hrefs.get(card.id)!} />)}
+        </div>
+      </section>
+    ))}
     <div class="talos-empty gallery__empty" data-gallery-empty hidden>
       <div class="talos-empty__title">Nothing matches</div>
       <div class="talos-empty__body">Try another word, or the All tab.</div>
@@ -143,13 +169,30 @@ const families = cards.length - elements;
     text-transform: uppercase;
     letter-spacing: var(--talos-tracking-hud-tight);
   }
+  .gallery__section {
+    display: grid;
+    gap: 0.9rem;
+    margin-block: 0.5rem 0;
+  }
+  .gallery__section[hidden],
+  .gallery__empty[hidden] {
+    display: none;
+  }
+  .gallery__heading {
+    margin: 0.5rem 0 0;
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  /* Masonry: 4px rows; gallery.ts sets each card's row span from its height. */
   .gallery__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
-    gap: 1rem;
-  }
-  .gallery__empty[hidden] {
-    display: none;
+    grid-auto-rows: 4px;
+    column-gap: 1rem;
+    align-items: start;
   }
   @media (max-width: 640px) {
     .gallery__bar {

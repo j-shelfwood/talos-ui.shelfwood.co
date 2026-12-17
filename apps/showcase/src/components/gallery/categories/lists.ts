@@ -24,7 +24,6 @@ export default {
     },
     ".talos-chip": {
       purpose: "A compact reference to one thing: a run, a PR, a person, a host.",
-      hints: { groups: { tone: { label: "Tone", default: "plain", values: ["nominal", "warning", "critical", "info", "muted"] } } },
       scene: `<span class="talos-chip-list"><span class="talos-chip talos-chip--nominal" data-sandbox-target><span class="talos-chip__dot"></span><span class="talos-chip__kind">run</span><span class="talos-chip__title">42</span><span class="talos-chip__meta">4m</span></span><span class="talos-chip"><span class="talos-chip__kind">pr</span><span class="talos-chip__title">#17</span></span></span>`,
     },
   },
