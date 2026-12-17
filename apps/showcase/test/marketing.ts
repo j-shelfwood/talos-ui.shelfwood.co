@@ -32,6 +32,10 @@ const PAGES: Record<string, string> = {
   "marketing/not-found": "talos-notfound",
   "marketing/release-notes": "talos-release",
   "marketing/preview-card": "talos-preview-card",
+  "astro/navbar": "talos-navbar",
+  "astro/tag": "talos-flag",
+  "astro/back-button": "talos-backbtn",
+  "astro/footer": "talos-footer",
 };
 const only = (process.env.PAGES ?? "").split(",").filter(Boolean);
 const pages = Object.entries(PAGES).filter(([p]) => !only.length || only.includes(p));
