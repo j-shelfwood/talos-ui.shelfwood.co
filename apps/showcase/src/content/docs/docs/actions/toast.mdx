@@ -1,0 +1,88 @@
+---
+title: Toast
+workbench: talos-toast
+description: "The toast() queue from @j_shelfwood/talos-ui/toast: show, time out, hold on hover, dismiss, at most three at once."
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="div"
+  corner="tone"
+  base={{ class: "talos-toast", style: "max-width: 20rem" }}
+  html='<span class="talos-toast__icon" aria-hidden="true">◆</span><div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div>'
+  rows={[{ label: "toast", attrs: {} }]}
+  cols={[
+    { label: "neutral", attrs: {} },
+    { label: "success", attrs: { class: "talos-toast--success" } },
+    { label: "warning", attrs: { class: "talos-toast--warning" } },
+    { label: "critical", attrs: { class: "talos-toast--critical" } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="content"
+  base={{ class: "talos-toast talos-toast--info", style: "max-width: 20rem" }}
+  html='<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Run 4127 archived</div><div class="talos-toast__actions"><button type="button" class="talos-button talos-button--ghost talos-button--xs">Undo</button></div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>'
+  rows={[{ label: "info", attrs: {} }]}
+  cols={[{ label: "title, action, close", attrs: {} }]}
+/>
+
+The markup and every class are on the [Toast](/docs/feedback/toast/) page; this
+page is the queue that shows them.
+
+## How to use it
+
+Use a toast for the outcome of something the user did that does not need an
+answer: saved, archived, copied, a background job that finished. A failure
+the user must act on belongs in an [alert](/docs/feedback/alert/) in the page,
+or a critical toast with `duration: 0`.
+
+```js
+import { toast, dismissAllToasts } from "@j_shelfwood/talos-ui/toast";
+
+toast("Saved");
+toast({ title: "Deploy failed", body: "Step 3 of 5 exited 1.", tone: "critical", duration: 0 });
+
+const t = toast({ title: "Run archived", action: { label: "Undo", onClick: restore } });
+t.dismiss();
+await t.closed; // "timeout" | "dismiss" | "action" | "api"
+```
+
+### Options
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `title` | none | the first line, as text (never HTML) |
+| `body` | none | the line under it |
+| `tone` | neutral | `nominal`, `success`, `warning`, `critical`, `danger` or `info`; each tone carries a glyph (✓ ▲ ■ i) next to its colour |
+| `duration` | 5000 | ms on screen; `0` keeps it until dismissed |
+| `action` | none | `{ label, onClick }`: one button; pressing it runs `onClick` and dismisses |
+| `dismissible` | true | show the close button |
+| `closeLabel` | "Dismiss" | the close button's label |
+| `max` | 3 | how many show at once in the region; the rest queue |
+
+### Region
+
+Toasts go into the first `.talos-toast-region` in the document (render one
+where the page wants them), else one appended to `<body>`. The region is a
+polite live region labelled "Notifications", so each toast is read when it
+enters; a critical toast is `role="alert"` and interrupts. Nothing touches the
+DOM at import, so the module loads during SSR.
+
+### Timing and keyboard
+
+The timeout holds while the pointer or keyboard focus is on a toast. The close
+button and Esc dismiss it. At most `max` show at once; the rest wait their
+turn.
+
+### Events
+
+Each `.talos-toast` fires `talos:open` when shown and `talos:close`
+`{ reason }` when it starts leaving, both bubbling and composed, then leaves
+the DOM after its exit animation. `dismissAllToasts()` clears the region.

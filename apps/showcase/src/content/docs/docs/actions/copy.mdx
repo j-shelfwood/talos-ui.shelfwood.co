@@ -1,0 +1,73 @@
+---
+title: Copy
+workbench: talos-copy
+description: A copy button that writes text to the clipboard and says so, then returns to its label.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-copy"
+  corner="phase"
+  base={{ value: "tk_live_7Fq2", reset: "0" }}
+  html='<button type="button" class="talos-button talos-button--sm"><span class="talos-button__label">Copy key</span></button>'
+  rows={[{ label: "button", attrs: {} }]}
+  cols={[
+    { label: "idle", attrs: {} },
+    { label: "done", attrs: { state: "done" } },
+    { label: "failed", attrs: { state: "failed" } },
+  ]}
+/>
+
+## Variants
+
+A `.talos-code` block's copy button is the same element: it copies the block's
+`.talos-code__body` when it has neither `value` nor `for`.
+
+<figure class="talos-code not-content">
+  <figcaption class="talos-code__bar"><span>rotate-key.sh</span><talos-copy><button type="button" class="talos-code__copy">Copy</button></talos-copy></figcaption>
+  <pre class="talos-code__body"><code>atlas keys rotate --project atlas-api --expire-old 24h</code></pre>
+</figure>
+
+## How to use it
+
+Use `<talos-copy>` wherever a reader copies a value they will paste elsewhere:
+an API key, a command, a run ID. It wraps one button and copies the first text
+that applies:
+
+1. its `value` attribute;
+2. the element named by `for` (an input's or textarea's value, else its text);
+3. the `.talos-code__body` of the enclosing `.talos-code` block.
+
+```html
+<code id="deploy-key">tk_live_7Fq2…</code>
+<talos-copy for="deploy-key" done-label="Key copied">
+  <button class="talos-button talos-button--sm"><span class="talos-button__label">Copy key</span></button>
+</talos-copy>
+```
+
+After a copy the label reads `done-label` (default "Copied"), the button
+carries `[data-copied]` until the label resets after `reset` ms (default 2000),
+and the change is announced. A clipboard that refuses (no permission, an
+insecure origin) shows `failed-label`. Pair it with
+[`<talos-private>`](/docs/actions/private/) for a secret that should not sit
+on screen: the copy reads the text from the DOM, masked or not.
+
+### Keyboard
+
+A native button: Tab reaches it, Enter and Space copy.
+
+### Events
+
+Everything else is [`<talos-action>`](/docs/actions/action/): `talos:action`
+on the press, then `talos:done` with `detail.value` (the copied text) or
+`talos:failed` with `detail.error`. All bubble and are composed.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-copy"; // this element
+import "@j_shelfwood/talos-ui/wc";            // or every element
+```

@@ -1,0 +1,205 @@
+/**
+ * Browser sweep of the Actions, Lists and Page docs against a served build.
+ *
+ * Every page: no page error or console error; a workbench page renders its
+ * stage with the target in it and, where the piece has settings, a control
+ * panel, and one control writes its attribute or class on the target; one
+ * interaction on the stage puts the expected event in the page's event log.
+ * Screenshots of the SHOT pages at desktop and phone width go to SHOTS when set.
+ *
+ * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4887 bun test/workbench-pages.ts
+ * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; ONLY=<path part> to run one page)
+ */
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { chromium, type Page } from "playwright-core";
+
+const BASE = process.env.SANDBOX_BASE ?? "http://127.0.0.1:4887";
+const SHOTS = process.env.SHOTS;
+const ONLY = process.env.ONLY;
+
+interface Control {
+  /** `data-setting` of the control. */
+  setting: string;
+  /** Text, number or slider value to fill; or `true` to switch a checkbox on. */
+  value: string | true;
+  /** What must land on the target: an attribute and its value, or a class. */
+  attr?: [string, string];
+  cls?: string;
+  /** A text setting: the target descendant and the text it must hold. */
+  text?: [string, string];
+}
+
+interface Check {
+  path: string;
+  /** A workbench page (stage, panel, target). False for a helper page with a demo. */
+  workbench?: boolean;
+  control?: Control;
+  /** Drive the stage so the target fires `event`. */
+  act: (page: Page) => Promise<unknown>;
+  event: string;
+}
+
+const t = (page: Page) => page.locator("[data-sandbox-target]");
+
+/** Hold the pointer down on `loc` for `ms`. */
+async function press(page: Page, sel: string, ms: number) {
+  const box = (await page.locator(sel).first().boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+const checks: Check[] = [
+  {
+    path: "/docs/actions/action/",
+    control: { setting: "done-label", value: "Queued", attr: ["done-label", "Queued"] },
+    act: (p) => t(p).locator("button").click(),
+    event: "talos:done",
+  },
+  {
+    path: "/docs/actions/copy/",
+    control: { setting: "value", value: "tk_test", attr: ["value", "tk_test"] },
+    act: (p) => t(p).locator("button").click(),
+    event: "talos:done",
+  },
+  {
+    path: "/docs/actions/download/",
+    control: { setting: "filename", value: "runs.csv", attr: ["filename", "runs.csv"] },
+    act: (p) => t(p).locator("button").click(),
+    event: "talos:done",
+  },
+  {
+    path: "/docs/actions/delete/",
+    control: { setting: "undo-label", value: "Restore {seconds}", attr: ["undo-label", "Restore {seconds}"] },
+    act: (p) => t(p).locator("button").click(),
+    event: "talos:delete",
+  },
+  {
+    path: "/docs/actions/hold/",
+    control: { setting: "hint", value: "Hold it", attr: ["hint", "Hold it"] },
+    act: (p) => press(p, "[data-sandbox-target] button", 1800),
+    event: "talos:confirm",
+  },
+  {
+    path: "/docs/actions/button-group/",
+    act: (p) => t(p).getByRole("button", { name: "Timeline" }).click(),
+    event: "click",
+  },
+  {
+    path: "/docs/actions/split-button/",
+    act: async (p) => {
+      await t(p).locator(".talos-split-button__toggle").click();
+      await p.getByRole("menuitem", { name: "Dry run" }).click();
+    },
+    event: "talos:select",
+  },
+  {
+    path: "/docs/actions/context-menu/",
+    act: (p) => t(p).locator("article").click({ button: "right" }),
+    event: "talos:open",
+  },
+  {
+    path: "/docs/actions/pin/",
+    control: { setting: "pinned", value: true, attr: ["pinned", ""] },
+    act: (p) => t(p).click(),
+    event: "talos:change",
+  },
+  {
+    path: "/docs/actions/count/",
+    control: { setting: "label", value: "alerts", attr: ["label", "alerts"] },
+    act: (p) => p.locator("[data-count-demo='add']").click(),
+    event: "click",
+  },
+  {
+    path: "/docs/actions/private/",
+    act: (p) => press(p, "[data-sandbox-target] [data-reveal]", 300),
+    event: "talos:change",
+  },
+  {
+    path: "/docs/actions/highlight/",
+    control: { setting: "items", value: "[role=tab]", attr: ["items", "[role=tab]"] },
+    act: async (p) => {
+      await t(p).getByRole("tab", { name: "Logs" }).hover();
+      await p.waitForFunction(() => (document.querySelector("talos-highlight[data-sandbox-target]") as HTMLElement).dataset.target === "hover");
+      await t(p).getByRole("tab", { name: "Logs" }).click();
+    },
+    event: "click",
+  },
+  {
+    path: "/docs/actions/cursor-caption/",
+    control: { setting: "caption", value: "Pan", attr: ["caption", "Pan"] },
+    act: async (p) => {
+      await t(p).getByRole("button", { name: /upload/ }).hover();
+      await p.waitForFunction(() => document.querySelector("talos-cursor-caption[data-sandbox-target]")?.hasAttribute("data-showing"));
+      await t(p).getByRole("button", { name: /upload/ }).click();
+    },
+    event: "click",
+  },
+];
+
+const SHOT = new Set(["/docs/actions/action/", "/docs/actions/private/"]);
+
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
+const failures: string[] = [];
+
+async function open(path: string, width = 1280): Promise<{ page: Page; errors: string[] }> {
+  const errors: string[] = [];
+  const page = await browser.newPage({ viewport: { width, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const res = await page.goto(BASE + path);
+  assert.equal(res?.status(), 200, `${path} answers 200`);
+  await page.waitForFunction(() => !!customElements.get("talos-copy"));
+  return { page, errors };
+}
+
+for (const c of checks.filter((c) => !ONLY || c.path.includes(ONLY))) {
+  try {
+    const { page, errors } = await open(c.path);
+    if (c.workbench !== false) {
+      await page.waitForFunction(() => !!document.querySelector("[data-sandbox-code]")?.textContent);
+      assert.equal(await page.locator("[data-sandbox-scene] [data-sandbox-target]").count(), 1, "one target on the stage");
+      assert.ok(await t(page).isVisible(), "the target is visible");
+      if (c.control) {
+        assert.ok((await page.locator("[data-sandbox-panel] [data-setting]").count()) > 0, "the control panel has controls");
+        const more = page.locator(".sandbox__more > summary");
+        const control = page.locator(`[data-sandbox-panel] [data-setting="${c.control.setting}"]`).first();
+        if (!(await control.isVisible()) && (await more.count())) await more.click();
+        if (c.control.value === true) await control.check();
+        else await control.fill(c.control.value);
+        if (c.control.attr) assert.equal(await t(page).getAttribute(c.control.attr[0]), c.control.attr[1], `control ${c.control.setting} writes ${c.control.attr[0]}`);
+        if (c.control.text) assert.equal((await t(page).locator(c.control.text[0]).textContent())?.trim(), c.control.text[1], `control ${c.control.setting} writes its text`);
+        if (c.control.cls) assert.ok((await t(page).getAttribute("class"))?.split(" ").includes(c.control.cls), `control ${c.control.setting} writes .${c.control.cls}`);
+        await page.locator("[data-sandbox-reset]").click();
+      }
+    }
+    await c.act(page);
+    const log = page.locator("[data-event-log]").first();
+    await log.filter({ hasText: c.event }).waitFor({ timeout: 8000 });
+    assert.deepEqual(errors, [], "no page or console errors");
+    console.log(`ok   ${c.path}  ${c.event}  ${(await log.locator("li").first().textContent())?.trim()}`);
+    await page.close();
+  } catch (e) {
+    failures.push(`${c.path}: ${(e as Error).message.split("\n")[0]}`);
+    console.log(`FAIL ${c.path}  ${(e as Error).message.split("\n")[0]}`);
+  }
+}
+
+if (SHOTS) {
+  mkdirSync(SHOTS, { recursive: true });
+  for (const path of SHOT) {
+    for (const width of [1280, 430]) {
+      const { page } = await open(path, width);
+      await page.waitForTimeout(400);
+      const name = `${path.replace(/^\/docs\/|\/$/g, "").replace(/\//g, "-")}-${width}.png`;
+      await page.screenshot({ path: `${SHOTS}/${name}`, fullPage: width === 430 ? false : false });
+      await page.close();
+    }
+  }
+}
+
+await browser.close();
+console.log(failures.length ? `${failures.length} failed` : `${checks.length} pages ok`);
+process.exit(failures.length ? 1 : 0);

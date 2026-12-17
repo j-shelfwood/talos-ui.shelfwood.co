@@ -1,0 +1,84 @@
+---
+title: Count
+workbench: talos-count
+description: A count badge for unread, pending or failing things, capped at 99+, hidden at zero.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-count"
+  corner="value"
+  base={{ label: "alerts" }}
+  rows={[{ label: "neutral", attrs: {} }]}
+  cols={[
+    { label: "3", attrs: { value: "3" } },
+    { label: "128 (capped)", attrs: { value: "128" } },
+    { label: "0 with show-zero", attrs: { value: "0", "show-zero": true } },
+    { label: "0 (hidden)", attrs: { value: "0" } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-count"
+  corner="tone"
+  base={{ value: "7", label: "runs" }}
+  rows={[{ label: "badge", attrs: {} }]}
+  cols={[
+    { label: "neutral", attrs: {} },
+    { label: "nominal", attrs: { tone: "nominal" } },
+    { label: "warning", attrs: { tone: "warning" } },
+    { label: "critical", attrs: { tone: "critical" } },
+    { label: "idle", attrs: { tone: "idle" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-count>` for how many things wait on the user: unread messages,
+pending approvals, failing runs. It shows a figure, not a status: for a state
+without a number use a [badge](/docs/feedback/badge/) or an
+[LED](/docs/instruments/led/).
+
+```html
+<button class="talos-button talos-button--ghost" aria-label="Alerts">
+  <talos-icon name="bell"></talos-icon>
+  <talos-count value="12" label="unacknowledged alerts" tone="warning" corner></talos-count>
+</button>
+
+<a class="talos-nav-item" href="/runs">Runs <talos-count value="3" tone="critical"></talos-count></a>
+```
+
+- `value` is the count; missing or not a number is no data, and the badge hides.
+  Zero hides it too, unless `show-zero`.
+- `max` (default 99) caps the shown figure: 128 shows "99+". The full count and
+  `label` are the accessible text ("128 unacknowledged alerts"); the capped
+  figure is `aria-hidden`.
+- `tone` takes the severity words (`nominal`, `warning`, `critical`, `idle`,
+  and their short forms); absent is neutral.
+- `corner` anchors it on the parent's top-right corner and makes the parent the
+  positioning box. It is read on connect.
+
+The host carries `data-empty` while hidden and `data-capped` while over `max`.
+
+### Keyboard
+
+Not focusable: it is part of the button or link it sits on, whose accessible
+name should still say what the button does.
+
+### Events
+
+None. Set `value` (attribute or `el.value`) as the count changes; a Livewire
+render or a push from the server does it the same way. The two buttons under
+the stage raise and clear the count, logged as their clicks.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-count"; // this element
+import "@j_shelfwood/talos-ui/wc";             // or every element
+```

@@ -1,0 +1,81 @@
+---
+title: Private
+workbench: talos-private
+description: Figures masked until the user asks; a guard against shoulder-surfing that keeps every value's box.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-private"
+  corner="state"
+  base={{ mode: "toggle" }}
+  html='<span class="talos-private__value">€ 12.340,00</span>'
+  rows={[{ label: "value", attrs: {} }]}
+  cols={[
+    { label: "masked", attrs: {} },
+    { label: "revealed", attrs: { revealed: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-private"
+  corner="mode"
+  html='<span class="talos-private__value">sk_live_51Hx8Qp</span> <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-reveal>Show</button>'
+  rows={[{ label: "key + button", attrs: {} }]}
+  cols={[
+    { label: "hold (default)", attrs: {} },
+    { label: "toggle", attrs: { mode: "toggle" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-private>` for figures that should not sit readable on a screen
+others can see: balances, salaries, API keys, a customer's phone number. It is
+a guard against looking, not a secret: the value is in the DOM, so anything
+truly secret stays on the server.
+
+```html
+<talos-private>
+  <span class="talos-private__value">€ 12.340,00</span>
+  <button class="talos-button talos-button--ghost talos-button--xs" data-reveal>Hold to show</button>
+</talos-private>
+
+<talos-private mode="toggle">
+  <talos-stat class="talos-private__value" value="12340" format="currency"></talos-stat>
+  <button class="talos-button talos-button--xs" data-reveal>Show</button>
+</talos-private>
+```
+
+Every `.talos-private__value` inside shows a mask of dots until revealed. The
+mask is CSS: the value keeps its box (no layout shift), is hidden from
+assistive tech and reads "hidden". The reveal button is the `[data-reveal]`
+descendant, else the first `<button>`; it gets `aria-controls` pointing at the
+values.
+
+- `mode="hold"` (default): pointer down, or Space or Enter down, shows the
+  values; release, leaving the button or blur hides them again.
+- `mode="toggle"`: a press flips them and the button carries `aria-pressed`.
+- `revealed` reflects while they show; set it to reveal from code.
+
+### Keyboard
+
+Tab to the reveal button; hold Space or Enter (hold mode) or press it (toggle
+mode).
+
+### Events
+
+`talos:change` `{ revealed }` on every change from the button; bubbles and is
+composed. The copy button in the stage fires its own `talos:done`.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-private"; // this element
+import "@j_shelfwood/talos-ui/wc";               // or every element
+```

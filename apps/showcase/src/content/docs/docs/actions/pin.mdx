@@ -1,0 +1,75 @@
+---
+title: Pin
+workbench: talos-pin
+description: A toggle that keeps an item at hand; hollow and tilted when loose, filled and upright when pinned.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-pin"
+  corner="state"
+  base={{ label: "Pin nightly-backup" }}
+  rows={[{ label: "pin", attrs: {} }]}
+  cols={[
+    { label: "loose", attrs: {} },
+    { label: "pinned", attrs: { pinned: true } },
+    { label: "disabled", attrs: { disabled: true } },
+    { label: "pinned, disabled", attrs: { pinned: true, disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-pin"
+  corner="label"
+  base={{ label: "Pin run 4127" }}
+  html="Pin"
+  rows={[{ label: "with slot text", attrs: {} }]}
+  cols={[
+    { label: "loose", attrs: {} },
+    { label: "pinned", attrs: { pinned: true } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-pin>` to keep an item at the top or in a "pinned" set: a job, a
+dashboard, a run under investigation. The state reads in a still frame (fill
+and edge), so nothing is lost under reduced motion; the tilt is only the
+transition.
+
+```html
+<talos-pin name="pinned" value="nightly-backup" label="Pin nightly-backup"></talos-pin>
+<talos-pin pinned>Pinned</talos-pin>  <!-- visible text in the slot -->
+```
+
+It is a toggle button with `aria-pressed`. Its accessible name is `label`,
+else the slot text, else "Pin"; in a list of rows, name each pin after its row.
+
+### Forms
+
+Form-associated: inside a `<form>` it submits `name=value` while pinned (value
+default `on`, as a checkbox) and nothing while loose, resets to the `pinned` it
+had at first connect, and a disabled fieldset disables it. With Livewire,
+`wire:model` binds through the native `change` event.
+
+### Keyboard
+
+Tab reaches it; Enter and Space toggle it.
+
+### Events
+
+`input` and `change` (native, bubbling), then `talos:change`
+`{ pinned, value }` on a user toggle (click, Enter, Space); composed. Setting
+`pinned` from code fires nothing.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-pin"; // this element
+import "@j_shelfwood/talos-ui/wc";           // or every element
+```

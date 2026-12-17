@@ -42,6 +42,13 @@ const hasEvery = Astro.slots.has("every-component");
     <div class="sandbox__scene" data-sandbox-scene>
       <slot />
     </div>
+    {/* The target's server-rendered children, kept for the code pane before the elements upgrade and add their own nodes. */}
+    <script is:inline>
+      (function (scene) {
+        var target = scene.querySelector("[data-sandbox-target]");
+        if (target) scene.dataset.markup = target.innerHTML;
+      })(document.currentScript.previousElementSibling);
+    </script>
     <div class="sandbox__bar">
       {live && (
         <label class="talos-check-row sandbox__feed">
