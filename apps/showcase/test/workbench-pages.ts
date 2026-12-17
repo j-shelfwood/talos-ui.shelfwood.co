@@ -290,7 +290,7 @@ const checks: Check[] = [
   },
 ];
 
-const SHOT = new Set(["/docs/actions/hold/", "/docs/actions/private/", "/docs/actions/toast/", "/docs/lists/bulk-actions/", "/docs/lists/reorder-list/", "/docs/page/sound-toggle/", "/docs/page/icon/"]);
+const SHOT = new Set(["/docs/actions/hold/", "/docs/actions/private/", "/docs/actions/delete/", "/docs/lists/bulk-actions/", "/docs/lists/reorder-list/", "/docs/page/sound-toggle/", "/docs/page/icon/"]);
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 const failures: string[] = [];
