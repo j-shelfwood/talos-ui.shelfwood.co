@@ -138,7 +138,7 @@ function setControl(c: HTMLElement, s: Setting, v: Value) {
     else if (c.type === "range") {
       const special = isSpecial(s, shownValue);
       c.closest(".sb-row")?.toggleAttribute("data-special", special);
-      if (!special && shownValue !== null && document.activeElement !== c) c.value = shownValue;
+      if (!special && document.activeElement !== c) c.value = shownValue ?? "";
       const out = c.parentElement?.querySelector<HTMLOutputElement>("output");
       if (out) out.textContent = special ? "—" : shownValue ?? "—";
       const pct = ((Number(c.value) - Number(c.min)) / (Number(c.max) - Number(c.min) || 1)) * 100;

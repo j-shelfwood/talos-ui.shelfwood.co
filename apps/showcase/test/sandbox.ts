@@ -51,8 +51,11 @@ await gauge.locator(".sandbox__more > summary").click();
 await gauge.locator('[data-setting="max"]').fill("150");
 assert.equal(await target(gauge).getAttribute("max"), "150", "slider writes max");
 assert.deepEqual(await rangeOf(gauge, "warn"), ["0", "150", "1"], "warn's slider follows max");
+await gauge.locator('[data-setting="stale-after"]').fill("100");
 await gauge.locator("[data-sandbox-reset]").click();
 assert.deepEqual(await rangeOf(gauge, "warn"), ["0", "100", "1"], "Reset puts warn's bound back");
+assert.equal(await target(gauge).getAttribute("stale-after"), null);
+assert.equal(await gauge.locator('[data-setting="stale-after"]').inputValue(), "1800", "Reset leaves no stale position on an unset slider");
 
 // --- gauge: change four controls ---------------------------------------------
 await gauge.locator('[data-setting="invert"]').check();
@@ -106,6 +109,7 @@ assert.equal(await target(restored).getAttribute("invert"), null);
 assert.equal(await target(restored).getAttribute("warn"), "70");
 assert.equal(await target(restored).getAttribute("sweep"), null);
 assert.equal(await target(restored).getAttribute("state"), null);
+assert.equal(await restored.locator('[data-setting="sweep"]').inputValue(), "240", "Reset puts the sweep slider back on its default");
 assert.deepEqual(params(restored), {}, "Reset clears the URL");
 
 // --- a control on the fed attribute stops the feed ----------------------------
