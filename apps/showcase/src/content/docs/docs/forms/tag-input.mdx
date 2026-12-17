@@ -1,0 +1,85 @@
+---
+title: Tag input
+workbench: talos-tag-input
+description: Free-entry tags as chips; each tag submits as its own form entry.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-tag-input"
+  corner="state"
+  base={{ label: "Labels", style: "width:16rem" }}
+  rows={[{ label: "labels", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: { placeholder: "Add a label" } },
+    { label: "filled", attrs: { value: "database,eu-west" } },
+    { label: "invalid", attrs: { value: "database", "aria-invalid": "true" } },
+    { label: "disabled", attrs: { value: "database,eu-west", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-tag-input"
+  corner="tags"
+  base={{ label: "Labels", style: "width:20rem" }}
+  rows={[
+    { label: "one", attrs: { value: "sev1" } },
+    { label: "several", attrs: { value: "database,eu-west,replica,sev2,on-call" } },
+    { label: "at max 3", attrs: { value: "api,web,worker", max: "3" } },
+  ]}
+  cols={[{ label: "tags", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-tag-input>` is for a short open list the person makes up: labels on
+an incident, hostnames, recipients. Text typed into the field becomes a tag
+on Enter, a comma or blur; a paste splits on commas and new lines. Tags show
+as chips before the text, and a repeated tag is ignored. For a choice from a
+known list, use a [combobox](/docs/forms/combobox/) instead.
+
+```html
+<form>
+  <talos-tag-input name="labels" label="Labels" value="database,eu-west" placeholder="Add a label"></talos-tag-input>
+</form>
+```
+
+### Keyboard
+
+| Key | Does |
+| --- | --- |
+| Enter / comma | adds the typed text |
+| Backspace (empty field) | removes the last tag |
+| Left (start of field) | moves onto the chips |
+| Left / Right (on a chip) | move between chips and back to the field |
+| Backspace / Delete (on a chip) | removes it |
+
+Each chip's remove button also removes it by click. Additions and removals
+are announced through a polite status (`added-label`, `removed-label`).
+
+### Form value
+
+One form entry per tag, under the same name: `labels=database`,
+`labels=eu-west`. Read them with `formData.getAll("labels")`; PHP and Laravel
+want `name="labels[]"`. No tags submits nothing. The `value` attribute is the
+comma list; `el.value` is the array (set a list or a comma string), and
+`el.addTag(tag)` / `el.removeTag(tag)` change it without events. `max` caps
+the count (1 to 100, default 100).
+
+### Validation
+
+`required` makes no tags invalid (`valueMissing`, message from
+`required-message`, default "Add at least one tag."). The danger edge shows
+once the person changed it or a submit failed; `aria-invalid="true"` draws it
+for a server-side error. `disabled` blocks editing and leaves it out of the
+submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value, added?, removed? }`, on each change by the person.

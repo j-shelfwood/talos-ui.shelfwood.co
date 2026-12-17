@@ -1,0 +1,84 @@
+---
+title: One-time code
+workbench: talos-one-time-code
+description: A code sent to the user, entered in single-character cells, with paste and platform autofill.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-one-time-code"
+  corner="state"
+  base={{ label: "Authenticator code", length: "6" }}
+  rows={[{ label: "code", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: {} },
+    { label: "part", attrs: { value: "482" } },
+    { label: "filled", attrs: { value: "482913" } },
+    { label: "wrong code", attrs: { value: "482913", "aria-invalid": "true" } },
+    { label: "disabled", attrs: { value: "482913", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-one-time-code"
+  corner="length"
+  base={{ label: "Code" }}
+  rows={[
+    { label: "4 numeric", attrs: { length: "4", value: "2741" } },
+    { label: "6 numeric", attrs: { length: "6", value: "274119" } },
+    { label: "8 alphanumeric", attrs: { length: "8", mode: "alphanumeric", value: "K7Q2M9XD" } },
+  ]}
+  cols={[{ label: "filled", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-one-time-code>` is for a short code sent to the person: an SMS or
+mail verification, an authenticator code before a risky action. It shows
+`length` single-character cells (1 to 12, default 6). Typing fills a cell and
+moves on; a paste, or the platform's one-time-code autofill, fills every cell
+from the focused one. The first cell carries `autocomplete="one-time-code"`,
+so iOS and Android offer the code from the message.
+
+```html
+<form>
+  <talos-one-time-code name="code" label="Authenticator code" length="6" required></talos-one-time-code>
+</form>
+```
+
+### Keyboard
+
+| Key | Does |
+| --- | --- |
+| a character | fills the cell and advances |
+| Backspace | clears the cell, or the previous one when empty |
+| Delete | clears in place |
+| Left / Right / Home / End | move between cells |
+
+Characters outside `mode` are dropped: `numeric` (default) takes digits,
+`alphanumeric` takes letters and digits and upper-cases them.
+`el.focus()` focuses the first empty cell.
+
+### Form value
+
+The form submits the code typed so far as one string: `code=482913`. An empty
+code submits nothing.
+
+### Validation
+
+With `required`, an empty code is `valueMissing` and an incomplete one
+`tooShort` (message from `required-message`, default "Enter the full code.").
+A code the server rejected is shown with `aria-invalid="true"`, which marks
+every cell invalid. `disabled` blocks input and leaves it out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value, complete }` on each change by the person, and
+`talos:complete` with `detail = { value }` when the last cell is filled:
+listen to it to submit the code without a button.

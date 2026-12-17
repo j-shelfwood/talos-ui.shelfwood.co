@@ -1,0 +1,19 @@
+---
+/**
+ * Phone number scenario: the on-call contact in an incident report, under
+ * the incident's title. The phone number is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="incident · INC-2041 · db replica lag" submit="File report">
+  <div class="talos-field">
+    <label class="talos-label" for="pn-title">Title</label>
+    <input class="talos-input" id="pn-title" name="title" value="Replica lag on db-03" />
+  </div>
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">On-call contact</span>
+    <talos-phone-number data-sandbox-target name="oncall_phone" label="On-call contact" country="NL" value="+31612345678" required></talos-phone-number>
+    <span class="talos-field__help">Paged first if the incident escalates.</span>
+  </div>
+</FormScene>

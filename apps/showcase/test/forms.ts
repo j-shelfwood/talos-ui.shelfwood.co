@@ -37,6 +37,54 @@ const CASES: Record<string, Case> = {
     },
     expect: /^replicas=4$/m,
   },
+  "money-input": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator("input").focus();
+      await t.locator("input").press("ArrowUp");
+    },
+    expect: /^monthly_cap=1251$/m,
+  },
+  "phone-number": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator("input").fill("020 794 6000");
+      await t.locator("input").press("Enter");
+    },
+    expect: /^oncall_phone=\+31207946000$/m,
+  },
+  "password-field": {
+    toggle: "strength",
+    act: async (t) => {
+      await t.locator("input").fill("Correct-Horse-9");
+    },
+    expect: /^password=Correct-Horse-9$/m,
+  },
+  "one-time-code": {
+    toggle: "disabled",
+    act: async (t, page) => {
+      await t.locator("input").first().click();
+      await page.keyboard.type("482913");
+    },
+    expect: /^code=482913$/m,
+  },
+  "tag-input": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part="input"]').fill("sev1");
+      await t.locator('[part="input"]').press("Enter");
+    },
+    expect: /^labels=database\nlabels=eu-west\nlabels=sev1$/m,
+  },
+  "edit-in-place": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part="display"]').click();
+      await t.locator('[part="input"]').fill("Patch Tuesday");
+      await t.locator('[part="input"]').press("Enter");
+    },
+    expect: /^title=Patch Tuesday$/m,
+  },
 };
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -74,13 +122,14 @@ for (const [slug, c] of Object.entries(CASES)) {
 
     const toggle = page.locator(`[data-sandbox-panel] [data-setting="${c.toggle}"]`);
     if (!(await toggle.isVisible())) await page.locator(".sandbox__more > summary").click();
-    await toggle.check();
-    assert.equal(await target.getAttribute(c.toggle), "", `the ${c.toggle} switch writes its attribute`);
-    assert.ok((await page.locator("[data-sandbox-code]").textContent())!.includes(` ${c.toggle}`), "the code pane shows it");
+    const was = await target.evaluate((el, a) => el.hasAttribute(a), c.toggle);
+    await toggle.setChecked(!was);
+    assert.equal(await target.evaluate((el, a) => el.hasAttribute(a), c.toggle), !was, `the ${c.toggle} switch writes its attribute`);
+    assert.equal((await page.locator("[data-sandbox-code]").textContent())!.includes(` ${c.toggle}`), !was, "the code pane follows it");
 
     if (SHOTS && SHOT_PAGES.includes(slug)) {
       mkdirSync(SHOTS, { recursive: true });
-      await toggle.uncheck();
+      await toggle.setChecked(was);
       await page.locator("[data-sandbox]").screenshot({ path: `${SHOTS}/${slug}-1280.png` });
       await page.setViewportSize({ width: 430, height: 932 });
       await page.waitForTimeout(150);

@@ -1,0 +1,19 @@
+---
+/**
+ * Tag input scenario: the labels on an incident report, under its title.
+ * The tag input is the workbench target; each tag is its own form entry.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="incident · INC-2041 · db replica lag" submit="File report">
+  <div class="talos-field">
+    <label class="talos-label" for="ti-title">Title</label>
+    <input class="talos-input" id="ti-title" name="title" value="Replica lag on db-03" />
+  </div>
+  <div class="talos-field">
+    <span class="talos-label">Labels</span>
+    <talos-tag-input data-sandbox-target name="labels" label="Labels" value="database,eu-west" placeholder="Add a label"></talos-tag-input>
+    <span class="talos-field__help">Enter or a comma adds a label.</span>
+  </div>
+</FormScene>
