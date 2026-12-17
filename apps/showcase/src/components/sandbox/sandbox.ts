@@ -1,13 +1,12 @@
 /**
- * The workbench's client side. One `[data-sandbox]` root per page: its controls
- * write settings onto the live element in the stage (talos elements react to
+ * The workbench's client side. A binding (`bindWorkbench`) ties controls to a
+ * live element: its controls write settings onto the element (talos elements react to
  * attribute writes, so nothing re-renders), and every change refreshes the code
  * pane and the URL. The live element is the only state: controls, code and URL
  * are read back from it, so the live feed and the controls never disagree.
  *
- * The attributes the live feed writes are learned from the element itself:
- * every attribute write the sandbox did not make is the feed's. A control on
- * one of them stops the feed, and the URL leaves them out while it runs.
+ * The workbench page adds the code pane and the URL; a gallery card uses the
+ * binding alone. While the feed runs the URL leaves its attributes out.
  */
 import type { Bound, Setting } from "./schema";
 import { driveLive } from "../live-driver";
@@ -26,7 +25,7 @@ export const NONE = "-";
 /** The special-value toggle's option for "a number" on a `number | "auto"` setting. */
 export const NUMERIC = "#";
 
-type Value = string | null;
+export type Value = string | null;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -159,12 +158,39 @@ function bound(el: HTMLElement, b: Bound): number {
   return Number.isFinite(live) ? live : b.fallback ?? NaN;
 }
 
-export function mountSandbox(root: HTMLElement) {
-  const cfg: SandboxConfig = JSON.parse(root.querySelector("[data-sandbox-config]")!.textContent!);
-  const target = root.querySelector<HTMLElement>("[data-sandbox-target]")!;
-  const scene = root.querySelector<HTMLElement>("[data-sandbox-scene]")!;
-  const code = root.querySelector<HTMLElement>("[data-sandbox-code]")!;
-  const copyLink = root.querySelector<HTMLElement>("[data-sandbox-link]");
+/** The live binding of one element and its controls; see `bindWorkbench`. */
+export interface Binding {
+  /** Read the element back into the controls (and run `onRender`). */
+  render(): void;
+  /** Every setting back to the element's starting markup; the feed back to `cfg.live`. */
+  reset(): void;
+  /** Start or stop the live-driver feed. */
+  setFeed(on: boolean): void;
+  /** Whether the live feed runs. */
+  feedOn(): boolean;
+  /** Write one setting without counting it as the feed's (no render). */
+  write(s: Setting, v: Value): void;
+  /** Whether the feed writes this setting's attribute. */
+  isFed(s: Setting): boolean;
+  /** Each setting's value in the starting markup. */
+  baseline: Map<string, Value>;
+}
+
+/**
+ * Binds the controls under `root` (`[data-setting]`) to `target`: a control
+ * writes its setting onto the element, any change of the element is read back
+ * into the controls, and the live feed runs on `scene`. The attributes the feed
+ * writes are learned from the element itself: every attribute write the binding
+ * did not make is the feed's, and a control on one of them stops the feed.
+ * The workbench page and the gallery cards both mount through this.
+ */
+export function bindWorkbench(
+  root: HTMLElement,
+  target: HTMLElement,
+  scene: HTMLElement,
+  cfg: SandboxConfig,
+  onRender: () => void = () => {},
+): Binding {
   const feedSwitch = root.querySelector<HTMLInputElement>("[data-sandbox-feed]");
   const byName = new Map(cfg.settings.map((s) => [s.name, s]));
   const controls = [...root.querySelectorAll<HTMLElement>("[data-setting]")];
@@ -174,7 +200,7 @@ export function mountSandbox(root: HTMLElement) {
   let stopFeed: (() => void) | null = null;
   let syncing = false;
 
-  // Every attribute write the sandbox did not make is the feed's.
+  // Every attribute write the binding did not make is the feed's.
   const observer = new MutationObserver((records) => {
     learn(records);
     if (!syncing) render();
@@ -225,17 +251,7 @@ export function mountSandbox(root: HTMLElement) {
       if (s) setControl(c, s, read(target, s));
     }
     syncing = false;
-    code.innerHTML = highlight(serialise(target, cfg));
-    const params = new URLSearchParams();
-    for (const s of cfg.settings) {
-      if (feedOn() && isFed(s)) continue;
-      const v = read(target, s);
-      if (v !== baseline.get(s.name)) params.set(s.name, toParam(s, v));
-    }
-    const qs = params.toString();
-    const url = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
-    if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, "", url);
-    copyLink?.setAttribute("value", new URL(url, location.href).href);
+    onRender();
   };
 
   const apply = (s: Setting, v: Value) => {
@@ -270,14 +286,14 @@ export function mountSandbox(root: HTMLElement) {
     if (c.localName.startsWith("talos-")) c.addEventListener("talos:change", onChange);
   }
 
-  root.querySelector("[data-sandbox-reset]")?.addEventListener("click", () => {
+  const reset = () => {
     setFeed(false);
     own(() => {
       for (const s of cfg.settings) write(target, s, baseline.get(s.name) ?? null);
     });
     setFeed(cfg.live);
     render();
-  });
+  };
   feedSwitch?.addEventListener("change", () => {
     setFeed(feedSwitch.checked);
     render();
@@ -288,19 +304,52 @@ export function mountSandbox(root: HTMLElement) {
     attributeFilter: cfg.settings.flatMap((s) => (s.writtenAs.kind === "attribute" ? [s.writtenAs.attr] : [])),
   });
 
-  // The feed seeds its first frame at once, which names the fed attributes;
-  // settings in the URL then win over it and over the scene's starting markup.
+  // The feed seeds its first frame at once, which names the fed attributes.
   setFeed(cfg.live);
   learn(observer.takeRecords());
+  return { render, reset, setFeed, feedOn, isFed, baseline, write: (s, v) => own(() => write(target, s, v)) };
+}
+
+/**
+ * The workbench page: the binding plus the code pane, the URL (non-default
+ * settings only; settings in the URL win over the feed and the scene's
+ * starting markup), copy link, Reset and the phone sheet.
+ */
+export function mountSandbox(root: HTMLElement) {
+  const cfg: SandboxConfig = JSON.parse(root.querySelector("[data-sandbox-config]")!.textContent!);
+  const target = root.querySelector<HTMLElement>("[data-sandbox-target]")!;
+  const scene = root.querySelector<HTMLElement>("[data-sandbox-scene]")!;
+  const code = root.querySelector<HTMLElement>("[data-sandbox-code]")!;
+  const copyLink = root.querySelector<HTMLElement>("[data-sandbox-link]");
+  const byName = new Map(cfg.settings.map((s) => [s.name, s]));
+  let b: Binding | null = null;
+
+  const onRender = () => {
+    if (!b) return;
+    code.innerHTML = highlight(serialise(target, cfg));
+    const params = new URLSearchParams();
+    for (const s of cfg.settings) {
+      if (b.feedOn() && b.isFed(s)) continue;
+      const v = read(target, s);
+      if (v !== b.baseline.get(s.name)) params.set(s.name, toParam(s, v));
+    }
+    const qs = params.toString();
+    const url = `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`;
+    if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, "", url);
+    copyLink?.setAttribute("value", new URL(url, location.href).href);
+  };
+  b = bindWorkbench(root, target, scene, cfg, onRender);
+  const binding = b;
+
+  root.querySelector("[data-sandbox-reset]")?.addEventListener("click", () => binding.reset());
+
   const fromUrl = [...new URLSearchParams(location.search)].flatMap(([name, p]) => {
     const s = byName.get(name);
     return s ? [[s, fromParam(s, p)] as const] : [];
   });
-  if (fromUrl.some(([s]) => isFed(s))) setFeed(false);
-  own(() => {
-    for (const [s, v] of fromUrl) write(target, s, v);
-  });
-  render();
+  if (fromUrl.some(([s]) => binding.isFed(s))) binding.setFeed(false);
+  for (const [s, v] of fromUrl) binding.write(s, v);
+  binding.render();
   setupSheet(root);
 }
 
