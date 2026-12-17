@@ -8,7 +8,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="logs · api-gateway · live" events={["click"]} log=".scene__notice">
+<Scene card={Astro.props.card} title="logs · api-gateway · live" events={["click"]} log=".scene__notice">
   <div class="scene__notice">
     <talos-icon data-sandbox-target name="bell" size="40" label="Alerts"></talos-icon>
     <div class="scene__copy">

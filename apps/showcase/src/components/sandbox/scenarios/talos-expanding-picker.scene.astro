@@ -14,7 +14,7 @@ const options = [
 ];
 ---
 
-<FormScene title="deploy · 4f2c1 → production" submit="Start deploy">
+<FormScene card={Astro.props.card} title="deploy · 4f2c1 → production" submit="Start deploy">
   <div class="talos-field">
     <span class="talos-label talos-label--required">Rollout strategy</span>
     <talos-expanding-picker data-sandbox-target name="strategy" label="Rollout strategy" value="rolling" required>

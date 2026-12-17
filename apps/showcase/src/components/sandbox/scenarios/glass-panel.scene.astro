@@ -1,8 +1,7 @@
 ---
 /**
- * Glass panel scenario: a service card on an ops dashboard, beside a second
- * card that links to its runbook (the interactive variant). The first card is
- * the workbench target.
+ * Glass panel scenario: one service card on an ops dashboard, its health and
+ * last deploy inside. The panel is the workbench target.
  */
 ---
 
@@ -12,15 +11,9 @@
       <span class="talos-eyebrow">Service</span>
       <h3 class="scene__title">billing-api</h3>
       <p class="scene__meta">3 of 3 replicas healthy · deploy 4f2c1, 2 hours ago</p>
+      <span class="talos-badge talos-badge--nominal talos-badge--dot scene__state">Live</span>
     </div>
   </div>
-  <a class="glass-panel interactive-panel" href="#runbook">
-    <div class="glass-panel-content talos-pad">
-      <span class="talos-eyebrow">Runbook</span>
-      <h3 class="scene__title">Failover to eu-central-1</h3>
-      <p class="scene__meta">Hover: the panel lifts, the edge brightens.</p>
-    </div>
-  </a>
 </talos-sheen>
 
 <style>
@@ -33,8 +26,11 @@
     margin: 0.5rem 0 0.25rem;
     font-weight: 300;
   }
+  .scene__state {
+    width: fit-content;
+  }
   .scene__meta {
-    margin: 0;
+    margin: 0 0 0.75rem;
     font-size: var(--talos-text-sm);
     color: var(--talos-text-secondary);
   }

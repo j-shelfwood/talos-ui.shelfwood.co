@@ -1,16 +1,15 @@
 ---
 /**
- * Switch scenario: the operational toggles of one service, applied at once.
- * "Maintenance mode" is the workbench target.
+ * Switch scenario: maintenance mode of one service, with the banner text its
+ * users see while it is on. The switch is the workbench target.
  */
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="service · billing-api" submit="Apply">
-  <fieldset class="talos-fieldset">
-    <legend>Operations</legend>
-    <label class="talos-check-row"><input class="talos-switch" type="checkbox" data-sandbox-target name="maintenance" value="on" /> Maintenance mode</label>
-    <label class="talos-check-row"><input class="talos-switch" type="checkbox" name="autoscale" value="on" checked /> Autoscaling</label>
-    <label class="talos-check-row"><input class="talos-switch" type="checkbox" name="debug_logs" value="on" /> Debug logging</label>
-  </fieldset>
+<FormScene card={Astro.props.card} title="service · billing-api" submit="Apply">
+  <label class="talos-check-row"><input class="talos-switch" type="checkbox" data-sandbox-target name="maintenance" value="on" /> Maintenance mode</label>
+  <div class="talos-field">
+    <label class="talos-label" for="sw-banner">Banner</label>
+    <input class="talos-input" id="sw-banner" name="banner" value="Billing is read-only until 14:00 CET." />
+  </div>
 </FormScene>

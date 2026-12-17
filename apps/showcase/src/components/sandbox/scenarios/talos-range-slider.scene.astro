@@ -7,7 +7,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="deploy settings · api-gateway" submit="Save settings">
+<FormScene card={Astro.props.card} title="deploy settings · api-gateway" submit="Save settings">
   <div class="talos-field">
     <label class="talos-label" for="rs-service">Service</label>
     <input class="talos-input" id="rs-service" name="service" value="api-gateway" readonly />

@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="runs · 17 december" events={["talos:change"]} width="38rem">
+<Scene card={Astro.props.card} title="runs · 17 december" events={["talos:change"]} width="38rem">
   <talos-filter-toolbar data-sandbox-target name="status" label="Filter runs by status">
     <div class="talos-toolbar">
       <button type="button" class="talos-chip" data-filter="failed" aria-pressed="true"><span class="talos-chip__title">Failed</span><span class="talos-chip__meta">2</span></button>

@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="hosts · register" submit="Register host">
+<FormScene card={Astro.props.card} title="hosts · register" submit="Register host">
   <div class="talos-field">
     <label class="talos-label talos-label--required" for="in-host">Hostname</label>
     <input class="talos-input" data-sandbox-target id="in-host" name="hostname" value="atlas-01" placeholder="atlas-01" required />

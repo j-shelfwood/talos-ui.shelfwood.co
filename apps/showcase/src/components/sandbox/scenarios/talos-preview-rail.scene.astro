@@ -18,7 +18,7 @@ import { PASSES } from "./data/passes";
     ))}
   </talos-carousel>
   <talos-preview-rail data-sandbox-target for="rail-pass" label="Jump to frame"></talos-preview-rail>
-  <EventLog target="talos-preview-rail[data-sandbox-target]" events={["talos:select", "talos:hover"]} />
+  {!Astro.props.card && <EventLog target="talos-preview-rail[data-sandbox-target]" events={["talos:select", "talos:hover"]} />}
 </ChartWindow>
 
 <style>

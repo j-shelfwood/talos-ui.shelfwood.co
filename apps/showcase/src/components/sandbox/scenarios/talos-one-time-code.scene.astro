@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="deploy · 4f2c1 → production" submit="Confirm deploy">
+<FormScene card={Astro.props.card} title="deploy · 4f2c1 → production" submit="Confirm deploy">
   <p class="otc-text">Enter the 6-digit code from your authenticator app to roll 4f2c1 out to 12 hosts.</p>
   <div class="talos-field">
     <span class="talos-label talos-label--required">Authenticator code</span>

@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="deploy · 4f2c1 → production" events={["talos:confirm", "talos:cancel"]}>
+<Scene card={Astro.props.card} title="deploy · 4f2c1 → production" events={["talos:confirm", "talos:cancel"]}>
   <p class="scene__text">
     Rolls 4f2c1 out to 12 hosts in eu-west, four at a time. The previous release
     keeps serving until each health check passes.

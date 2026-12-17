@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="runs board · failed" events={["talos:select", "talos:open", "talos:close"]}>
+<Scene card={Astro.props.card} title="runs board · failed" events={["talos:select", "talos:open", "talos:close"]}>
   <talos-context-menu data-sandbox-target>
     <article class="glass-panel scene__card" tabindex="0" aria-label="Run 4127, nightly-backup, failed">
       <span class="talos-eyebrow">run 4127 · nightly-backup</span>

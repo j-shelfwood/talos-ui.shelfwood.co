@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="maintenance window · MW-118" submit="Schedule window">
+<FormScene card={Astro.props.card} title="maintenance window · MW-118" submit="Schedule window">
   <div class="talos-field">
     <label class="talos-label" for="wp-name">Window</label>
     <input class="talos-input" id="wp-name" name="window" value="Kernel patch round" />

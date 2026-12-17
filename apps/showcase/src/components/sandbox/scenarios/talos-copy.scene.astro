@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="atlas-api · settings · deploy keys" events={["talos:action", "talos:done", "talos:failed"]}>
+<Scene card={Astro.props.card} title="atlas-api · settings · deploy keys" events={["talos:action", "talos:done", "talos:failed"]}>
   <p class="scene__text">Used by CI to push release tags. Created 2 Dec by ci-bot, last used 14 minutes ago.</p>
   <talos-private mode="toggle" class="scene__row">
     <code id="deploy-key" class="talos-private__value scene__mono">tk_live_7Fq2Lx9mWc4RbN8vZ3pK</code>

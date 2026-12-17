@@ -8,7 +8,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="atlas-api · billing & keys" events={["talos:change", "talos:done"]} log="talos-private, talos-copy">
+<Scene card={Astro.props.card} title="atlas-api · billing & keys" events={["talos:change", "talos:done"]} log="talos-private, talos-copy">
   <talos-private data-sandbox-target class="scene__private">
     <div class="scene__field">
       <span class="talos-eyebrow">live API key</span>

@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="runs · nightly-backup" events={["talos:delete", "talos:undo", "talos:commit"]}>
+<Scene card={Astro.props.card} title="runs · nightly-backup" events={["talos:delete", "talos:undo", "talos:commit"]}>
   <ul class="talos-list talos-list--divided">
     <li class="talos-list-row" data-delete-row>
       <span class="talos-list-row__body">

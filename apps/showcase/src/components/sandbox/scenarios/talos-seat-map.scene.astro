@@ -9,7 +9,7 @@ import FormScene from "../FormScene.astro";
 import EventLog from "../../EventLog.astro";
 ---
 
-<FormScene title="launch viewing · Ariane 6 VA267 · auditorium" submit="Book seats">
+<FormScene card={Astro.props.card} title="launch viewing · Ariane 6 VA267 · auditorium" submit="Book seats">
   <div class="talos-field">
     <label class="talos-label" for="sm-party">Booking name</label>
     <input class="talos-input" id="sm-party" name="party" value="Ground segment team" />
@@ -19,5 +19,5 @@ import EventLog from "../../EventLog.astro";
     <talos-seat-map data-sandbox-target name="seats" rows="6" cols="8" aisles="4" taken="A1 A2 A5 A6 B3 B4 C8 D1" value="C4 C5" max="4" label="Auditorium" front="Screen" required></talos-seat-map>
     <span class="talos-field__help">Up to four seats. Arrow keys move, Space takes or releases a seat.</span>
   </div>
-  <EventLog target="talos-seat-map[data-sandbox-target]" events={["change", "talos:change"]} />
+  {!Astro.props.card && <EventLog target="talos-seat-map[data-sandbox-target]" events={["change", "talos:change"]} />}
 </FormScene>

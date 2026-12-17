@@ -23,7 +23,7 @@ import EventLog from "../../EventLog.astro";
       <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-toast-send>Send toast</button>
     </div>
   </ChartWindow>
-  <EventLog target=".talos-toast" events={["talos:open", "talos:close"]} />
+  {!Astro.props.card && <EventLog target=".talos-toast" events={["talos:open", "talos:close"]} />}
 </div>
 
 <script>

@@ -7,7 +7,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="change request · CR-311 · kernel patch round" submit="Approve change">
+<FormScene card={Astro.props.card} title="change request · CR-311 · kernel patch round" submit="Approve change">
   <div class="talos-field">
     <label class="talos-label" for="sp-approver">Approver</label>
     <input class="talos-input" id="sp-approver" name="approver" value="Ops lead, eu-west" />

@@ -9,7 +9,7 @@ import FormScene from "../FormScene.astro";
 import EventLog from "../../EventLog.astro";
 ---
 
-<FormScene title="imagery QA · NOAA-19 · frame 04:12" submit="Save review">
+<FormScene card={Astro.props.card} title="imagery QA · NOAA-19 · frame 04:12" submit="Save review">
   <div class="talos-field">
     <label class="talos-label" for="ba-frame">Frame</label>
     <input class="talos-input" id="ba-frame" name="frame" value="noaa19-20261217-0412" readonly />
@@ -22,5 +22,5 @@ import EventLog from "../../EventLog.astro";
     </talos-before-after>
     <span class="talos-field__help">Drag the divider, or focus it and use the arrow keys.</span>
   </div>
-  <EventLog target="talos-before-after[data-sandbox-target]" events={["change", "talos:change"]} />
+  {!Astro.props.card && <EventLog target="talos-before-after[data-sandbox-target]" events={["change", "talos:change"]} />}
 </FormScene>

@@ -9,7 +9,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="runbook · restore from cold store" events={["talos:select"]}>
+<Scene card={Astro.props.card} title="runbook · restore from cold store" events={["talos:select"]}>
   <p class="scene__text">
     Scroll the page a little: the button appears in the bottom-right corner once the page is 120px down,
     and a press brings you and the keyboard focus back to the top of the content.

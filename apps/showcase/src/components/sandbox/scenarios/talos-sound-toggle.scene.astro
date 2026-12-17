@@ -10,7 +10,7 @@ import Scene from "./Scene.astro";
 const cues = ["click", "select", "open", "close", "send", "notification", "success", "warning", "error", "delete", "toggle-on", "hold-finish"];
 ---
 
-<Scene title="console · interface sounds" events={["talos:change"]} width="36rem">
+<Scene card={Astro.props.card} title="console · interface sounds" events={["talos:change"]} width="36rem">
   <div class="scene__row">
     <talos-sound-toggle data-sandbox-target label="Interface sounds"></talos-sound-toggle>
     <span class="scene__text" data-sound-state>Sound is off: the cues below play nothing.</span>

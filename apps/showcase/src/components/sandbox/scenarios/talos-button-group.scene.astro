@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="runs · 600 in december" events={["click"]} log=".talos-button-group">
+<Scene card={Astro.props.card} title="runs · 600 in december" events={["click"]} log=".talos-button-group">
   <div class="scene__row">
     <div class="talos-button-group" role="group" aria-label="View" data-sandbox-target>
       <button type="button" class="talos-button talos-button--secondary talos-button--sm" aria-pressed="true">List</button>

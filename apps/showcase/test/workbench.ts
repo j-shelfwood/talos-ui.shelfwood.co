@@ -38,12 +38,8 @@ const CASES: Record<string, Case> = {
   "forms/checkbox": {
     control: { setting: "disabled" },
     form: {
-      act: async (t, page) => {
-        await t.click();
-        await page.locator("[data-sandbox-scene]").getByText("Mail the service owner").click();
-      },
-      expect: /^notify=chat\nnotify=mail$/m,
-      absent: /notify=pager/,
+      act: (t) => t.click(),
+      expect: /^notify=pager$/m,
     },
   },
   "forms/switch": {

@@ -19,8 +19,8 @@ export default {
       scene: `<ul class="talos-list talos-list--divided" style="width:280px"><li class="talos-list-row"><span class="talos-list-row__body"><span class="talos-list-row__title">nightly-backfill</span><span class="talos-list-row__meta">4m ago · atlas-01</span></span><span class="talos-list-row__trail"><span class="talos-badge talos-badge--nominal">ok</span></span></li><li class="talos-list-row"><span class="talos-list-row__body"><span class="talos-list-row__title">reindex</span><span class="talos-list-row__meta">12m ago · atlas-02</span></span><span class="talos-list-row__trail"><span class="talos-badge talos-badge--critical">failed</span></span></li></ul>`,
     },
     ".talos-task": {
-      purpose: "A task list on native checkboxes, with a remaining count.",
-      scene: `<div class="talos-task-list" style="width:260px"><label class="talos-task"><input type="checkbox" class="talos-checkbox" checked> Rotate certificates</label><label class="talos-task"><input type="checkbox" class="talos-checkbox"> Drain atlas-02</label><label class="talos-task"><input type="checkbox" class="talos-checkbox"> Patch kernel</label></div>`,
+      purpose: "A checklist step on a native checkbox that reads done once checked; a task list counts the open ones.",
+      scene: `<div style="display:grid;gap:0.75rem;width:260px"><span class="talos-eyebrow">Incident 311 · next step</span><label class="talos-task"><input type="checkbox" class="talos-checkbox"> Rotate the cold-store write key</label><a class="talos-button talos-button--ghost talos-button--sm" href="#runbook">Open runbook</a></div>`,
     },
     ".talos-chip": {
       purpose: "A compact reference to one thing: a run, a PR, a person, a host.",

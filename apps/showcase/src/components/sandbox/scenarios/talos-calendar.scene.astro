@@ -6,7 +6,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="release calendar · Q1 freeze" submit="Schedule freeze">
+<FormScene card={Astro.props.card} title="release calendar · Q1 freeze" submit="Schedule freeze">
   <div class="talos-field">
     <span class="talos-label talos-label--required">Freeze starts</span>
     <talos-calendar data-sandbox-target name="freeze_start" label="Freeze starts" value="2027-01-11" min="2027-01-04" max="2027-03-31" locale="en-GB" weekdays-only required></talos-calendar>

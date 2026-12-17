@@ -8,7 +8,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="run 4127 · nightly-backup" events={["click"]} log="[role='tablist']">
+<Scene card={Astro.props.card} title="run 4127 · nightly-backup" events={["click"]} log="[role='tablist']">
   <talos-highlight data-sandbox-target>
     <nav class="talos-tabs" role="tablist" aria-label="Run 4127">
       <button type="button" role="tab" class="talos-tab" aria-selected="true">Summary</button>

@@ -24,7 +24,7 @@ const first = PASSES[1];
       </span>
     </div>
   </div>
-  <EventLog target="talos-picture[data-sandbox-target]" events={["talos:load", "talos:error"]} />
+  {!Astro.props.card && <EventLog target="talos-picture[data-sandbox-target]" events={["talos:load", "talos:error"]} />}
 </ChartWindow>
 
 <script>

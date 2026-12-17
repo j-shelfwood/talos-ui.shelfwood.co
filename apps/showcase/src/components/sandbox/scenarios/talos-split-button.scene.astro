@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="release 4f2c1 · ready" events={["talos:select", "talos:open", "talos:close"]} log=".talos-split-button">
+<Scene card={Astro.props.card} title="release 4f2c1 · ready" events={["talos:select", "talos:open", "talos:close"]} log=".talos-split-button">
   <p class="scene__text">Built 6 minutes ago from main. Tests 412 passed, 0 failed.</p>
   <div class="scene__row scene__end">
     <div class="talos-button-group talos-split-button" role="group" aria-label="Deploy" data-sandbox-target>

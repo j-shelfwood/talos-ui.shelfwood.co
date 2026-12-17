@@ -11,7 +11,7 @@ import EventLog from "../../EventLog.astro";
 <ChartWindow title="pass log · NOAA-19 · 04:12 beacon" width="32rem">
   <p class="audio-scene__entry">Beacon at 137.1 MHz, three bursts, the last one high: the downlink switched to the backup transmitter.</p>
   <talos-audio data-sandbox-target src="/media/downlink-beacon.wav" label="Beacon recording, pass 04:12"></talos-audio>
-  <EventLog target="talos-audio[data-sandbox-target]" events={["talos:change"]} />
+  {!Astro.props.card && <EventLog target="talos-audio[data-sandbox-target]" events={["talos:change"]} />}
 </ChartWindow>
 
 <style>

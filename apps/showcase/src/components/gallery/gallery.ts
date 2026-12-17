@@ -16,7 +16,6 @@ import { driveLive } from "../live-driver";
 import { mountFormScenes } from "../sandbox/form-scene";
 import { initTune, getTune, setTune, TUNE_EVENT } from "../tune/tune";
 import { feed } from "./feeds";
-import "../event-log";
 
 interface CardConfig {
   tag: string | null;

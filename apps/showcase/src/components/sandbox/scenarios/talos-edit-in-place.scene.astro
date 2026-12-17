@@ -7,7 +7,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="maintenance window · MW-118" submit="Save window">
+<FormScene card={Astro.props.card} title="maintenance window · MW-118" submit="Save window">
   <div class="talos-field">
     <span class="talos-label">Window name</span>
     <talos-edit-in-place data-sandbox-target name="title" label="Window name" value="Kernel patch round" required></talos-edit-in-place>

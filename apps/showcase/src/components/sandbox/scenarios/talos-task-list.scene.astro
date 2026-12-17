@@ -7,7 +7,7 @@
 import Scene from "./Scene.astro";
 ---
 
-<Scene title="incident 311 · upload to cold store failing" events={["change"]} log=".talos-task-list">
+<Scene card={Astro.props.card} title="incident 311 · upload to cold store failing" events={["change"]} log=".talos-task-list">
   <div class="talos-task-list" data-sandbox-target>
     <ul class="talos-list talos-list--divided">
       <li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" name="done" value="page" checked /><span class="talos-list-row__title">Page the storage on-call</span></label></li>

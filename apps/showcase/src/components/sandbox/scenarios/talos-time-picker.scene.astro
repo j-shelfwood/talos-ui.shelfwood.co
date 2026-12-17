@@ -7,7 +7,7 @@
 import FormScene from "../FormScene.astro";
 ---
 
-<FormScene title="maintenance window · MW-118" submit="Schedule window">
+<FormScene card={Astro.props.card} title="maintenance window · MW-118" submit="Schedule window">
   <div class="talos-field">
     <label class="talos-label" for="tp-date">Date</label>
     <input class="talos-input" id="tp-date" type="date" name="date" value="2027-01-12" />

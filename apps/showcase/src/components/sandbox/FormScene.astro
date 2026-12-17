@@ -5,15 +5,19 @@
  * what `new FormData(form)` submits. The readout refreshes on every input,
  * change, reset and attribute write inside the form, so a control in the
  * panel and a value typed on the stage both show up in it. Submit stays on
- * the page; the status line names the first invalid control's message.
+ * the page; the status line names the first invalid control's message. A
+ * gallery card renders the form and its submit alone: the readout and the
+ * reset button are workbench aids.
  */
 interface Props {
   /** The window's title bar, e.g. "deploy · api-gateway → production". */
   title: string;
   /** Submit button text. */
   submit?: string;
+  /** Rendered in a gallery card: no readout, no reset button. */
+  card?: boolean;
 }
-const { title, submit = "Submit" } = Astro.props;
+const { title, submit = "Submit", card = false } = Astro.props;
 ---
 
 <section class="talos-window talos-chamfer form-scene" data-form-scene>
@@ -24,15 +28,19 @@ const { title, submit = "Submit" } = Astro.props;
     <form class="form-scene__form" data-form-scene-form>
       <slot />
       <div class="form-scene__actions">
-        <button type="reset" class="talos-button talos-button--ghost talos-button--sm">Reset form</button>
+        {!card && <button type="reset" class="talos-button talos-button--ghost talos-button--sm">Reset form</button>}
         <button type="submit" class="talos-button talos-button--sm">{submit}</button>
       </div>
     </form>
-    <div class="form-scene__value">
-      <span class="talos-eyebrow">Form value</span>
-      <pre class="form-scene__entries" data-form-value aria-live="polite"></pre>
-      <span class="form-scene__status" data-form-status></span>
-    </div>
+    {
+      !card && (
+        <div class="form-scene__value">
+          <span class="talos-eyebrow">Form value</span>
+          <pre class="form-scene__entries" data-form-value aria-live="polite" />
+          <span class="form-scene__status" data-form-status />
+        </div>
+      )
+    }
   </div>
 </section>
 
