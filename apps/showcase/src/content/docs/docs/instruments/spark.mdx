@@ -1,93 +1,56 @@
 ---
 title: Spark
+workbench: talos-spark
 description: A compact inline sparkline whose stroke colour is the band of the current value — colour is the state.
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 
+## States
 
-`<talos-spark>` is a compact inline sparkline — the small sibling of
-`<talos-trend>`. Position and slope carry the shape; the stroke takes the band
-colour of the **current (last)** value, so a glance reads the state without a
-legend. Set the series with the `data` attribute, or stream samples with
-`el.push(value)`.
+<StatesGallery only="talos-spark" />
 
-## Default
+## Variants
 
-<Demo live>
-  <talos-spark data="20 28 24 40 38 52 60 66 72 80" style="width:120px"></talos-spark>
-</Demo>
+<Variants
+  as="talos-spark"
+  corner="area"
+  base={{ warn: "60", crit: "80", style: "width:120px" }}
+  rows={[
+    { label: "line", attrs: {} },
+    { label: "fill", attrs: { fill: true } },
+  ]}
+  cols={[
+    { label: "nominal", attrs: { data: "20 28 24 40 38 44 36 42" } },
+    { label: "warning", attrs: { data: "10 18 22 30 44 58 72" } },
+    { label: "critical", attrs: { data: "10 18 30 50 72 86 92" } },
+    { label: "low is bad", attrs: { data: "90 84 70 55 40 28 18", warn: "40", crit: "20", invert: true } },
+  ]}
+/>
 
-```html
-<talos-spark data="20 28 24 40 38 52 60 66 72 80"></talos-spark>
-```
+## How to use it
 
-`data` is a comma/space-separated list, scaled to the `[min,max]` domain
-(default `0`–`100`). A frozen frame still shows the shape — there is no animation
-to lose. The host is `inline-block`; size it with `--talos-spark-w` /
-`--talos-spark-h` (default `100%` × `16px`).
+`<talos-spark>` is the compact inline sibling of
+[`<talos-trend>`](/docs/instruments/trend/): no caption, no readout, just the
+shape. Position and slope carry the history; the stroke takes the band colour
+of the **current (last)** value, so a glance down a table column reads which
+rows are in trouble without a legend. Use it in table cells and stat cards;
+when the line is the main subject, use the trend.
 
-## Bands — warn & crit on the current value
+The band crosses to warning at `warn` and critical at `crit`; `invert` trips as
+the value falls. Values scale to `min`–`max` (default `0`–`100`). `fill` shades
+the area under the line at 0.1 opacity. The host is `inline-block`; size it with
+`--talos-spark-w` / `--talos-spark-h` (default `100%` × `16px`). It needs at
+least two samples to draw.
 
-<Demo>
-  <talos-spark data="10 18 22 30 44 58 72" warn="60" crit="80" style="width:120px"></talos-spark>
-  <talos-spark data="10 18 30 50 72 86 92" warn="60" crit="80" style="width:120px"></talos-spark>
-</Demo>
+### Data wiring
 
-```html
-<!-- last value 72 ≥ warn 60 → warning -->
-<talos-spark data="10 18 22 30 44 58 72" warn="60" crit="80"></talos-spark>
-<!-- last value 92 ≥ crit 80 → critical -->
-<talos-spark data="10 18 30 50 72 86 92" warn="60" crit="80"></talos-spark>
-```
-
-The band is computed from the last sample only. It crosses to `warning` at
-`warn` and `critical` at `crit` — `--talos-success` / `--talos-warning` /
-`--talos-danger` respectively. Absent thresholds never trip.
-
-## Invert — low = bad
-
-<Demo>
-  <talos-spark data="90 84 70 55 40 28 18" warn="40" crit="20" invert style="width:120px"></talos-spark>
-</Demo>
-
-```html
-<!-- last value 18 ≤ crit 20 → critical -->
-<talos-spark data="90 84 70 55 40 28 18" warn="40" crit="20" invert></talos-spark>
-```
-
-With `invert`, the comparison flips: warning/critical trip when the current
-value **falls** to/below the threshold. Use it for frame rate, battery, signal —
-signals where danger is a value falling.
-
-## Fill
-
-<Demo>
-  <talos-spark data="20 28 24 40 38 52 60 66 72 80" fill style="width:120px"></talos-spark>
-</Demo>
-
-```html
-<talos-spark data="20 28 24 40 38 52 60 66 72 80" fill></talos-spark>
-```
-
-`fill` paints the area under the line in the stroke colour at `0.1` opacity —
-denser presence in a stat cell without changing the read.
-
-## Live stream
+Seed `data` with a comma- or space-separated series, then stream:
 
 ```js
-const el = document.querySelector("talos-spark");
-el.push(74); // append a sample; the oldest is dropped once past `cap` (default 32)
+spark.push(74); // appends a sample; the oldest drops once past `cap` (default 32)
 ```
 
-`push(value)` is the streaming entry point: it appends a sample, trims the
-buffer to `cap`, and re-renders on the next frame. The band recomputes from the
-new last value each push.
-
-## Behaviour
-
-Imperative API: `el.push(value)` — preferred for live streams over re-setting
-`data`. Needs at least two samples to draw.
-
-<ElementApi tag="talos-spark" cssProperties />
+`push()` re-renders on the next frame and recomputes the band from the new last
+value. A frozen frame still shows the shape: there is no animation to lose.

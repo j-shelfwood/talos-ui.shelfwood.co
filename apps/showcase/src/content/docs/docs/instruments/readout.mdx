@@ -1,97 +1,51 @@
 ---
 title: Readout
+workbench: talos-readout
 description: A scramble-decode telemetry value — text resolves from glyph noise when it changes, with optional band tint.
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 
+## States
 
-`<talos-readout>` is a text value that *decodes* when it changes. The resolved
-characters are the value exactly; a change fires a brief left-to-right scramble
-that resolves into the new text — so motion marks the *arrival* of fresh
-telemetry, the way a flipboard or segment display settles. A stable value is
-stable text. The scramble is the one idea: it is the event, not decoration.
+<StatesGallery only="talos-readout" />
 
-## Default
+## Variants
 
-<Demo live>
-  <talos-readout value="atlas-01" label="Node"></talos-readout>
-</Demo>
+<Variants
+  as="talos-readout"
+  corner="bands"
+  base={{ unit: "%", static: true }}
+  rows={[
+    { label: "warn 70 · crit 90", attrs: { warn: "70", crit: "90", label: "saturation" } },
+    { label: "low is bad", attrs: { warn: "40", crit: "20", invert: true, label: "battery" } },
+  ]}
+  cols={[
+    { label: "12", attrs: { value: "12" } },
+    { label: "42", attrs: { value: "42" } },
+    { label: "78", attrs: { value: "78" } },
+    { label: "96", attrs: { value: "96" } },
+  ]}
+/>
 
-```astro
-<talos-readout value="atlas-01" label="Node"></talos-readout>
-```
+## How to use it
 
-`value` is the displayed text exactly. `label` renders an uppercase HUD caption
-above it. Non-numeric values have no band — they render neutral foreground.
+`<talos-readout>` is a value that *decodes* when it changes: a brief
+left-to-right scramble resolves into the new text, so motion marks the
+*arrival* of fresh telemetry, the way a flipboard settles. A stable value is
+stable text, and the resolved characters are the value exactly. Use it for
+figures that update on a cadence (a host's CPU, a build number, a region name);
+for a running total use [`<talos-odometer>`](/docs/instruments/odometer/).
 
-## Unit
+`label` renders the uppercase caption above; `unit` is appended at a smaller,
+muted size and does not scramble. When `value` parses as a number, `warn` and
+`crit` tint the text by band (inclusive-from, as gauge and meter); `invert`
+trips them as the value falls. Text values have no band and render neutral.
 
-<Demo>
-  <talos-readout value="1042" unit="req/s" label="Ingest"></talos-readout>
-</Demo>
+### Data wiring
 
-```astro
-<talos-readout value="1042" unit="req/s" label="Ingest"></talos-readout>
-```
-
-`unit` is appended after the resolved value at a smaller, muted size. It is not
-part of the scramble — only the value decodes.
-
-## Bands — warn & crit
-
-<Demo>
-  <talos-readout value="42" unit="%" label="Saturation" warn="70" crit="90"></talos-readout>
-  <talos-readout value="78" unit="%" label="Saturation" warn="70" crit="90"></talos-readout>
-  <talos-readout value="96" unit="%" label="Saturation" warn="70" crit="90"></talos-readout>
-</Demo>
-
-```astro
-<talos-readout value="42" unit="%" warn="70" crit="90"></talos-readout>
-<talos-readout value="78" unit="%" warn="70" crit="90"></talos-readout>
-<talos-readout value="96" unit="%" warn="70" crit="90"></talos-readout>
-```
-
-When `value` parses as a number, `warn` and `crit` tint the text by band
-(inclusive-from): nominal stays foreground, `warn` paints `--talos-warning`,
-`crit` paints `--talos-danger`. Same threshold convention as gauge and meter.
-
-## Invert — low is bad
-
-<Demo>
-  <talos-readout value="12" unit="%" label="Battery" warn="40" crit="20" invert></talos-readout>
-  <talos-readout value="88" unit="%" label="Battery" warn="40" crit="20" invert></talos-readout>
-</Demo>
-
-```astro
-<talos-readout value="12" unit="%" warn="40" crit="20" invert></talos-readout>
-<talos-readout value="88" unit="%" warn="40" crit="20" invert></talos-readout>
-```
-
-`invert` flips the band so it trips as the value *falls* — for metrics where low
-readings are the alarm (battery, headroom, uptime margin).
-
-## Duration
-
-<Demo>
-  <talos-readout value="0300" label="Fast" duration="200"></talos-readout>
-  <talos-readout value="0800" label="Slow" duration="800"></talos-readout>
-</Demo>
-
-```astro
-<talos-readout value="0300" duration="200"></talos-readout>
-<talos-readout value="0800" duration="800"></talos-readout>
-```
-
-`duration` is the scramble length in ms (default `420`). Under
-`prefers-reduced-motion: reduce` the scramble is skipped entirely and the new
-value snaps in — the meaning is the text, and a static frame is always correct.
-
-## Behaviour
-
-All attributes are reactive — changing `value` fires the decode; writing the
-same value is a no-op (stable value, stable text). Bands apply only when `value`
-parses as a number.
-
-<ElementApi tag="talos-readout" />
+Set `value` on each reading; a change fires the decode, and writing the same
+value is a no-op. `duration` is the scramble length (default 420 ms). Under
+`prefers-reduced-motion` or `static` the new value snaps in: the meaning is the
+text, so a static frame is always correct.
