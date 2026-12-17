@@ -1,0 +1,43 @@
+---
+/**
+ * Table scenario: the CI runs of one repository, sorted newest first, with
+ * duration as a second sortable column, in a scroll box short enough that the
+ * sticky head matters. The table is the workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+
+const runs = [
+  ["#1841", "main", "4m 12s", ["nominal", "passed"]],
+  ["#1840", "fix/retry-backoff", "2m 51s", ["critical", "failed"]],
+  ["#1839", "main", "4m 03s", ["nominal", "passed"]],
+  ["#1838", "feat/canary-gate", "3m 40s", ["warning", "flaky"]],
+  ["#1837", "main", "18m 22s", ["nominal", "passed"]],
+  ["#1836", "chore/bump-node", "2m 47s", ["nominal", "passed"]],
+  ["#1835", "main", "4m 19s", ["info", "running"]],
+] as const;
+---
+
+<ChartWindow title="ci · api-gateway · runs" width="34rem">
+  <div class="talos-table-wrap talos-table-wrap--scroll" style="--talos-table-max-h:15rem">
+    <table class="talos-table talos-table--sticky" data-sandbox-target>
+      <thead>
+        <tr>
+          <th aria-sort="descending"><button type="button" class="talos-table__sort">Run</button></th>
+          <th>Branch</th>
+          <th class="talos-table__num"><button type="button" class="talos-table__sort">Duration</button></th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {runs.map(([id, branch, took, [tone, result]]) => (
+          <tr>
+            <td>{id}</td>
+            <td>{branch}</td>
+            <td class="talos-table__num">{took}</td>
+            <td><span class={`talos-badge talos-badge--sm talos-badge--${tone}`}>{result}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</ChartWindow>

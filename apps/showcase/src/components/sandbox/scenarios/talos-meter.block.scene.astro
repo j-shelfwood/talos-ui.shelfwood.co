@@ -1,0 +1,60 @@
+---
+/**
+ * Meter scenario: disk usage per volume on a database host. The data volume
+ * is the workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+
+const volumes = [
+  ["/", 41, "nominal", "16 of 40 GB"],
+  ["/var/lib/postgresql", 78, "warning", "390 of 500 GB"],
+  ["/var/log", 23, "", "2.3 of 10 GB"],
+] as const;
+---
+
+<ChartWindow title="db-02 · eu-west · volumes" width="32rem">
+  <div class="meter-scene">
+    {volumes.map(([mount, value, band, used]) => (
+      <div class="meter-scene__row">
+        <span class="meter-scene__mount">{mount}</span>
+        <span class="meter-scene__used">{used}</span>
+        <div
+          class={band ? `talos-meter talos-meter--${band}` : "talos-meter"}
+          style={`--talos-value:${value}`}
+          role="meter"
+          aria-label={`${mount} used`}
+          aria-valuenow={value}
+          aria-valuemin="0"
+          aria-valuemax="100"
+          data-sandbox-target={mount === "/var/lib/postgresql" ? "" : undefined}
+        >
+          <div class="talos-meter__fill"></div>
+        </div>
+      </div>
+    ))}
+  </div>
+</ChartWindow>
+
+<style>
+  .meter-scene {
+    display: grid;
+    gap: 1rem;
+  }
+  .meter-scene__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem 1rem;
+  }
+  .meter-scene__mount {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+  }
+  .meter-scene__used {
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .meter-scene__row :global(.talos-meter) {
+    grid-column: 1 / -1;
+  }
+</style>

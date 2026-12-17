@@ -30,21 +30,12 @@ import Variants from "../../../../components/sandbox/Variants.astro";
   corner="parts"
   base={{ class: "talos-toast talos-toast--info", style: "width:18rem" }}
   rows={[
-    { label: "title only", attrs: {} },
+    { label: "title only", html: '<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Build queued</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "title + body", html: '<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Build queued</div><div class="talos-toast__body">#482 waits on the test gate.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "with action", html: '<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Run archived</div><div class="talos-toast__actions"><button type="button" class="talos-button talos-button--xs talos-button--secondary talos-toast__action">Undo</button></div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "not dismissible", html: '<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Migrating</div><div class="talos-toast__body">Stays until the job ends.</div>' },
   ]}
   cols={[{ label: "", attrs: {} }]}
-  html='<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Build queued</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>'
-/>
-
-<Variants
-  as="div"
-  corner="parts"
-  base={{ class: "talos-toast talos-toast--nominal", style: "width:18rem" }}
-  rows={[
-    { label: "with action", attrs: {} },
-  ]}
-  cols={[{ label: "", attrs: {} }]}
-  html='<span class="talos-toast__icon" aria-hidden="true">✓</span><div class="talos-toast__title">Run archived</div><div class="talos-toast__actions"><button type="button" class="talos-button talos-button--xs talos-button--secondary talos-toast__action">Undo</button></div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>'
 />
 
 ## How to use it

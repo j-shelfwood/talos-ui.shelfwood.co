@@ -12,17 +12,11 @@ import Variants from "../../../../components/sandbox/Variants.astro";
   as="div"
   corner="content"
   base={{ class: "talos-empty", style: "width:18rem" }}
-  html='<span class="talos-empty__icon" aria-hidden="true">◇</span><div class="talos-empty__title">No results</div>'
-  rows={[{ label: "icon + title", attrs: {} }]}
-  cols={[{ label: "", attrs: {} }]}
-/>
-
-<Variants
-  as="div"
-  corner="content"
-  base={{ class: "talos-empty", style: "width:18rem" }}
-  html='<span class="talos-empty__icon" aria-hidden="true">◇</span><div class="talos-empty__title">No deployments</div><div class="talos-empty__body">Nothing has shipped to this environment yet.</div><div class="talos-empty__actions"><button type="button" class="talos-button talos-button--ghost talos-button--sm">Trigger build</button></div>'
-  rows={[{ label: "with next step", attrs: {} }]}
+  rows={[
+    { label: "icon + title", html: '<span class="talos-empty__icon" aria-hidden="true">◇</span><div class="talos-empty__title">No results</div>' },
+    { label: "with reason", html: '<span class="talos-empty__icon" aria-hidden="true">◇</span><div class="talos-empty__title">No deployments</div><div class="talos-empty__body">Nothing has shipped to this environment yet.</div>' },
+    { label: "with next step", html: '<span class="talos-empty__icon" aria-hidden="true">◇</span><div class="talos-empty__title">No deployments</div><div class="talos-empty__body">Nothing has shipped to this environment yet.</div><div class="talos-empty__actions"><button type="button" class="talos-button talos-button--ghost talos-button--sm">Trigger build</button></div>' },
+  ]}
   cols={[{ label: "", attrs: {} }]}
 />
 

@@ -1,0 +1,20 @@
+---
+/**
+ * Definition-list scenario: the spec sheet of one host in a fleet console.
+ * The list is the workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="edge-03 · details" width="26rem">
+  <dl class="talos-dl" data-sandbox-target>
+    <dt>Region</dt>
+    <dd>eu-west-3</dd>
+    <dt>Agent</dt>
+    <dd>talos-agent 2.14.1</dd>
+    <dt>Uptime</dt>
+    <dd>41 d 06 h</dd>
+    <dt>Load (1m)</dt>
+    <dd>0.62</dd>
+  </dl>
+</ChartWindow>
