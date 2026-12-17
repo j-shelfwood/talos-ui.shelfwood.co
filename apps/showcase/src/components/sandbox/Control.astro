@@ -3,19 +3,23 @@
  * One workbench control, typed by its setting: switch → `.talos-switch`,
  * choice of up to four → `<talos-toggle>`, longer choice → `<talos-combobox>`,
  * number with a range → `.talos-range` slider with a readout, other number →
- * `<talos-number-field>`, text → `.talos-input`. The client module binds it by
- * `data-setting`; values start empty and are read from the live element.
+ * `<talos-number-field>`, text → `.talos-input`. A number that also takes named
+ * values (`number | "auto"`) gets a toggle of those values plus "Number" above
+ * its slider. The client module binds it by `data-setting`; values start empty
+ * and are read from the live element.
  */
-import type { Setting } from "./schema";
+import type { Bound, Setting } from "./schema";
+import { NONE, NUMERIC } from "./sandbox";
 
 interface Props {
   setting: Setting;
 }
 const { setting: s } = Astro.props;
-const NONE = "-";
 const id = `sb-${s.name}`;
 const options = (s.options ?? []).map((o) => ({ value: o.value === "" ? NONE : o.value, label: o.label }));
 const segmented = s.kind === "choice" && options.length <= 4;
+const specials = s.specials ? [...s.specials, { value: NUMERIC, label: "Number" }] : null;
+const end = (b: Bound) => (typeof b === "number" ? b : b.fallback);
 ---
 
 {s.kind === "switch" && (
@@ -44,14 +48,17 @@ const segmented = s.kind === "choice" && options.length <= 4;
 {s.kind === "number" && s.range && (
   <div class="sb-row" title={s.description}>
     <label class="sb-label" for={id}>{s.label}</label>
+    {specials && (
+      <talos-toggle data-setting={s.name} data-role="special" label={s.label} options={specials.map((o) => `${o.value}:${o.label}`).join(",")}></talos-toggle>
+    )}
     <div class="sb-slider">
       <input
         id={id}
         type="range"
         class="talos-range"
         data-setting={s.name}
-        min={typeof s.range.min === "number" ? s.range.min : undefined}
-        max={typeof s.range.max === "number" ? s.range.max : undefined}
+        min={end(s.range.min)}
+        max={end(s.range.max)}
         step={s.range.step}
       />
       <output for={id} class="sb-out">—</output>
@@ -62,6 +69,9 @@ const segmented = s.kind === "choice" && options.length <= 4;
 {s.kind === "number" && !s.range && (
   <div class="sb-row" title={s.description}>
     <span class="sb-label">{s.label}</span>
+    {specials && (
+      <talos-toggle data-setting={s.name} data-role="special" label={s.label} options={specials.map((o) => `${o.value}:${o.label}`).join(",")}></talos-toggle>
+    )}
     <talos-number-field data-setting={s.name} label={s.label} placeholder={s.default ?? undefined}></talos-number-field>
   </div>
 )}
@@ -96,6 +106,10 @@ const segmented = s.kind === "choice" && options.length <= 4;
     grid-template-columns: minmax(0, 1fr) 3.5rem;
     align-items: center;
     gap: 0.75rem;
+  }
+  /* A named value (auto) is set: the slider is not what the element uses. */
+  .sb-row[data-special] .sb-slider {
+    opacity: 0.45;
   }
   .sb-out {
     font-family: var(--talos-font-mono);

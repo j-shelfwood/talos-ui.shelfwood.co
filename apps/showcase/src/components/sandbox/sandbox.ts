@@ -4,6 +4,10 @@
  * attribute writes, so nothing re-renders), and every change refreshes the code
  * pane and the URL. The live element is the only state: controls, code and URL
  * are read back from it, so the live feed and the controls never disagree.
+ *
+ * The attributes the live feed writes are learned from the element itself:
+ * every attribute write the sandbox did not make is the feed's. A control on
+ * one of them stops the feed, and the URL leaves them out while it runs.
  */
 import type { Bound, Setting } from "./schema";
 import { driveLive } from "../live-driver";
@@ -12,12 +16,15 @@ export interface SandboxConfig {
   /** Custom element tag, or null for a CSS block. */
   tag: string | null;
   settings: Setting[];
-  /** Attributes the live feed writes; a control on one of them stops the feed. */
-  feed: string[];
+  /** Run the live-driver feed on the stage. */
+  live: boolean;
 }
 
 /** A control's value for an option whose value is "" (attribute or class absent). */
 export const NONE = "-";
+
+/** The special-value toggle's option for "a number" on a `number | "auto"` setting. */
+export const NUMERIC = "#";
 
 type Value = string | null;
 
@@ -28,7 +35,8 @@ function read(el: HTMLElement, s: Setting): Value {
   const w = s.writtenAs;
   if (w.kind === "attribute") {
     if (s.kind === "switch") return el.hasAttribute(w.attr) ? "" : null;
-    return el.getAttribute(w.attr);
+    const v = el.getAttribute(w.attr);
+    return s.bare !== undefined && v === "" ? s.bare : v;
   }
   if (w.kind === "modifier") {
     const on = (s.options ?? []).find((o) => o.value !== "" && el.classList.contains(`${w.block}--${o.value}`));
@@ -43,7 +51,7 @@ function write(el: HTMLElement, s: Setting, v: Value) {
   const w = s.writtenAs;
   if (w.kind === "attribute") {
     if (v === null) el.removeAttribute(w.attr);
-    else el.setAttribute(w.attr, v);
+    else el.setAttribute(w.attr, s.bare !== undefined && v === s.bare ? "" : v);
     return;
   }
   if (w.kind === "modifier") {
@@ -69,7 +77,7 @@ function serialise(el: HTMLElement, cfg: SandboxConfig): string {
     const attrs = cfg.settings
       .map((s) => [s, read(el, s)] as const)
       .filter(([s, v]) => !isDefault(s, v))
-      .map(([s, v]) => (s.kind === "switch" ? s.name : `${s.name}="${esc(v ?? "")}"`));
+      .map(([s, v]) => (s.kind === "switch" || v === s.bare ? s.name : `${s.name}="${esc(v ?? "")}"`));
     return `<${cfg.tag}${attrs.map((a) => ` ${a}`).join("")}></${cfg.tag}>`;
   }
   const clone = el.cloneNode(true) as HTMLElement;
@@ -106,7 +114,7 @@ function highlight(code: string): string {
 const toParam = (s: Setting, v: Value) => (s.kind === "switch" ? (v === null ? "0" : "1") : v ?? "");
 const fromParam = (s: Setting, p: string): Value => {
   if (s.kind === "switch") return p === "1" ? "" : null;
-  if (s.kind === "choice") return p;
+  if (s.kind === "choice" && s.writtenAs.kind !== "attribute") return p;
   return p === "" ? null : p;
 };
 
@@ -116,24 +124,40 @@ function controlValue(c: HTMLElement): string | null {
   return (c as HTMLElement & { value?: unknown }).value == null ? c.getAttribute("value") : String((c as any).value);
 }
 
+const isSpecial = (s: Setting, v: Value) => v !== null && !!s.specials?.some((o) => o.value === v);
+
 function setControl(c: HTMLElement, s: Setting, v: Value) {
-  if (c instanceof HTMLInputElement) {
-    if (c.type === "checkbox") c.checked = v !== null;
-    else if (document.activeElement !== c) c.value = v ?? "";
-    if (c.type === "range") {
-      const out = c.parentElement?.querySelector<HTMLOutputElement>("output");
-      if (out) out.textContent = v ?? "—";
-      const pct = ((Number(c.value) - Number(c.min)) / (Number(c.max) - Number(c.min) || 1)) * 100;
-      c.style.setProperty("--_pct", String(pct));
-    }
+  const shownValue = v ?? s.default;
+  if (c.dataset.role === "special") {
+    const shown = isSpecial(s, shownValue) ? shownValue! : NUMERIC;
+    if (c.getAttribute("value") !== shown) c.setAttribute("value", shown);
     return;
   }
-  const shown = s.kind === "choice" ? (v === null || v === "" ? NONE : v) : v;
+  if (c instanceof HTMLInputElement) {
+    if (c.type === "checkbox") c.checked = v !== null;
+    else if (c.type === "range") {
+      const special = isSpecial(s, shownValue);
+      c.closest(".sb-row")?.toggleAttribute("data-special", special);
+      if (!special && document.activeElement !== c) c.value = shownValue ?? "";
+      const out = c.parentElement?.querySelector<HTMLOutputElement>("output");
+      if (out) out.textContent = special ? "—" : shownValue ?? "—";
+      const pct = ((Number(c.value) - Number(c.min)) / (Number(c.max) - Number(c.min) || 1)) * 100;
+      c.style.setProperty("--_pct", String(pct));
+    } else if (document.activeElement !== c) c.value = v ?? "";
+    return;
+  }
+  if (c.localName === "talos-number-field" && isSpecial(s, shownValue)) return;
+  const shown = s.kind === "choice" ? (shownValue === null || shownValue === "" ? NONE : shownValue) : v;
   if (shown === null) c.removeAttribute("value");
   else if (c.getAttribute("value") !== shown) c.setAttribute("value", shown);
 }
 
-const bound = (el: HTMLElement, b: Bound) => (typeof b === "number" ? b : Number(el.getAttribute(b.attr) ?? NaN));
+/** A bound's value now: a number, or the named attribute's live value, else its fallback. */
+function bound(el: HTMLElement, b: Bound): number {
+  if (typeof b === "number") return b;
+  const live = parseFloat(el.getAttribute(b.attr) ?? "");
+  return Number.isFinite(live) ? live : b.fallback ?? NaN;
+}
 
 export function mountSandbox(root: HTMLElement) {
   const cfg: SandboxConfig = JSON.parse(root.querySelector("[data-sandbox-config]")!.textContent!);
@@ -145,19 +169,42 @@ export function mountSandbox(root: HTMLElement) {
   const byName = new Map(cfg.settings.map((s) => [s.name, s]));
   const controls = [...root.querySelectorAll<HTMLElement>("[data-setting]")];
   const baseline = new Map(cfg.settings.map((s) => [s.name, read(target, s)]));
+  const attrOf = (s: Setting) => (s.writtenAs.kind === "attribute" ? s.writtenAs.attr : null);
+  const fed = new Set<string>();
   let stopFeed: (() => void) | null = null;
   let syncing = false;
 
+  // Every attribute write the sandbox did not make is the feed's.
+  const observer = new MutationObserver((records) => {
+    learn(records);
+    if (!syncing) render();
+  });
+  const learn = (records: MutationRecord[]) => {
+    if (stopFeed) for (const r of records) if (r.attributeName) fed.add(r.attributeName);
+  };
+  /** Write without the observer counting it as the feed's. */
+  const own = (fn: () => void) => {
+    learn(observer.takeRecords());
+    fn();
+    observer.takeRecords();
+  };
+
+  const isFed = (s: Setting) => {
+    const a = attrOf(s);
+    return a !== null && fed.has(a);
+  };
   const feedOn = () => stopFeed !== null;
   const setFeed = (on: boolean) => {
     if (on && !stopFeed) stopFeed = driveLive(scene);
     if (!on && stopFeed) {
+      learn(observer.takeRecords());
       stopFeed();
       stopFeed = null;
     }
     if (feedSwitch) feedSwitch.checked = on;
   };
 
+  /** Slider ends follow the attributes they name (warn runs min..max). */
   const syncRanges = () => {
     for (const c of controls) {
       const s = byName.get(c.dataset.setting!);
@@ -166,7 +213,7 @@ export function mountSandbox(root: HTMLElement) {
       const hi = bound(target, s.range.max);
       if (Number.isFinite(lo)) c.min = String(lo);
       if (Number.isFinite(hi)) c.max = String(hi);
-      c.step = String(s.range.step ?? (Number.isFinite(lo) && Number.isFinite(hi) && hi - lo <= 10 ? 0.1 : 1));
+      c.step = String(s.range.step);
     }
   };
 
@@ -181,7 +228,7 @@ export function mountSandbox(root: HTMLElement) {
     code.innerHTML = highlight(serialise(target, cfg));
     const params = new URLSearchParams();
     for (const s of cfg.settings) {
-      if (feedOn() && s.writtenAs.kind === "attribute" && cfg.feed.includes(s.writtenAs.attr)) continue;
+      if (feedOn() && isFed(s)) continue;
       const v = read(target, s);
       if (v !== baseline.get(s.name)) params.set(s.name, toParam(s, v));
     }
@@ -192,29 +239,43 @@ export function mountSandbox(root: HTMLElement) {
   };
 
   const apply = (s: Setting, v: Value) => {
-    if (s.writtenAs.kind === "attribute" && cfg.feed.includes(s.writtenAs.attr)) setFeed(false);
-    write(target, s, v);
+    if (isFed(s)) setFeed(false);
+    own(() => write(target, s, v));
     render();
+  };
+
+  /** What a control's current value writes; the default of an attribute choice writes nothing. */
+  const valueOf = (c: HTMLElement, s: Setting): Value => {
+    let v = controlValue(c);
+    if (c.dataset.role === "special" && v === NUMERIC) {
+      const numeric = controls.find((o) => o !== c && o.dataset.setting === s.name);
+      v = numeric ? controlValue(numeric) : null;
+      if (v === null || v === "") v = s.range ? String(bound(target, s.range.min)) : "0";
+    }
+    const attribute = s.writtenAs.kind === "attribute";
+    if (s.kind === "choice" && (v === NONE || v === "")) v = attribute ? null : "";
+    if (s.kind === "choice" && attribute && v === s.default) v = null;
+    if (s.kind === "number" && (v === "" || (v !== null && v === s.default))) v = null;
+    if (s.kind === "text" && v === "" && attribute) v = null;
+    return v;
   };
 
   for (const c of controls) {
     const s = byName.get(c.dataset.setting!);
     if (!s) continue;
     const onChange = () => {
-      if (syncing) return;
-      let v = controlValue(c);
-      if (s.kind === "choice" && (v === NONE || v === "")) v = s.writtenAs.kind === "attribute" ? null : "";
-      if (s.kind === "number" && v === "") v = null;
-      if (s.kind === "text" && v === "" && s.writtenAs.kind === "attribute") v = null;
-      apply(s, v);
+      if (!syncing) apply(s, valueOf(c, s));
     };
     c.addEventListener(c instanceof HTMLInputElement && c.type !== "checkbox" ? "input" : "change", onChange);
     if (c.localName.startsWith("talos-")) c.addEventListener("talos:change", onChange);
   }
 
   root.querySelector("[data-sandbox-reset]")?.addEventListener("click", () => {
-    for (const s of cfg.settings) write(target, s, baseline.get(s.name) ?? null);
-    setFeed(cfg.feed.length > 0);
+    setFeed(false);
+    own(() => {
+      for (const s of cfg.settings) write(target, s, baseline.get(s.name) ?? null);
+    });
+    setFeed(cfg.live);
     render();
   });
   feedSwitch?.addEventListener("change", () => {
@@ -222,24 +283,23 @@ export function mountSandbox(root: HTMLElement) {
     render();
   });
 
-  // The feed writes attributes on its own; re-read the element after each write.
-  new MutationObserver(() => {
-    if (!syncing) render();
-  }).observe(target, {
+  observer.observe(target, {
     attributes: true,
     attributeFilter: cfg.settings.flatMap((s) => (s.writtenAs.kind === "attribute" ? [s.writtenAs.attr] : [])),
   });
 
-  // Settings in the URL win over the scene's starting markup.
-  const params = new URLSearchParams(location.search);
-  let feedFromUrl = cfg.feed.length > 0;
-  for (const [name, p] of params) {
+  // The feed seeds its first frame at once, which names the fed attributes;
+  // settings in the URL then win over it and over the scene's starting markup.
+  setFeed(cfg.live);
+  learn(observer.takeRecords());
+  const fromUrl = [...new URLSearchParams(location.search)].flatMap(([name, p]) => {
     const s = byName.get(name);
-    if (!s) continue;
-    if (s.writtenAs.kind === "attribute" && cfg.feed.includes(s.writtenAs.attr)) feedFromUrl = false;
-    write(target, s, fromParam(s, p));
-  }
-  setFeed(feedFromUrl);
+    return s ? [[s, fromParam(s, p)] as const] : [];
+  });
+  if (fromUrl.some(([s]) => isFed(s))) setFeed(false);
+  own(() => {
+    for (const [s, v] of fromUrl) write(target, s, v);
+  });
   render();
   setupSheet(root);
 }

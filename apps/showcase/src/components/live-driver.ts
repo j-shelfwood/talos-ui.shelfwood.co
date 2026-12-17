@@ -274,6 +274,9 @@ const drivers: Record<string, Driver> = {
 
 const SELECTOR = Object.keys(drivers).join(",");
 
+/** Whether the driver feeds this element tag. */
+export const isDriven = (tag: string) => tag in drivers;
+
 /** Drive every instrument inside `root` while it is in view; returns the stop handle. */
 export function driveLive(root: HTMLElement): () => void {
   const targets = [...root.querySelectorAll<HTMLElement>(SELECTOR)];

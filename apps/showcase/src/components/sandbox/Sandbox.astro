@@ -7,15 +7,20 @@
  * within the docs category. At phone width the panel is a sheet behind "Tune".
  *
  * The panel's "Every component" section is the named slot `every-component`,
- * where a page mounts the site tune panel (`tune/TunePanel.astro`).
+ * where a page mounts the site tune panel (`tune/TunePanel.astro`). With
+ * `live` (default: the live driver knows the element) the stage runs the
+ * live-driver feed behind a "Live data" switch. Pages use it through
+ * `WorkbenchPage.astro`.
  */
 import "@j_shelfwood/talos-ui/talos.css";
 import { docsNav, slugToHref } from "../../docs-nav";
 import { workbenchSettings, type Setting, type Workbench } from "./schema";
 import Control from "./Control.astro";
+import { isDriven } from "../live-driver";
 
 type Props = Workbench;
-const { tag, block, surface = [], feed = [] } = Astro.props;
+const { tag, block, surface = [] } = Astro.props;
+const live = Astro.props.live ?? (!!tag && isDriven(tag));
 const all: Setting[] = workbenchSettings(Astro.props);
 const first = surface.map((n) => all.find((s) => s.name === n)).filter((s): s is Setting => !!s);
 const rest = all.filter((s) => !surface.includes(s.name));
@@ -28,7 +33,7 @@ const at = group ? group.items.findIndex((i) => i.slug === slug) : -1;
 const prev = group && at > 0 ? group.items[at - 1] : null;
 const next = group && at >= 0 && at < group.items.length - 1 ? group.items[at + 1] : null;
 const name = tag ?? `.${block}`;
-const config = JSON.stringify({ tag: tag ?? null, settings: all, feed });
+const config = JSON.stringify({ tag: tag ?? null, settings: all, live });
 const hasEvery = Astro.slots.has("every-component");
 ---
 
@@ -38,7 +43,7 @@ const hasEvery = Astro.slots.has("every-component");
       <slot />
     </div>
     <div class="sandbox__bar">
-      {feed.length > 0 && (
+      {live && (
         <label class="talos-check-row sandbox__feed">
           <input type="checkbox" class="talos-switch" data-sandbox-feed checked />
           <span>Live data</span>

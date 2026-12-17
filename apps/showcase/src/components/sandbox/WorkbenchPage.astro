@@ -1,0 +1,34 @@
+---
+/**
+ * The workbench page frame, chosen by a docs entry's `workbench:` frontmatter
+ * (a custom element tag or a CSS block name): the stage and control panel on
+ * top, then the page's own MDX body (States, Variants, How to use it), then the
+ * Settings table and, for a custom element, its properties, events, slots and
+ * parts. The scene comes from `scenarios/<name>.ts`, else the default stage.
+ */
+import Sandbox from "./Sandbox.astro";
+import SettingsTable from "./SettingsTable.astro";
+import DefaultScene from "./DefaultScene.astro";
+import TunePanel from "../tune/TunePanel.astro";
+import ElementApi from "../ElementApi.astro";
+import { workbenchFor } from "./scenarios";
+
+interface Props {
+  /** Custom element tag or CSS block name, e.g. "talos-gauge" or "talos-button". */
+  name: string;
+}
+const workbench = workbenchFor(Astro.props.name);
+const Scene = workbench.scene;
+---
+
+<Sandbox {...workbench}>
+  {Scene ? <Scene /> : <DefaultScene tag={workbench.tag} block={workbench.block} />}
+  <TunePanel slot="every-component" />
+</Sandbox>
+
+<slot />
+
+<h2 id="settings">Settings</h2>
+<SettingsTable {...workbench} />
+
+{workbench.tag && <ElementApi tag={workbench.tag} attributes={false} />}

@@ -3,7 +3,6 @@
 // pinned package's Custom Elements Manifest, so the tables cannot drift from
 // the installed version. Sections with no entries are omitted.
 import manifest from "@j_shelfwood/talos-ui/custom-elements.json";
-import { CONTRACT_DESCRIPTIONS } from "./sandbox/schema";
 
 interface Props {
   /** The element's tag name, e.g. "talos-gauge". */
@@ -21,10 +20,7 @@ const decl = (manifest as any).modules
   .find((d: any) => d.tagName === tag);
 if (!decl) throw new Error(`ElementApi: ${tag} is not in custom-elements.json`);
 
-const attributes: Named[] = (decl.attributes ?? []).map((a: Named) => ({
-  ...a,
-  description: a.description ?? CONTRACT_DESCRIPTIONS[a.name],
-}));
+const attributes: Named[] = decl.attributes ?? [];
 const members: Named[] = (decl.members ?? []).filter((m: any) => !m.privacy || m.privacy === "public");
 const events: Named[] = decl.events ?? [];
 const parts: Named[] = decl.cssParts ?? [];

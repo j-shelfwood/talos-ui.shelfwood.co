@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import DocsShell from "../layouts/DocsShell.astro";
+import WorkbenchPage from "../components/sandbox/WorkbenchPage.astro";
 
 // One page per docs entry. Entry ids are "docs/getting-started" etc., so the
 // route resolves to /docs/getting-started/.
@@ -21,5 +22,11 @@ const { Content } = await render(entry);
   description={entry.data.description}
   slug={entry.id}
 >
-  <Content />
+  {entry.data.workbench ? (
+    <WorkbenchPage name={entry.data.workbench}>
+      <Content />
+    </WorkbenchPage>
+  ) : (
+    <Content />
+  )}
 </DocsShell>
