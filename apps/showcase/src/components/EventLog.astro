@@ -1,7 +1,8 @@
 ---
 // An on-page log of the events a demo's elements fire. It listens on the
 // document (talos events bubble and are composed) and keeps the ones whose
-// target matches `target`, printing the event name and its detail.
+// target matches `target`, printing the event name and its detail. Logs inside
+// a `<template>` (gallery cards mount lazily) are listened for as well.
 interface Props {
   /** CSS selector for the elements whose events are logged. */
   target: string;
@@ -31,21 +32,29 @@ const { target, events } = Astro.props;
       v instanceof Element ? `<${v.localName}${v.id ? `#${v.id}` : ""}>` : v,
     ) ?? "";
 
-  for (const log of document.querySelectorAll<HTMLOListElement>("[data-event-log]")) {
-    const selector = log.dataset.target!;
-    for (const name of log.dataset.events!.split(",")) {
-      document.addEventListener(name, (e) => {
-        const source = (e.target as Element | null)?.closest?.(selector);
-        if (!source) return;
-        log.querySelector(".event-log__empty")?.remove();
-        const item = document.createElement("li");
-        const detail = e instanceof CustomEvent && e.detail != null ? `  ${describe(e.detail)}` : "";
-        item.textContent = `<${source.localName}>  ${e.type}${detail}`;
-        log.prepend(item);
-        while (log.children.length > LOG_CAP) log.lastElementChild!.remove();
-      });
+  /** Print one event into every log on the page that names it and matches its target. */
+  const record = (e: Event) => {
+    for (const log of document.querySelectorAll<HTMLOListElement>("[data-event-log]")) {
+      if (!log.dataset.events!.split(",").includes(e.type)) continue;
+      const source = (e.target as Element | null)?.closest?.(log.dataset.target!);
+      if (!source) continue;
+      log.querySelector(".event-log__empty")?.remove();
+      const item = document.createElement("li");
+      const detail = e instanceof CustomEvent && e.detail != null ? `  ${describe(e.detail)}` : "";
+      item.textContent = `<${source.localName}>  ${e.type}${detail}`;
+      log.prepend(item);
+      while (log.children.length > LOG_CAP) log.lastElementChild!.remove();
     }
+  };
+
+  // Logs are looked up per event, so a log mounted later (a gallery card) logs too.
+  const names = new Set(
+    [...document.querySelectorAll<HTMLElement>("[data-event-log]")].flatMap((l) => l.dataset.events!.split(",")),
+  );
+  for (const t of document.querySelectorAll<HTMLTemplateElement>("template")) {
+    for (const l of t.content.querySelectorAll<HTMLElement>("[data-event-log]")) l.dataset.events!.split(",").forEach((n) => names.add(n));
   }
+  for (const name of names) document.addEventListener(name, record);
 </script>
 
 <style>

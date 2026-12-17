@@ -192,6 +192,19 @@ export const docsNav: DocsNavGroup[] = [
     ],
   },
   {
+    label: "Media",
+    items: [
+      { label: "Picture", slug: "docs/media/picture" },
+      { label: "Before / after", slug: "docs/media/before-after" },
+      { label: "Picture viewer", slug: "docs/media/picture-viewer" },
+      { label: "Gallery", slug: "docs/media/gallery" },
+      { label: "Carousel", slug: "docs/media/carousel" },
+      { label: "Preview rail", slug: "docs/media/preview-rail" },
+      { label: "Palette", slug: "docs/media/palette" },
+      { label: "Audio", slug: "docs/media/audio" },
+    ],
+  },
+  {
     label: "Opt-in layers",
     items: [
       { label: "Prose", slug: "docs/prose" },
