@@ -1,0 +1,21 @@
+---
+/**
+ * Icon scenario: the toolbar of a log viewer, where every button carries a
+ * glyph of the set at text size. The large icon is the workbench target; the
+ * toolbar shows the same glyphs as they sit in buttons.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="logs · api-gateway · live" events={["click"]} log=".scene__toolbar">
+  <div class="scene__row">
+    <talos-icon data-sandbox-target name="bell" size="48"></talos-icon>
+    <span class="scene__text">1em by default, so an icon in a button or a heading takes the text's size and colour.</span>
+  </div>
+  <div class="scene__row scene__toolbar" role="toolbar" aria-label="Log viewer">
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm"><talos-icon name="pause"></talos-icon><span class="talos-button__label">Pause</span></button>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm"><talos-icon name="filter"></talos-icon><span class="talos-button__label">Filter</span></button>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm"><talos-icon name="download"></talos-icon><span class="talos-button__label">Export</span></button>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm" aria-label="Settings"><talos-icon name="settings"></talos-icon></button>
+  </div>
+</Scene>

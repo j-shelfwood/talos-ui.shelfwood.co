@@ -1,0 +1,76 @@
+---
+title: Download
+workbench: talos-download
+description: A download button that fills as the bytes arrive, then saves the file under its name.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-download"
+  corner="phase"
+  base={{ href: "/demo/runs-2026-12.csv", reset: "0" }}
+  html='<button type="button" class="talos-button talos-button--secondary"><span class="talos-button__label">Export CSV</span></button>'
+  rows={[{ label: "secondary", attrs: {} }]}
+  cols={[
+    { label: "idle", attrs: {} },
+    { label: "busy", attrs: { state: "busy" } },
+    { label: "done", attrs: { state: "done" } },
+    { label: "failed", attrs: { state: "failed" } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-download"
+  corner="button"
+  base={{ href: "/demo/runs-2026-12.csv" }}
+  html='<button type="button" class="talos-button"><span class="talos-button__label">Export</span></button>'
+  rows={[{ label: "label", attrs: {} }]}
+  cols={[
+    { label: "default labels", attrs: {} },
+    { label: "own done label", attrs: { "done-label": "Saved runs.csv", state: "done", reset: "0" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-download>` for an export or a generated file that takes long
+enough to wait for: a CSV of runs, a log bundle, an invoice PDF. A plain link
+is enough for a static file that arrives at once.
+
+```html
+<talos-download href="/exports/runs.csv" filename="runs-2026-12.csv">
+  <button class="talos-button talos-button--secondary">
+    <span class="talos-button__label">Export CSV</span>
+  </button>
+</talos-download>
+```
+
+A press fetches `href` (same-origin credentials; a cross-origin file needs
+CORS), fills the button as the bytes arrive and puts the percent in
+`busy-label` (`"Downloading {progress}"`) when the server sends
+`Content-Length`. Then it saves the file as `filename` (default: the last path
+segment of `href`) and shows `done-label`. A network or HTTP error shows
+`failed-label`.
+
+### Keyboard
+
+A native button: Tab reaches it, Enter and Space start the download; the
+phase changes are announced through a polite live region.
+
+### Events
+
+As [`<talos-action>`](/docs/actions/action/): `talos:action` on the press
+(cancel it to handle the download yourself), `talos:done` with `detail.value`
+(the `Blob`), `talos:failed` with `detail.error`. All bubble and are composed.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-download"; // this element
+import "@j_shelfwood/talos-ui/wc";                // or every element
+```

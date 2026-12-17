@@ -1,0 +1,45 @@
+---
+title: Speed guard
+description: "@j_shelfwood/talos-ui/speed: a cheap probe that holds a slow device still, the way reduced motion does."
+---
+
+import SpeedHelperDemo from "../../../../components/helpers/SpeedHelperDemo.astro";
+
+## Try it
+
+"Run the guard" forgets this visit's verdict and probes this device again.
+"Simulate a slow device" sets the attribute a slow verdict sets: the gauge and
+every other talos element on this page go still until you press it again.
+
+<SpeedHelperDemo />
+
+## How to use it
+
+Call the guard once per visit, early. It decides whether the device keeps up
+and marks a slow one with `data-talos-speed="low"` on `<html>`, which every
+motion layer already reads: `motionOff()` holds each element still, tokens.css
+stills the shadow roots, talos.css stops light-DOM motion and drops backdrop
+blur and the pointer crosshair, and the ambient cursor parks. The
+[motion switch](/docs/page/motion-switch/) shows off and disabled meanwhile.
+
+```js
+import { initSpeedGuard } from "@j_shelfwood/talos-ui/speed";
+
+const speed = await initSpeedGuard();                 // "low" | "normal"
+await initSpeedGuard({ sampleMs: 600, minFps: 40 });  // the defaults
+```
+
+The probe is cheap: device hints first (data saver, at most 2 cores or at most
+2 GB memory is slow at once), else the median frame interval over a short
+sample (`sampleMs`), slow below `minFps`. An attribute the page already set
+(server-side, or a user setting) wins and is not probed. The verdict is kept in
+sessionStorage (`talos-speed`), so later pages of the same visit do not probe
+again. A hidden tab renders no frames and is not probed.
+
+Also exported: `constrainedDevice()` (the hint check alone), `measureFps(ms)`
+and `fpsFromIntervals(intervals)`.
+
+### Events
+
+`talos:speed` `{ speed }` on `<html>` once decided; bubbles and is composed.
+On the server it resolves `"normal"`.

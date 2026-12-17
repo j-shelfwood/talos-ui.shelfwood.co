@@ -1,0 +1,35 @@
+---
+/**
+ * Context menu scenario: a run card in the runs board, with its actions on a
+ * right-click or Shift+F10. The context menu element is the workbench target;
+ * its menu fires talos:select with the chosen action.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="runs board · failed" events={["talos:select", "talos:open", "talos:close"]}>
+  <talos-context-menu data-sandbox-target>
+    <article class="glass-panel scene__card" tabindex="0" aria-label="Run 4127, nightly-backup, failed">
+      <span class="talos-eyebrow">run 4127 · nightly-backup</span>
+      <strong class="scene__mono">failed at step 3 of 5</strong>
+      <span class="scene__text">Right-click, long-press, or focus and press Shift+F10.</span>
+    </article>
+    <div class="talos-menu">
+      <div class="talos-menu__label">Run 4127</div>
+      <button type="button" class="talos-menu__item" data-value="rerun">Re-run from step 3 <span class="talos-menu__shortcut">R</span></button>
+      <button type="button" class="talos-menu__item" data-value="logs">Open logs <span class="talos-menu__shortcut">L</span></button>
+      <button type="button" class="talos-menu__item" data-value="copy-id">Copy run ID</button>
+      <hr class="talos-menu__sep" />
+      <button type="button" class="talos-menu__item" data-type="checkbox" aria-checked="false" data-value="watch">Watch this job</button>
+    </div>
+  </talos-context-menu>
+</Scene>
+
+<style>
+  .scene__card {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1rem 1.25rem;
+    cursor: context-menu;
+  }
+</style>

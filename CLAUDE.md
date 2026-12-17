@@ -35,6 +35,7 @@ bun run build                # static build → apps/showcase/dist
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:sandbox
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:workbench  # forms + components pages
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:marketing  # marketing + Astro wrapper pages
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:pages      # actions, lists, page docs
 ```
 
 ## Updating the design system
@@ -90,6 +91,12 @@ Settings table) with one frontmatter key. Code in
   `<form>` with a "Form value" readout of what `new FormData(form)` submits.
   `test/forms.ts` sweeps those pages (control renders, a switch writes its
   attribute, a value typed on the stage reaches the readout).
+- **Action, list and page elements** use `sandbox/scenarios/Scene.astro`: an
+  ops window plus an `EventLog` of the events the target fires. A
+  fixed-position target goes outside the window, whose chamfer `clip-path`
+  clips fixed descendants. `test/workbench-pages.ts` sweeps those pages. The
+  code pane prints a wrapping element's server-rendered children (the button
+  inside `<talos-action>`).
 
 Converting one page (`src/content/docs/docs/<group>/<page>.mdx`):
 

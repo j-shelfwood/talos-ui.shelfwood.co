@@ -1,0 +1,44 @@
+---
+/**
+ * Sound toggle scenario: the interface-sound switch of a console, with a
+ * panel of buttons that each play one cue of the `./sound` kit. Sound is off
+ * as the package ships it: the cue buttons stay silent until the toggle (the
+ * workbench target) turns the kit on.
+ */
+import Scene from "./Scene.astro";
+
+const cues = ["click", "select", "open", "close", "send", "notification", "success", "warning", "error", "delete", "toggle-on", "hold-finish"];
+---
+
+<Scene title="console · interface sounds" events={["talos:change"]} width="36rem">
+  <div class="scene__row">
+    <talos-sound-toggle data-sandbox-target label="Interface sounds"></talos-sound-toggle>
+    <span class="scene__text" data-sound-state>Sound is off: the cues below play nothing.</span>
+  </div>
+  <div class="scene__cues" data-sound-cues>
+    {cues.map((cue) => (
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-sound={cue}>{cue}</button>
+    ))}
+  </div>
+</Scene>
+
+<script>
+  import { bindSounds, sound } from "@j_shelfwood/talos-ui/sound";
+
+  const cues = document.querySelector<HTMLElement>("[data-sound-cues]");
+  const state = document.querySelector<HTMLElement>("[data-sound-state]");
+  if (cues) bindSounds(cues);
+  const show = () => {
+    if (state) state.textContent = sound.enabled ? "Sound is on: each button plays its cue." : "Sound is off: the cues below play nothing.";
+  };
+  document.querySelector("talos-sound-toggle[data-sandbox-target]")?.addEventListener("talos:change", show);
+  show();
+</script>
+
+<style>
+  .scene__cues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

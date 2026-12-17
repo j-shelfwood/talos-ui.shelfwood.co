@@ -1,0 +1,40 @@
+---
+/**
+ * Private scenario: an API key and this month's spend on a billing screen that
+ * others can see. The private element is the workbench target; its reveal
+ * button shows the figures while held (or toggles them), and copy reads the
+ * key whether it is masked or not.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="atlas-api · billing & keys" events={["talos:change", "talos:done"]} log="talos-private, talos-copy">
+  <talos-private data-sandbox-target class="scene__private">
+    <div class="scene__field">
+      <span class="talos-eyebrow">live API key</span>
+      <code id="api-key" class="talos-private__value scene__mono">sk_live_51Hx8QpL2vRw9cTb7Ynm</code>
+    </div>
+    <div class="scene__field">
+      <span class="talos-eyebrow">spend · december</span>
+      <span class="talos-private__value scene__mono">€ 12.340,00</span>
+    </div>
+    <div class="scene__row">
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-reveal>Hold to show</button>
+      <talos-copy for="api-key" done-label="Key copied">
+        <button type="button" class="talos-button talos-button--secondary talos-button--xs">Copy key</button>
+      </talos-copy>
+    </div>
+  </talos-private>
+</Scene>
+
+<style>
+  .scene__private {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .scene__field {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+  }
+</style>

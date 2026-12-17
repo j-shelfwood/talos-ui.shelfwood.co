@@ -1,0 +1,74 @@
+---
+title: Cover
+workbench: talos-cover
+description: A shutter that slides off to uncover what is behind it, a sealed result or a credential, and back on Escape.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-cover"
+  corner="state"
+  html='<span slot="cover">Reveal result</span><p style="margin:0;padding:1rem">Canary passed: p99 212 ms</p>'
+  rows={[{ label: "cover", attrs: {} }]}
+  cols={[
+    { label: "covered", attrs: {} },
+    { label: "open", attrs: { open: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-cover"
+  corner="from"
+  html='<span slot="cover">Reveal</span><p style="margin:0;padding:1rem">T-0 at 14:32:07 UTC</p>'
+  rows={[{ label: "slides to", attrs: {} }]}
+  cols={[
+    { label: "right (default)", attrs: {} },
+    { label: "left", attrs: { from: "left" } },
+    { label: "up", attrs: { from: "up" } },
+    { label: "down", attrs: { from: "down" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-cover>` for content that should be shown on purpose: a recovery
+code, a sealed test result, a spoiler. Unlike
+[private](/docs/actions/private/), which masks figures inline and keeps their
+box, the cover hides a whole block behind a shutter and keeps it out of reach
+until opened.
+
+```html
+<talos-cover>
+  <span slot="cover">Reveal recovery code</span>
+  <code>7K2Q-9XPL-44MV-RD8A</code>
+</talos-cover>
+```
+
+The `cover` slot is the shutter's text; `label` names it when the slot has
+none. `from` is the edge it slides to (`right`, `left`, `up`, `down`). `open`
+reflects while uncovered; set it, or `el.open`, from code. While covered the
+content is inert: nothing behind the shutter can be tabbed to or read out. The
+slide honours the motion switch and reduced motion.
+
+### Keyboard
+
+The cover is a button: Enter or Space (or a click) slides it away and moves
+focus into the content. Escape inside the content slides it back and returns
+focus to the cover.
+
+### Events
+
+`talos:open` and `talos:close` on a user change; both bubble and are composed.
+Setting `open` from code fires nothing.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-cover"; // this element
+import "@j_shelfwood/talos-ui/wc";             // or every element
+```

@@ -74,13 +74,14 @@ const isDefault = (s: Setting, v: Value) => {
 };
 
 /** Markup of the live element with every default-valued setting left out. */
-function serialise(el: HTMLElement, cfg: SandboxConfig): string {
+function serialise(el: HTMLElement, cfg: SandboxConfig, children = ""): string {
   if (cfg.tag) {
     const attrs = cfg.settings
       .map((s) => [s, read(el, s)] as const)
       .filter(([s, v]) => !isDefault(s, v))
       .map(([s, v]) => (s.kind === "switch" || v === s.bare ? s.name : `${s.name}="${esc(v ?? "")}"`));
-    return `<${cfg.tag}${attrs.map((a) => ` ${a}`).join("")}></${cfg.tag}>`;
+    const open = `<${cfg.tag}${attrs.map((a) => ` ${a}`).join("")}>`;
+    return children ? `${open}\n${children}\n</${cfg.tag}>` : `${open}</${cfg.tag}>`;
   }
   const clone = el.cloneNode(true) as HTMLElement;
   clone.removeAttribute("data-sandbox-target");
@@ -89,6 +90,49 @@ function serialise(el: HTMLElement, cfg: SandboxConfig): string {
   }
   if (clone.getAttribute("class") === "") clone.removeAttribute("class");
   return pretty(clone.outerHTML);
+}
+
+const VOID = new Set(["area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"]);
+
+/**
+ * The server-rendered children of a custom element target (a wrapped button,
+ * a list), as the scene wrote them: Astro's scoping attributes dropped, one
+ * element per line, indented by nesting under the tag, and an element that
+ * holds only text kept on one line. Empty for a self-rendering element.
+ */
+function childMarkup(html: string): string {
+  const tokens = html
+    .replace(/\s+data-astro-[\w-]+(="[^"]*")?/g, "")
+    .replace(/\s+/g, " ")
+    .split(/(<[^>]+>)/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const lines: string[] = [];
+  let depth = 1;
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const name = tok.match(/^<\/?([a-z][\w-]*)/i)?.[1]?.toLowerCase();
+    const pad = "  ".repeat(depth);
+    if (tok.startsWith("</")) {
+      depth = Math.max(1, depth - 1);
+      lines.push("  ".repeat(depth) + tok);
+    } else if (name && !VOID.has(name) && !tok.endsWith("/>")) {
+      const text = tokens[i + 1];
+      if (text && !text.startsWith("<") && tokens[i + 2] === `</${name}>`) {
+        lines.push(pad + tok + text + tokens[i + 2]);
+        i += 2;
+      } else if (tokens[i + 1] === `</${name}>`) {
+        lines.push(pad + tok + tokens[i + 1]);
+        i += 1;
+      } else {
+        lines.push(pad + tok);
+        depth++;
+      }
+    } else {
+      lines.push(pad + tok);
+    }
+  }
+  return lines.join("\n");
 }
 
 /** Puts each child element of a CSS block on its own indented line. */
@@ -324,12 +368,13 @@ export function mountSandbox(root: HTMLElement) {
   const scene = root.querySelector<HTMLElement>("[data-sandbox-scene]")!;
   const code = root.querySelector<HTMLElement>("[data-sandbox-code]")!;
   const copyLink = root.querySelector<HTMLElement>("[data-sandbox-link]");
+  const children = cfg.tag ? childMarkup(scene.dataset.markup ?? "") : "";
   const byName = new Map(cfg.settings.map((s) => [s.name, s]));
   let b: Binding | null = null;
 
   const onRender = () => {
     if (!b) return;
-    code.innerHTML = highlight(serialise(target, cfg));
+    code.innerHTML = highlight(serialise(target, cfg, children));
     const params = new URLSearchParams();
     for (const s of cfg.settings) {
       if (b.feedOn() && b.isFed(s)) continue;

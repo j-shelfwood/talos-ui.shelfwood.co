@@ -1,0 +1,58 @@
+---
+title: Back to top
+workbench: talos-back-to-top
+description: A jump back to the top that appears once the page has scrolled, and moves focus there too.
+---
+
+## States
+
+Hidden (`visibility: hidden`, no pointer events) until the page has scrolled
+past `threshold`, then shown with `[data-shown]` on the host. It is fixed to
+the bottom-right corner of the viewport, so the one on the stage appears there
+once this page is 120px down.
+
+## Variants
+
+With slotted text it reads as a labelled button ("Back to top" beside the
+arrow); without, it is the arrow alone and `label` names it. The corner offset
+is `--talos-back-to-top-offset` (default `1.5rem`) on the element or an
+ancestor.
+
+## How to use it
+
+Use `<talos-back-to-top>` on pages long enough to lose your place: a runbook,
+a long log, documentation. Place it once per page: it fixes itself to the
+bottom-right corner.
+
+```html
+<talos-back-to-top target="content"></talos-back-to-top>
+<talos-back-to-top>Back to top</talos-back-to-top>  <!-- slotted label -->
+```
+
+- `threshold`: the scroll distance in px before it shows (default: one
+  viewport height).
+- `label`: the accessible name when there is no slotted text (default "Back
+  to top").
+- `target`: the id of the element that receives focus, read on connect.
+  Without it focus goes to `<main>`, else `<body>`. A target that is not
+  focusable gets `tabindex="-1"`, removed again on blur.
+
+A press scrolls to the top, instantly when motion is off, and moves focus to
+the target, so keyboard and screen-reader users land where sighted users look.
+
+### Keyboard
+
+A native button inside the element: Tab reaches it once it shows, Enter and
+Space jump.
+
+### Events
+
+`talos:select` `{ target }` after the jump (the focused element); bubbles and
+is composed.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-back-to-top"; // this element
+import "@j_shelfwood/talos-ui/wc";                   // or every element
+```

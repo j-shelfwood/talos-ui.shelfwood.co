@@ -1,0 +1,26 @@
+---
+/**
+ * Split button scenario: deploy with its alternatives (canary, a single
+ * region, a dry run) behind the narrow toggle. The group is the workbench
+ * target; the menu fires talos:select with the chosen item's value.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="release 4f2c1 · ready" events={["talos:select", "talos:open", "talos:close"]} log=".talos-split-button">
+  <p class="scene__text">Built 6 minutes ago from main. Tests 412 passed, 0 failed.</p>
+  <div class="scene__row scene__end">
+    <div class="talos-button-group talos-split-button" role="group" aria-label="Deploy" data-sandbox-target>
+      <button type="button" class="talos-button">Deploy</button>
+      <talos-menu-button placement="bottom-end">
+        <button type="button" slot="trigger" class="talos-button talos-split-button__toggle" aria-label="More deploy options">▾</button>
+        <div class="talos-menu">
+          <button type="button" class="talos-menu__item" data-value="canary">Deploy as canary (5%)</button>
+          <button type="button" class="talos-menu__item" data-value="eu-west">Deploy to eu-west only</button>
+          <hr class="talos-menu__sep" />
+          <button type="button" class="talos-menu__item" data-value="dry-run">Dry run</button>
+        </div>
+      </talos-menu-button>
+    </div>
+  </div>
+</Scene>

@@ -1,0 +1,76 @@
+---
+title: Button group
+workbench: talos-button-group
+description: Related buttons joined into one control, sharing one hairline; the last keeps the cut.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="div"
+  corner="pressed"
+  base={{ class: "talos-button-group", role: "group", "aria-label": "View" }}
+  html='<button type="button" class="talos-button talos-button--secondary talos-button--sm" aria-pressed="true">List</button><button type="button" class="talos-button talos-button--secondary talos-button--sm" aria-pressed="false">Timeline</button><button type="button" class="talos-button talos-button--secondary talos-button--sm" aria-pressed="false" disabled>Calendar</button>'
+  rows={[{ label: "secondary", attrs: {} }]}
+  cols={[{ label: "first pressed, last disabled", attrs: {} }]}
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="buttons"
+  base={{ class: "talos-button-group", role: "group", "aria-label": "Zoom" }}
+  html='<button type="button" class="talos-button talos-button--ghost talos-button--sm">−</button><button type="button" class="talos-button talos-button--ghost talos-button--sm">100%</button><button type="button" class="talos-button talos-button--ghost talos-button--sm">+</button>'
+  rows={[{ label: "ghost, sm", attrs: {} }]}
+  cols={[{ label: "zoom", attrs: {} }]}
+/>
+
+<Variants
+  as="div"
+  corner="buttons"
+  base={{ class: "talos-button-group", role: "group", "aria-label": "Range" }}
+  html='<button type="button" class="talos-button talos-button--xs" aria-pressed="false">1h</button><button type="button" class="talos-button talos-button--xs" aria-pressed="true">24h</button><button type="button" class="talos-button talos-button--xs" aria-pressed="false">7d</button><button type="button" class="talos-button talos-button--xs" aria-pressed="false">30d</button>'
+  rows={[{ label: "primary, xs", attrs: {} }]}
+  cols={[{ label: "time range", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-button-group` joins related [buttons](/docs/components/button/) into
+one control: a view switch, a time range, zoom in and out. Inner buttons go
+square, the last keeps the bottom-right cut, and neighbours overlap by 1px so
+they share one hairline. The hovered, focused or pressed button rises so its
+edge is drawn whole. Use buttons of one variant and size in a group.
+
+```html
+<div class="talos-button-group" role="group" aria-label="View">
+  <button class="talos-button talos-button--secondary" aria-pressed="true">List</button>
+  <button class="talos-button talos-button--secondary" aria-pressed="false">Timeline</button>
+</div>
+```
+
+A button may sit directly in the group or one level down, inside an element
+that wraps it ([`<talos-action>`](/docs/actions/action/),
+`<talos-menu-button>`), which is how a [split button](/docs/actions/split-button/)
+is built.
+
+### Keyboard and semantics
+
+Give the group `role="group"` and an `aria-label`. Each button stays a tab
+stop. For a one-of-many choice set `aria-pressed` on every button and move it
+on press: the pressed look reads from the ARIA attribute, so the markup and the
+look cannot disagree. For a form value use a [toggle](/docs/instruments/toggle/)
+instead.
+
+### Events
+
+None of its own: each button fires its native `click`, logged under the stage.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-button-group` | block | inline-flex row; inner buttons square, last one cut, shared hairlines |

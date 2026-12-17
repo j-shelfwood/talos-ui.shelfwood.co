@@ -1,0 +1,17 @@
+---
+/**
+ * Download scenario: exporting December's run history as CSV from the runs
+ * overview. The export button is the workbench target; it fetches a real file
+ * from this site and fills as the bytes arrive.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="runs · export" events={["talos:action", "talos:done", "talos:failed"]}>
+  <p class="scene__text">600 runs from 1 to 16 December: job, status, start, duration and bytes moved. One row per run.</p>
+  <div class="scene__row scene__end">
+    <talos-download data-sandbox-target href="/demo/runs-2026-12.csv" filename="runs-2026-12.csv" done-label="Saved runs-2026-12.csv">
+      <button type="button" class="talos-button talos-button--secondary"><span class="talos-button__label">Export CSV</span></button>
+    </talos-download>
+  </div>
+</Scene>

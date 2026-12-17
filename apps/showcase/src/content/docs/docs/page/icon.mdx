@@ -1,0 +1,79 @@
+---
+title: Icon
+workbench: talos-icon
+description: The talos icon set, one glyph per element or as SVG strings, sized with the text and painted in currentColor.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import IconBrowser from "../../../../components/sandbox/scenarios/talos-icon.browser.astro";
+
+## States
+
+An icon has no states of its own: it takes the colour and size of the text it
+sits in. Without `label` it is decorative (`aria-hidden`); with one it is an
+image with that name. An unknown `name` renders nothing.
+
+<Variants
+  as="talos-icon"
+  corner="colour"
+  base={{ name: "warning", size: "28" }}
+  rows={[{ label: "warning", attrs: {} }]}
+  cols={[
+    { label: "inherits", attrs: {} },
+    { label: "accent", attrs: { style: "color: var(--talos-accent)" } },
+    { label: "warning", attrs: { style: "color: var(--talos-warning)" } },
+    { label: "danger", attrs: { style: "color: var(--talos-danger)" } },
+  ]}
+/>
+
+## Variants
+
+The whole set. Press one to copy its `<talos-icon>` tag.
+
+<IconBrowser />
+
+## How to use it
+
+Use the icons for the actions and states the set covers (close, copy, filter,
+download, warning, play, the arrows and chevrons). Each is drawn on a 24-unit
+grid with a 1.5 stroke in `currentColor`, square caps and mitred joins; framed
+glyphs carry the chamfer of the panels.
+
+```html
+<button class="talos-button talos-button--ghost">
+  <talos-icon name="download"></talos-icon>
+  <span class="talos-button__label">Export</span>
+</button>
+<button class="talos-button talos-button--ghost" aria-label="Settings"><talos-icon name="settings"></talos-icon></button>
+<talos-icon name="warning" label="Warning" size="20"></talos-icon>
+```
+
+`<talos-icon>` renders one glyph in a shadow root. `size` is the edge as a CSS
+length or a px number (default `1em`, so it follows the text). In an
+icon-only button, name the button (`aria-label`) and leave the icon decorative.
+
+### Without the element
+
+`@j_shelfwood/talos-ui/icons` is pure strings with no DOM, safe in SSR, build
+scripts and server templates (this page's browser is drawn that way):
+
+```js
+import { iconSvg, iconSprite, ICON_NAMES, isIconName } from "@j_shelfwood/talos-ui/icons";
+
+el.innerHTML = iconSvg("close", { label: "Close", size: 20 });
+// or one sprite per page, then <svg><use href="#talos-icon-close"/></svg>
+document.body.insertAdjacentHTML("afterbegin", iconSprite());
+```
+
+`iconSvg` throws on a name outside the set; `isIconName` checks first.
+
+### Events
+
+None.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-icon"; // the element
+import { iconSvg } from "@j_shelfwood/talos-ui/icons"; // the strings
+```

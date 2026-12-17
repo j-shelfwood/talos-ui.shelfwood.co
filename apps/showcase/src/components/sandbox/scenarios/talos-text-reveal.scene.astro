@@ -1,0 +1,32 @@
+---
+/**
+ * Text reveal scenario: the one-line verdict at the top of an incident
+ * post-mortem, revealed word by word. The reveal is the workbench target;
+ * Replay rewrites its text, which re-runs the entrance and its talos:done.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="incident 311 · post-mortem" events={["talos:done"]}>
+  <talos-text-reveal data-sandbox-target class="scene__verdict">An expired write key stopped every upload to cold store for six hours; no data was lost.</talos-text-reveal>
+  <div class="scene__row scene__end">
+    <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-reveal-replay>Replay</button>
+  </div>
+</Scene>
+
+<script>
+  const el = document.querySelector<HTMLElement>("talos-text-reveal[data-sandbox-target]");
+  const text = el?.textContent ?? "";
+  document.querySelector("[data-reveal-replay]")?.addEventListener("click", () => {
+    if (!el) return;
+    el.textContent = "";
+    requestAnimationFrame(() => (el.textContent = text));
+  });
+</script>
+
+<style>
+  .scene__verdict {
+    font-size: var(--talos-text-lg);
+    line-height: 1.5;
+  }
+</style>
