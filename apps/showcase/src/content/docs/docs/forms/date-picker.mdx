@@ -48,13 +48,15 @@ the inline [calendar](/docs/forms/calendar/).
 
 ```html
 <label class="talos-label" for="window-date">Window date</label>
-<talos-date-picker name="window_date" locale="en-GB" min="2027-01-04" max="2027-02-26" weekdays-only required>
-  <input class="talos-input" id="window-date" placeholder="dd/mm/yyyy" />
+<talos-date-picker name="window_date" locale="en-GB" placeholder="dd/mm/yyyy" min="2027-01-04" max="2027-02-26" weekdays-only required>
+  <input class="talos-input" id="window-date" />
 </talos-date-picker>
 ```
 
 Bring your own `<input class="talos-input">` as a child to give it an `id` for
 a label (as above); without one the picker creates it, labelled by `label`.
+The picker writes its own `placeholder` onto that input, so set it on the
+picker, not on the input.
 `@j_shelfwood/talos-ui/wc/talos-date-picker` registers both elements.
 
 ### Typing and the form value
