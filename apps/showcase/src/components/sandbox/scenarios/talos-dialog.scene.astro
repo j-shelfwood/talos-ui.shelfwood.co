@@ -1,0 +1,45 @@
+---
+/**
+ * Dialog scenario: confirming the delete of a failed run. The dialog starts
+ * open in place (non-modal) so its chrome sits on the stage; the "Delete run"
+ * button opens it as a modal through the opener module once it is closed.
+ * The dialog is the workbench target.
+ */
+---
+
+<div class="scene">
+  <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-talos-dialog-open="wb-delete-run">Delete run</button>
+  <dialog id="wb-delete-run" class="talos-dialog" aria-labelledby="wb-delete-run-title" closedby="any" open data-sandbox-target>
+    <form method="dialog">
+      <header class="talos-dialog__header">
+        <h2 class="talos-dialog__title" id="wb-delete-run-title">Delete run 42</h2>
+        <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-close aria-label="Close">×</button>
+      </header>
+      <div class="talos-dialog__body">The run and its logs are removed. Scheduled reruns of nightly-backup are cancelled.</div>
+      <footer class="talos-dialog__actions">
+        <button type="button" class="talos-button talos-button--secondary" data-talos-dialog-close value="cancel">Cancel</button>
+        <button class="talos-button" value="confirm">Delete</button>
+      </footer>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  import { installDialogOpener } from "@j_shelfwood/talos-ui/dialog";
+  installDialogOpener();
+</script>
+
+<style>
+  .scene {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+  }
+  .scene dialog[open]:not(:modal) {
+    position: static;
+    margin: 0;
+    width: min(var(--_w), 100%);
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+/**
+ * Window scenario: a file explorer pane inside a dashboard panel, the
+ * repository of the service being fixed. The window is the workbench target;
+ * the panel around it shows what the inset and flush frames are for.
+ */
+---
+
+<div class="glass-panel scene">
+  <div class="glass-panel-content talos-pad">
+    <span class="talos-eyebrow">Repository · billing-api</span>
+    <section class="talos-window scene__window" data-sandbox-target>
+      <header class="talos-window__bar">
+        <span class="talos-window__dots" aria-hidden="true">
+          <span class="talos-window__dot talos-window__dot--nominal"></span>
+          <span class="talos-window__dot"></span>
+          <span class="talos-window__dot"></span>
+        </span>
+        <span class="talos-window__title">explorer · fix/rotate-backup-volume</span>
+      </header>
+      <nav class="talos-window__tabs" role="tablist" aria-label="Open files">
+        <button class="talos-window__tab" role="tab" type="button" aria-selected="true">backup.sh</button>
+        <button class="talos-window__tab" role="tab" type="button" aria-selected="false">cron.yaml</button>
+      </nav>
+      <div class="talos-window__body">
+        <ul class="talos-tree">
+          <li>
+            <span class="talos-tree__dir">ops</span>
+            <ul>
+              <li><a class="talos-tree__file" href="#backup" aria-current="page">backup.sh</a></li>
+              <li><a class="talos-tree__file" href="#cron">cron.yaml</a></li>
+            </ul>
+          </li>
+          <li><a class="talos-tree__file" href="#readme">README.md</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .scene {
+    width: min(100%, 30rem);
+    contain: inline-size;
+  }
+  .scene__window {
+    min-width: 0;
+    margin-top: 0.75rem;
+  }
+</style>

@@ -1,36 +1,42 @@
 ---
 title: Dialog
+workbench: talos-dialog
 description: A modal on the native <dialog>, opened declaratively; the browser owns focus, Esc and the top layer.
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import EventLog from "../../../../components/EventLog.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+A dialog is closed (not rendered) or open. Open with `showModal()` it sits in
+the top layer over a scrim; open in place (the `open` attribute, as on the
+stage) it is a panel in the page. The look of the panel is the same.
+
+## Variants
+
+<Variants
+  as="dialog"
+  corner="width"
+  base={{ class: "talos-dialog", open: true, style: "position: static; margin: 0; max-width: 100%" }}
+  rows={[
+    { label: "sm 24rem", attrs: { class: "talos-dialog--sm" } },
+    { label: "md 32rem", attrs: {} },
+  ]}
+  cols={[{ label: "confirm", attrs: {} }]}
+  html='<header class="talos-dialog__header"><h2 class="talos-dialog__title">Rotate the API key?</h2></header><div class="talos-dialog__body">Every client on the current key stops working until it is updated.</div><footer class="talos-dialog__actions"><button type="button" class="talos-button talos-button--secondary">Keep key</button><button type="button" class="talos-button">Rotate</button></footer>'
+/>
+
+`--lg` is 48rem; `--full` is 48rem and fills the whole viewport below 640px
+(square, no edge), for a long form on a phone.
+
+## How to use it
 
 `.talos-dialog` styles a native `<dialog>` in the light DOM. Opened with
 `showModal()`, the browser supplies the top layer (above every z-index), the
 inert page, the focus trap, Esc and focus return. `closedby="any"` adds
 backdrop dismiss, and a `<form method="dialog">` inside closes it with the
-submitter's value.
-
-## Confirm dialog
-
-<Demo>
-  <button type="button" class="talos-button" data-talos-dialog-open="demo-delete-run">Delete run</button>
-  <dialog id="demo-delete-run" class="talos-dialog" aria-labelledby="demo-delete-run-title" closedby="any">
-    <form method="dialog">
-      <header class="talos-dialog__header">
-        <h2 class="talos-dialog__title" id="demo-delete-run-title">Delete run 42</h2>
-        <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-close aria-label="Close">×</button>
-      </header>
-      <div class="talos-dialog__body">The run and its logs are removed. Scheduled reruns are cancelled.</div>
-      <footer class="talos-dialog__actions">
-        <button type="button" class="talos-button talos-button--secondary" data-talos-dialog-close value="cancel">Cancel</button>
-        <button class="talos-button" value="confirm">Delete</button>
-      </footer>
-    </form>
-  </dialog>
-  <EventLog target=".talos-dialog" events={["talos:open", "talos:close"]} />
-</Demo>
+submitter's value. Close the dialog on the stage (Cancel, ×, or Open off),
+then press "Delete run" to see it as a modal.
 
 ```html
 <button type="button" class="talos-button" data-talos-dialog-open="delete-run">Delete run</button>
@@ -50,19 +56,20 @@ submitter's value.
 </dialog>
 ```
 
-The log shows `talos:close` with the `returnValue`: `confirm` from the submit
-button, `cancel` from the Cancel button, and `""` after Esc or a backdrop
-click, because opening resets it.
+Parts: `__header`, `__title`, `__body` (scrolls when the content is taller
+than the viewport) and `__actions`. The backdrop is `--talos-overlay-scrim`.
+Opening and closing fade and lift through `@starting-style`; under reduced
+motion they are instant.
 
-## Opening it
+### Opening it
 
 ```js
 import { installDialogOpener } from "@j_shelfwood/talos-ui/dialog";
 installDialogOpener(); // idempotent, a no-op during SSR; returns dispose()
 ```
 
-The opener is one delegated listener set on the document, so it covers dialogs
-rendered later. The CDN bundle installs it.
+The opener is one delegated listener set on the document, so it covers
+dialogs rendered later. The CDN bundle installs it.
 
 - `data-talos-dialog-open="<id>"` opens that dialog with `showModal()`.
 - `data-talos-dialog-close` closes the nearest dialog; its `value` becomes
@@ -71,49 +78,15 @@ rendered later. The CDN bundle installs it.
   `command="close"` and `command="request-close"`), run natively where the
   browser supports them and are polyfilled for `.talos-dialog` elsewhere.
 
-<Demo>
-  <button type="button" class="talos-button talos-button--secondary" commandfor="demo-invoker" command="show-modal">Open with commandfor</button>
-  <dialog id="demo-invoker" class="talos-dialog talos-dialog--sm" aria-labelledby="demo-invoker-title" closedby="any">
-    <header class="talos-dialog__header">
-      <h2 class="talos-dialog__title" id="demo-invoker-title">Invoker command</h2>
-    </header>
-    <div class="talos-dialog__body">Opened by <code>command="show-modal"</code>, no script per dialog.</div>
-    <footer class="talos-dialog__actions">
-      <button type="button" class="talos-button" commandfor="demo-invoker" command="close">Close</button>
-    </footer>
-  </dialog>
-</Demo>
+`returnValue` is `confirm` from the submit button, `cancel` from the Cancel
+button, and `""` after Esc or a backdrop click, because opening resets it.
 
-```html
-<button type="button" commandfor="note" command="show-modal">Open</button>
-<dialog id="note" class="talos-dialog talos-dialog--sm" closedby="any">
-  …
-  <button type="button" commandfor="note" command="close">Close</button>
-</dialog>
-```
-
-## Alert dialog
-
-<Demo>
-  <button type="button" class="talos-button talos-button--secondary" data-talos-dialog-open="demo-alert">Rotate key</button>
-  <dialog id="demo-alert" class="talos-dialog talos-dialog--sm" role="alertdialog" closedby="none" aria-labelledby="demo-alert-title" aria-describedby="demo-alert-body">
-    <form method="dialog">
-      <header class="talos-dialog__header">
-        <h2 class="talos-dialog__title" id="demo-alert-title">Rotate the API key?</h2>
-      </header>
-      <div class="talos-dialog__body" id="demo-alert-body">Every client using the current key stops working until it is updated.</div>
-      <footer class="talos-dialog__actions">
-        <button class="talos-button talos-button--secondary" value="cancel" autofocus>Keep key</button>
-        <button class="talos-button" value="rotate">Rotate</button>
-      </footer>
-    </form>
-  </dialog>
-</Demo>
+### Alert dialog
 
 ```html
 <dialog id="rotate" class="talos-dialog talos-dialog--sm" role="alertdialog" closedby="none"
         aria-labelledby="rotate-title" aria-describedby="rotate-body">
-  <form method="dialog">…</form>
+  <form method="dialog">…<button class="talos-button talos-button--secondary" value="cancel" autofocus>Keep key</button>…</form>
 </dialog>
 ```
 
@@ -121,7 +94,7 @@ rendered later. The CDN bundle installs it.
 dismisses it where `closedby` is supported, so the user picks an action. Put
 `autofocus` on the least destructive one.
 
-## Keyboard
+### Keyboard
 
 | Key | Action |
 | --- | --- |
@@ -130,21 +103,7 @@ dismisses it where `closedby` is supported, so the user picks an action. Put
 | Esc | closes it (not with `closedby="none"`) |
 | on close | focus returns to the opener when it is still in the page |
 
-## Sizes and parts
-
-| Class | Width |
-| --- | --- |
-| `.talos-dialog--sm` | 24rem |
-| `.talos-dialog` | 32rem |
-| `.talos-dialog--lg` | 48rem |
-| `.talos-dialog--full` | the full viewport below 640px |
-
-Parts: `__header`, `__title`, `__body` (scrolls when the content is taller than
-the viewport) and `__actions`. The backdrop is `--talos-overlay-scrim`. Opening
-and closing fade and lift through `@starting-style`; under reduced motion they
-are instant.
-
-## Events
+### Events
 
 | Event | Detail | When |
 | --- | --- | --- |
@@ -153,3 +112,12 @@ are instant.
 
 Both are composed and bubble from the dialog. Under Livewire a morph closes an
 open dialog; the [Livewire adapter](/docs/livewire/) keeps it open.
+
+## Classes
+
+| Class | Width |
+| --- | --- |
+| `.talos-dialog--sm` | 24rem |
+| `.talos-dialog` | 32rem |
+| `.talos-dialog--lg` | 48rem |
+| `.talos-dialog--full` | 48rem; the full viewport below 640px |

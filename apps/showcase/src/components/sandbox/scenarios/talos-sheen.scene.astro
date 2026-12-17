@@ -1,0 +1,45 @@
+---
+/**
+ * Sheen scenario: three status panels of one region. Move the pointer across
+ * them and the light follows it inside the panel it is over. The panel that
+ * carries `.sheen-target` shows what a narrower selector keeps. The
+ * <talos-sheen> host is the workbench target.
+ */
+---
+
+<talos-sheen class="scene" data-sandbox-target>
+  <div class="glass-panel sheen-target">
+    <div class="glass-panel-content talos-pad">
+      <span class="talos-eyebrow">Region</span>
+      <strong class="scene__value">eu-west-3</strong>
+    </div>
+  </div>
+  <div class="glass-panel">
+    <div class="glass-panel-content talos-pad">
+      <span class="talos-eyebrow">Latency p95</span>
+      <strong class="scene__value">182 ms</strong>
+    </div>
+  </div>
+  <div class="glass-panel">
+    <div class="glass-panel-content talos-pad">
+      <span class="talos-eyebrow">Errors</span>
+      <strong class="scene__value">0</strong>
+    </div>
+  </div>
+</talos-sheen>
+
+<style>
+  .scene {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem;
+    width: min(100%, 34rem);
+  }
+  .scene__value {
+    display: block;
+    margin-top: 0.5rem;
+    font-family: var(--talos-font-display);
+    font-weight: 300;
+    font-size: var(--talos-text-lg);
+  }
+</style>

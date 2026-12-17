@@ -1,0 +1,34 @@
+---
+/**
+ * Accordion scenario: the runbook of a failing backup job, one section open at
+ * a time. The first row ("Symptoms") is the workbench target.
+ */
+---
+
+<section class="talos-window talos-chamfer scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">runbook · nightly-backup failed</span>
+  </header>
+  <div class="talos-window__body">
+    <div class="talos-accordion">
+      <details class="talos-accordion__item" name="runbook" open data-sandbox-target>
+        <summary class="talos-accordion__summary">Symptoms</summary>
+        <div class="talos-accordion__body">The 02:00 job exits with code 3 and the snapshot list stops at yesterday.</div>
+      </details>
+      <details class="talos-accordion__item" name="runbook">
+        <summary class="talos-accordion__summary">Check the volume</summary>
+        <div class="talos-accordion__body">Run <code>df -h /var/backups</code> on db-primary; above 90% the job refuses to start.</div>
+      </details>
+      <details class="talos-accordion__item" name="runbook">
+        <summary class="talos-accordion__summary">Rerun and verify</summary>
+        <div class="talos-accordion__body">Start the job by hand, then restore the newest snapshot to the scratch host.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene {
+    width: min(100%, 30rem);
+  }
+</style>

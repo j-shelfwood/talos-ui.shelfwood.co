@@ -2,7 +2,8 @@
  * Browser sweep of the forms and components workbench pages migrated from
  * their demo pages, against a served build.
  *
- * Per page: the stage target renders a box, the control panel has controls,
+ * Per page: the stage target renders a box, a fresh URL carries no settings,
+ * the control panel has controls,
  * one named control writes its attribute, modifier class or text on the live
  * element and the code pane shows it, and the page logs no error. Form pieces
  * also take a value on the stage and the "Form value" readout (what
@@ -130,7 +131,7 @@ const readSetting = (target: Locator, s: Setting) =>
     if (w.kind === "attribute") return s.kind === "switch" ? (el.hasAttribute(w.attr) ? "" : null) : el.getAttribute(w.attr);
     if (w.kind === "modifier") {
       const on = (s.options ?? []).find((o) => o.value && el.classList.contains(`${w.block}--${o.value}`));
-      return on ? on.value : null;
+      return on ? (s.kind === "switch" ? "" : on.value) : null;
     }
     return ((w.selector ? el.querySelector(w.selector) : el)?.textContent ?? "").trim();
   }, s);
@@ -150,7 +151,7 @@ async function operate(page: Page, s: Setting, value: string | undefined, before
 /** The markup the code pane must hold once `s` reads `v`. */
 function snippet(s: Setting, v: string | null): string {
   const w = s.writtenAs;
-  if (w.kind === "modifier") return `${w.block}--${v}`;
+  if (w.kind === "modifier") return `${w.block}--${s.kind === "switch" ? s.options![0].value : v}`;
   if (w.kind === "text") return v!;
   return s.kind === "switch" ? ` ${w.attr}` : `${w.attr}="${v}"`;
 }
@@ -177,6 +178,7 @@ for (const [slug, c] of Object.entries(CASES)) {
 
     const box = await target.boundingBox();
     assert.ok(box && box.width > 0 && box.height > 0, `the stage target renders a box: ${JSON.stringify(box)}`);
+    assert.equal(new URL(page.url()).search, "", "a fresh page has no settings in its URL");
     const controls = await page.locator("[data-sandbox-panel] [data-setting]").count();
     assert.ok(controls > 0, "the control panel has controls");
 
@@ -213,7 +215,7 @@ for (const [slug, c] of Object.entries(CASES)) {
       const name = slug.replace("/", "-");
       await page.locator("[data-sandbox-reset]").click();
       await page.waitForTimeout(300);
-      await page.locator("[data-sandbox]").screenshot({ path: `${SHOTS}/${name}-1280.png` });
+      await page.screenshot({ path: `${SHOTS}/${name}-1280.png` });
       await page.setViewportSize({ width: 430, height: 932 });
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${SHOTS}/${name}-430.png` });
