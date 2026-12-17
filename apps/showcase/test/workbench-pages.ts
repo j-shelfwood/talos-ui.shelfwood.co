@@ -38,6 +38,10 @@ interface Check {
   /** Drive the stage so the target fires `event`. */
   act: (page: Page) => Promise<unknown>;
   event: string;
+  /** Run before the stage checks (e.g. scroll so a scroll-revealed target shows). */
+  prepare?: (page: Page) => Promise<unknown>;
+  /** Selector of the event log to read. Default: the first on the page. */
+  log?: string;
 }
 
 const t = (page: Page) => page.locator("[data-sandbox-target]");
@@ -49,6 +53,12 @@ async function press(page: Page, sel: string, ms: number) {
   await page.mouse.down();
   await page.waitForTimeout(ms);
   await page.mouse.up();
+}
+
+/** Scroll the page down until the back-to-top button has shown. */
+async function scrolled(p: Page) {
+  await p.evaluate(() => window.scrollTo(0, 400));
+  await p.waitForFunction(() => document.querySelector("talos-back-to-top[data-sandbox-target]")?.hasAttribute("data-shown"));
 }
 
 const checks: Check[] = [
@@ -186,9 +196,90 @@ const checks: Check[] = [
     },
     event: "talos:change",
   },
+  {
+    path: "/docs/page/back-to-top/",
+    prepare: scrolled,
+    control: { setting: "label", value: "Top", attr: ["label", "Top"] },
+    act: async (p) => {
+      await scrolled(p);
+      await t(p).click();
+      await p.waitForFunction(() => window.scrollY === 0);
+    },
+    event: "talos:select",
+  },
+  {
+    path: "/docs/page/theme-toggle/",
+    control: { setting: "label", value: "Light mode", attr: ["label", "Light mode"] },
+    act: async (p) => {
+      await t(p).click();
+      assert.equal(await p.locator("html").getAttribute("data-talos-scheme"), "light", "the toggle sets the light scheme on <html>");
+    },
+    event: "talos:scheme",
+  },
+  {
+    path: "/docs/page/motion-switch/",
+    control: { setting: "label", value: "Animation", attr: ["label", "Animation"] },
+    act: async (p) => {
+      await t(p).click();
+      assert.equal(await p.locator("html").getAttribute("data-talos-motion"), "off", "the switch turns motion off on <html>");
+    },
+    event: "talos:motion",
+  },
+  {
+    path: "/docs/page/sound-toggle/",
+    control: { setting: "label", value: "Sounds", attr: ["label", "Sounds"] },
+    act: async (p) => {
+      await t(p).click();
+      await p.locator("[data-sound-state]").filter({ hasText: "Sound is on" }).waitFor();
+    },
+    event: "talos:change",
+  },
+  {
+    path: "/docs/page/cover/",
+    control: { setting: "open", value: true, attr: ["open", ""] },
+    act: (p) => t(p).click(),
+    event: "talos:open",
+  },
+  {
+    path: "/docs/page/text-reveal/",
+    control: { setting: "step", value: "80", attr: ["step", "80"] },
+    act: (p) => p.locator("[data-reveal-replay]").click(),
+    event: "talos:done",
+  },
+  {
+    path: "/docs/page/icon/",
+    control: { setting: "label", value: "Alerts", attr: ["label", "Alerts"] },
+    act: (p) => p.getByRole("button", { name: "Copy download" }).click(),
+    event: "talos:done",
+    log: ".icon-browser [data-event-log]",
+  },
+  {
+    path: "/docs/page/scheme/",
+    workbench: false,
+    act: (p) => p.getByRole("button", { name: 'setScheme("light")' }).click(),
+    event: "talos:scheme",
+  },
+  {
+    path: "/docs/page/speed/",
+    workbench: false,
+    act: (p) => p.getByRole("button", { name: "Run the guard" }).click(),
+    event: "talos:speed",
+  },
+  {
+    path: "/docs/page/gestures/",
+    workbench: false,
+    act: async (p) => {
+      const box = (await p.locator("[data-gesture-pad]").boundingBox())!;
+      await p.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+      await p.mouse.down();
+      await p.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 4 });
+      await p.mouse.up();
+    },
+    event: "talos:swipe",
+  },
 ];
 
-const SHOT = new Set(["/docs/actions/action/", "/docs/actions/private/", "/docs/lists/bulk-actions/"]);
+const SHOT = new Set(["/docs/actions/hold/", "/docs/actions/private/", "/docs/actions/toast/", "/docs/lists/bulk-actions/", "/docs/lists/reorder-list/", "/docs/page/sound-toggle/", "/docs/page/icon/"]);
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 const failures: string[] = [];
@@ -207,6 +298,7 @@ async function open(path: string, width = 1280): Promise<{ page: Page; errors: s
 for (const c of checks.filter((c) => !ONLY || c.path.includes(ONLY))) {
   try {
     const { page, errors } = await open(c.path);
+    await c.prepare?.(page);
     if (c.workbench !== false) {
       await page.waitForFunction(() => !!document.querySelector("[data-sandbox-code]")?.textContent);
       assert.equal(await page.locator("[data-sandbox-scene] [data-sandbox-target]").count(), 1, "one target on the stage");
@@ -225,7 +317,7 @@ for (const c of checks.filter((c) => !ONLY || c.path.includes(ONLY))) {
       }
     }
     await c.act(page);
-    const log = page.locator("[data-event-log]").first();
+    const log = page.locator(c.log ?? "[data-event-log]").first();
     await log.filter({ hasText: c.event }).waitFor({ timeout: 8000 });
     assert.deepEqual(errors, [], "no page or console errors");
     console.log(`ok   ${c.path}  ${c.event}  ${(await log.locator("li").first().textContent())?.trim()}`);

@@ -1,0 +1,30 @@
+---
+/**
+ * Cover scenario: a recovery code under a shutter on an account's security
+ * page. The cover is the workbench target; a press slides it away, Escape
+ * inside slides it back.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="account · security · recovery" events={["talos:open", "talos:close"]}>
+  <p class="scene__text">Use this code once if you lose your second factor. Anyone who sees it can sign in as you.</p>
+  <talos-cover data-sandbox-target label="Reveal recovery code">
+    <span slot="cover">Reveal recovery code</span>
+    <div class="scene__secret">
+      <code class="scene__mono">7K2Q-9XPL-44MV-RD8A</code>
+      <talos-copy value="7K2Q-9XPL-44MV-RD8A"><button type="button" class="talos-button talos-button--ghost talos-button--xs">Copy</button></talos-copy>
+    </div>
+  </talos-cover>
+</Scene>
+
+<style>
+  .scene__secret {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+</style>

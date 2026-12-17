@@ -1,0 +1,18 @@
+---
+/**
+ * Back-to-top scenario: the jump back up a long runbook. The element is the
+ * workbench target with a low threshold, so it shows in the bottom-right
+ * corner once this page has scrolled 120px; a press scrolls to the top and
+ * focuses the content. It sits outside the window: the window's chamfer
+ * clip-path would clip a fixed descendant.
+ */
+import Scene from "./Scene.astro";
+---
+
+<Scene title="runbook · restore from cold store" events={["talos:select"]}>
+  <p class="scene__text">
+    Scroll the page a little: the button appears in the bottom-right corner once the page is 120px down,
+    and a press brings you and the keyboard focus back to the top of the content.
+  </p>
+</Scene>
+<talos-back-to-top data-sandbox-target threshold="120" target="content">Back to top</talos-back-to-top>

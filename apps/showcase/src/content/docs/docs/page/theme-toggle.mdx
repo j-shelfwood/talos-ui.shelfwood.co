@@ -1,0 +1,50 @@
+---
+title: Theme toggle
+workbench: talos-theme-toggle
+description: The dark and light switch; on is light, and it stores the choice through the scheme module.
+---
+
+## States
+
+Off is the dark scheme, on the light one. The toggle shows whatever
+`data-talos-scheme` on `<html>` says, set by this toggle, another one or the
+system preference, so two toggles on a page never disagree.
+
+## Variants
+
+`label` is the visible label and accessible name (default "Light"), read on
+connect.
+
+## How to use it
+
+Use `<talos-theme-toggle>` as the one dark/light control of an app, in its
+settings or header. It drives the [scheme module](/docs/page/scheme/): a press
+calls `setScheme()`, which stores the choice and sets `data-talos-scheme` on
+`<html>`.
+
+```html
+<head>
+  <script>/* SCHEME_BOOT from @j_shelfwood/talos-ui/scheme, inlined before the stylesheets */</script>
+</head>
+…
+<talos-theme-toggle></talos-theme-toggle>
+```
+
+Inline `SCHEME_BOOT` in `<head>` so a light-scheme visitor never sees a dark
+first frame; without it the toggle still works, after a flash.
+
+### Keyboard
+
+A switch: Tab reaches it, Space and Enter flip it.
+
+### Events
+
+None on the element. The scheme module fires `talos:scheme`
+`{ scheme, preference }` on `<html>` when the shown scheme changes; the log
+under the stage listens there.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-theme-toggle"; // this element (brings the scheme module)
+```

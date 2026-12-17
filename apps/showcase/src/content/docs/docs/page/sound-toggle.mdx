@@ -1,0 +1,78 @@
+---
+title: Sound toggle
+workbench: talos-sound-toggle
+description: The one on/off switch for talos interface sounds; off by default, and the press that turns it on proves audio works.
+---
+
+## States
+
+Off (the default as the package ships it: the level glyph dim and struck
+through, "Off" printed beside the label) and on (glyph lit, "On"). The state
+reads without colour. `disabled` dims it and ignores presses. Every toggle on
+the page follows a change made anywhere, so two of them never disagree.
+
+## Variants
+
+`label` is the visible label and accessible name (default "Sound"). The cue
+buttons on the stage are the variants of the kit itself: each plays one of its
+synthesised cues once sound is on.
+
+## How to use it
+
+Use `<talos-sound-toggle>` as the single control for interface sounds, in an
+app's settings or header. Sounds are opt-in: nothing plays until a user turns
+them on, and the choice persists in localStorage.
+
+```html
+<talos-sound-toggle label="Interface sounds"></talos-sound-toggle>
+```
+
+Turning sound on plays `toggle-on`, so the press itself confirms audio works;
+the press is also the user gesture that unlocks audio in the browser.
+`el.enabled` reads and sets the kit's on/off from code.
+
+### The sound kit
+
+`@j_shelfwood/talos-ui/sound` is the kit the toggle drives. It ships no audio
+files: every cue is synthesised with the Web Audio API.
+
+```js
+import { sound, bindSounds } from "@j_shelfwood/talos-ui/sound";
+
+sound.play("success");
+sound.play("select", { index: 3 });      // pitch climbs with the option index
+const hold = sound.hold();               // hold.progress(0.4); hold.finish() | hold.cancel()
+const stop = sound.loading();            // ticks until stop()
+sound.volume = 0.4;
+bindSounds(document, { events: true });  // data-talos-sound="…" plus talos:* events
+```
+
+`bindSounds(root)` plays the cue named by `data-talos-sound` on the clicked
+element (`type` per input event on an input, `toggle` by state on a checkbox,
+`drag` for lift and drop, `none` for silence). With `{ events: true }` the
+`talos:*` events of the elements play their cue too: `talos:open` opens,
+`talos:done` succeeds, `talos:confirm` finishes a hold, `talos:delete` deletes.
+
+A cue does nothing while the kit is off, before a user gesture has unlocked
+audio, or while the page is hidden. Cues: click, type, select, toggle-on,
+toggle-off, open, close, page, send, notification, success, reward, warning,
+error, delete, camera, paper-slide, paper-settle, lift, drop, tick,
+hold-finish, hold-cancel. The kit is one per page (it lives on `globalThis`),
+so the CDN bundle, the element barrel and this entry share it.
+
+### Keyboard
+
+A toggle button (`aria-pressed`): Tab reaches it, Enter and Space flip it.
+
+### Events
+
+`talos:change` `{ enabled }` on a press; bubbles and is composed. The kit
+fires `talos:sound` `{ enabled, volume }` on the document on every on, off or
+volume change.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-sound-toggle"; // this element (brings the kit)
+import { sound, bindSounds } from "@j_shelfwood/talos-ui/sound";
+```

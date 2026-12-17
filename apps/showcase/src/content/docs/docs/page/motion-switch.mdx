@@ -1,0 +1,51 @@
+---
+title: Motion switch
+workbench: talos-motion-switch
+description: The page-wide motion switch; off stills every talos element and the choice persists.
+---
+
+## States
+
+On (motion runs) and off (`data-talos-motion="off"` on `<html>`). While the
+system asks for reduced motion, or the [speed guard](/docs/page/speed/) holds a
+slow device still, the switch shows off and is disabled, with the reason as
+its title: the user cannot turn on what the system turned off.
+
+## Variants
+
+`label` is the visible label and accessible name (default "Motion"), read on
+connect.
+
+## How to use it
+
+Use `<talos-motion-switch>` in an app's display settings, next to the
+[theme toggle](/docs/page/theme-toggle/). Off goes through
+`@j_shelfwood/talos-ui/motion`, which stills every talos element, the light-DOM
+CSS motion and the ambient cursor, and stores the choice.
+
+```html
+<head>
+  <script>/* MOTION_BOOT from @j_shelfwood/talos-ui/motion, inlined, so a stored "off" applies before paint */</script>
+</head>
+…
+<talos-motion-switch></talos-motion-switch>
+```
+
+From code: `setMotion("off")`, `setMotion("on")` and `getMotion()` from
+`@j_shelfwood/talos-ui/motion`; the switch follows them.
+
+### Keyboard
+
+A switch: Tab reaches it, Space and Enter flip it (unless the system holds it
+off).
+
+### Events
+
+None on the element. `setMotion` fires `talos:motion` `{ motion }` on
+`<html>`; the log under the stage listens there.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-motion-switch"; // this element (brings the motion module)
+```
