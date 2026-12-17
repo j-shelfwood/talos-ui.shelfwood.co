@@ -7,7 +7,11 @@
  * bounded by max (a named range bound) and follows a change of max; the code
  * pane shows only non-default settings; the URL holds exactly the changed
  * settings; loading that URL restores them; Reset clears them. Button: the
- * style toggle writes its modifier class. Screenshots of both pages at desktop
+ * style toggle writes its modifier class. Trend: min, a `number | "auto"`
+ * setting, starts on auto with no attribute, Number writes the slider's value,
+ * Auto removes it. Meter: ticks, a `boolean | "off"` choice, writes the bare
+ * attribute for On (code pane, URL and restore agree) and its literal for Off.
+ * Screenshots of both pages at desktop
  * and phone width go to SHOTS when set.
  *
  * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun test/sandbox.ts
@@ -129,6 +133,45 @@ assert.ok(bhtml.includes('class="talos-button talos-button--ghost"') && bhtml.in
 assert.deepEqual(params(button), { label: "Ship it", style: "ghost" });
 assert.ok(!bhtml.includes("data-astro") && !bhtml.includes("data-sandbox"), `button code carries no build attributes: ${bhtml}`);
 
+// --- trend: a `number | "auto"` setting ------------------------------------------
+const trend = await open("/docs/instruments/trend/");
+const minMode = trend.locator('[data-setting="min"][data-role="special"]');
+const minSlider = trend.locator('input[type="range"][data-setting="min"]');
+assert.equal(await minMode.getAttribute("value"), "auto", "min starts on its named default");
+assert.equal(await target(trend).getAttribute("min"), null, "the auto default writes no attribute");
+assert.ok(await minSlider.evaluate((i) => i.closest(".sb-row")!.hasAttribute("data-special")), "the slider is parked while auto");
+await minMode.getByText("Number", { exact: true }).click();
+assert.match((await target(trend).getAttribute("min"))!, /^-?\d+$/, "Number writes a number");
+await minSlider.fill("20");
+assert.equal(await target(trend).getAttribute("min"), "20", "the slider writes min");
+assert.equal(await minMode.getAttribute("value"), "#", "the mode shows Number");
+assert.equal(await minSlider.evaluate((i) => i.closest(".sb-row")!.hasAttribute("data-special")), false, "the slider is live");
+assert.equal(params(trend).min, "20");
+assert.ok((await code(trend))!.includes('min="20"'), "code pane has the number");
+await minMode.getByText("Auto", { exact: true }).click();
+assert.equal(await target(trend).getAttribute("min"), null, "Auto, the default, removes the attribute");
+assert.equal(params(trend).min, undefined, "and leaves the URL");
+
+// --- meter: a `boolean | "off"` choice with the bare attribute ---------------------
+const meter = await open("/docs/instruments/meter/");
+const ticks = meter.locator('[data-setting="ticks"]');
+assert.equal(await target(meter).getAttribute("ticks"), null, "ticks start absent");
+await ticks.getByText("On", { exact: true }).click();
+assert.equal(await target(meter).getAttribute("ticks"), "", "On writes the bare attribute");
+const mhtml = (await code(meter))!;
+assert.ok(/ ticks[ >]/.test(mhtml) && !mhtml.includes("ticks="), `code pane shows bare ticks: ${mhtml}`);
+assert.equal(params(meter).ticks, "on");
+await ticks.getByText("Off", { exact: true }).click();
+assert.equal(await target(meter).getAttribute("ticks"), "off", "Off writes its literal");
+assert.ok((await code(meter))!.includes('ticks="off"'));
+const bareUrl = new URL(meter.url());
+bareUrl.searchParams.set("ticks", "on");
+const meterRestored = await open(bareUrl.pathname + bareUrl.search);
+assert.equal(await target(meterRestored).getAttribute("ticks"), "", "the URL restores the bare attribute");
+assert.equal(await meterRestored.locator('[data-setting="ticks"]').getAttribute("value"), "on", "the choice reflects it");
+await ticks.getByText("Default", { exact: true }).click();
+assert.equal(await target(meter).getAttribute("ticks"), null, "Default removes it");
+
 // --- screenshots ----------------------------------------------------------------
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
@@ -145,4 +188,4 @@ if (SHOTS) {
 
 assert.deepEqual(errors, [], "no page errors");
 await browser.close();
-console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier: ok");
+console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier; trend number|auto; meter bare choice: ok");
