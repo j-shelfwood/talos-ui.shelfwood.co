@@ -1,0 +1,99 @@
+---
+title: Crop
+workbench: talos-crop
+description: A box over a picture, moved, resized and optionally locked to a ratio; a form control that submits the box in the picture's own pixels.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+export const avatar = `<img src="/media/avatar-upload.svg" width="900" height="600" alt="Uploaded profile picture">`;
+
+## States
+
+<Variants
+  as="talos-crop"
+  corner="box"
+  base={{ aspect: "1", label: "Avatar crop", style: "width:12rem" }}
+  html={avatar}
+  rows={[{ label: "avatar", attrs: {} }]}
+  cols={[
+    { label: "default box", attrs: {} },
+    { label: "set", attrs: { value: "300 120 300 300" } },
+    { label: "disabled", attrs: { value: "300 120 300 300", disabled: true } },
+  ]}
+/>
+
+<Variants
+  as="talos-crop"
+  corner="no picture"
+  base={{ label: "Avatar crop", required: true, style: "width:12rem" }}
+  html={`<img alt="Nothing uploaded yet">`}
+  rows={[{ label: "empty", attrs: {} }]}
+  cols={[{ label: "no size known", attrs: {} }]}
+/>
+
+Until the picture's size is known there is no box and the value is empty;
+`required` then makes the field invalid.
+
+## Variants
+
+<Variants
+  as="talos-crop"
+  corner="aspect"
+  base={{ label: "Crop", style: "width:12rem" }}
+  html={`<img src="/media/pass-0412.svg" width="640" height="400" alt="Coast at 04:12 UTC">`}
+  rows={[{ label: "frame 04:12", attrs: {} }]}
+  cols={[
+    { label: "free", attrs: {} },
+    { label: "1", attrs: { aspect: "1" } },
+    { label: "16/9", attrs: { aspect: "16/9" } },
+    { label: "3/4", attrs: { aspect: "3/4" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-crop>` is for cutting an uploaded picture to the shape it will be
+shown in: an avatar, a thumbnail, a social card. The element only chooses
+the box; the server (or a canvas) applies it to the original.
+
+```html
+<form>
+  <talos-crop name="avatar_crop" aspect="1" label="Avatar crop" required>
+    <img src="/uploads/8812.jpg" alt="Uploaded profile picture">
+  </talos-crop>
+</form>
+```
+
+The box is in source pixels: the img's natural size, or `width` and `height`
+when given (the size of the original the crop is applied to, when the img is
+a smaller preview). Without `value` the box is centred at 80 % of the picture
+at `aspect`. Press outside the box and drag to draw a new one; `min-size`
+keeps its sides from collapsing.
+
+### Keyboard
+
+Focus on the box:
+
+| Key | Does |
+| --- | --- |
+| arrows | move it 1 % of the picture (Shift: 10 %) |
+| Alt+arrows | resize from the bottom-right corner (Right / Down grow) |
+
+The aspect lock holds throughout.
+
+### Form value
+
+`x y width height` in source pixels: `avatar_crop=150 0 600 600`. `.rect` reads
+`{ x, y, width, height }` (or `null`), `.value` the string, which reflects to
+the `value` attribute. `required` makes no box invalid (`valueMissing`);
+`disabled` blocks it and leaves it out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { x, y, width, height }`, on a move or resize by the person.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc/talos-crop`, or the `wc` barrel.

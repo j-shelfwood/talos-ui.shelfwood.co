@@ -1,0 +1,83 @@
+---
+title: Gallery
+workbench: talos-gallery
+description: A grid of thumbnails that opens the set in the picture viewer, with arrow keys between pictures in the grid and in the viewer.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+export const four = ["a", "b", "c", "d"].map((n) => `<img src="/gallery/${n}.svg" width="640" height="400" alt="Array ${n.toUpperCase()}" data-caption="Array ${n.toUpperCase()}, inspection 17 dec">`).join("");
+
+## States
+
+<Variants
+  as="talos-gallery"
+  corner="state"
+  base={{ label: "Array inspection", min: "4rem", style: "width:14rem" }}
+  rows={[{ label: "grid", attrs: {} }]}
+  cols={[
+    { label: "pictures", attrs: {} },
+  ]}
+  html={four}
+/>
+
+The grid itself has one state: its thumbnails. Pressing one opens the
+[picture viewer](/docs/media/picture-viewer/) on the set, at that picture;
+closing returns focus to the thumbnail of the picture last shown. A
+thumbnail that fails to load is a plain broken `<img>`: put each in a
+[picture](/docs/media/picture/) when that matters.
+
+## Variants
+
+<Variants
+  as="talos-gallery"
+  corner="min"
+  base={{ label: "Array inspection", style: "width:16rem" }}
+  html={four}
+  rows={[
+    { label: "4rem", attrs: { min: "4rem" } },
+    { label: "7rem", attrs: { min: "7rem" } },
+  ]}
+  cols={[
+    { label: "ratio 1", attrs: {} },
+    { label: "ratio 16/10", attrs: { ratio: "16/10" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-gallery>` is for a set of pictures the person scans and then opens
+one of: the frames of a pass, the photos of an inspection. For pictures seen
+one at a time in order, use the [carousel](/docs/media/carousel/).
+
+```html
+<talos-gallery label="NOAA-19 pass" min="7rem" ratio="16/10">
+  <a href="/pass-0410-full.jpg"><img src="/pass-0410-thumb.jpg" alt="Coast at 04:10 UTC"></a>
+  <img src="/pass-0412.jpg" data-full="/pass-0412-full.jpg" data-caption="04:12 UTC · highest point" alt="Coast at 04:12 UTC">
+</talos-gallery>
+```
+
+Each child is one picture. The large picture, first that applies: the child's
+`href`, its img's `data-full`, its img's `src`. The caption: `data-caption`
+on the child or its img, else the alt. `.pictures` reads the set handed to
+the viewer; `open(index)` and `close()` drive it from script.
+
+### Keyboard
+
+| Key | Does |
+| --- | --- |
+| arrows | between thumbnails, Up / Down by a row |
+| Home / End | first / last thumbnail |
+| Enter / Space | open the viewer at the focused picture |
+
+In the viewer, its own keys apply (see the [picture viewer](/docs/media/picture-viewer/)).
+
+### Events
+
+The viewer's events bubble out of the gallery: `talos:open { index }`,
+`talos:close`, `talos:select { index }`, `talos:zoom { zoom }`.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc/talos-gallery` registers the gallery and the
+picture viewer it needs; the `wc` barrel registers both too.

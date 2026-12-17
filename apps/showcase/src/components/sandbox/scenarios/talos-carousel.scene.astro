@@ -1,0 +1,39 @@
+---
+/**
+ * Carousel scenario: one NOAA-19 pass told frame by frame on a mission
+ * dashboard, each slide a frame with its time and elevation. Nothing moves
+ * until a person does. The carousel is the workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+import EventLog from "../../EventLog.astro";
+import { PASSES } from "./data/passes";
+---
+
+<ChartWindow title="mission dashboard · last pass" width="30rem">
+  <talos-carousel data-sandbox-target label="NOAA-19 pass, frame by frame">
+    {PASSES.map((p) => (
+      <figure class="pass-slide">
+        <img src={p.src} width="640" height="400" alt={p.alt} />
+        <figcaption>{p.caption}</figcaption>
+      </figure>
+    ))}
+  </talos-carousel>
+  <EventLog target="talos-carousel[data-sandbox-target]" events={["talos:change"]} />
+</ChartWindow>
+
+<style>
+  .pass-slide {
+    margin: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .pass-slide img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pass-slide figcaption {
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+  }
+</style>

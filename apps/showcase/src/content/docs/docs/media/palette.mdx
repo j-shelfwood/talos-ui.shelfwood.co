@@ -1,0 +1,75 @@
+---
+title: Palette
+workbench: talos-palette
+description: The dominant colours of a picture as swatches with their value and share; a press copies the value.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-palette"
+  corner="source"
+  base={{ count: "4", style: "width:12rem" }}
+  rows={[{ label: "palette", attrs: {} }]}
+  cols={[
+    { label: "loaded", attrs: { src: "/media/pass-0412.svg" } },
+    { label: "failed", attrs: { src: "/media/pass-0418.svg" } },
+    { label: "no source", attrs: {} },
+  ]}
+/>
+
+While the picture is sampled the host carries `data-state="loading"` and the
+list is busy. A picture that cannot be read (missing, or cross-origin without
+CORS) sets `data-failed` and the status says why; nothing is guessed. With no
+source at all the list reads —.
+
+## Variants
+
+<Variants
+  as="talos-palette"
+  corner="count"
+  base={{ src: "/media/calibration-done.svg", style: "width:13rem" }}
+  rows={[
+    { label: "3", attrs: { count: "3" } },
+    { label: "6", attrs: { count: "6" } },
+  ]}
+  cols={[
+    { label: "hex", attrs: {} },
+    { label: "rgb", attrs: { format: "rgb" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-palette>` is for reading the colours out of a picture: an overlay
+scale matched to a satellite frame, brand colours from a logo, the accent of a
+cover. The colours are found by median cut on a small canvas sample, largest
+share first.
+
+```html
+<talos-palette src="/frame-0412.png" count="5" label="Frame 04:12 colours"></talos-palette>
+<img id="hero" src="/hero.jpg" alt="">
+<talos-palette for="hero" count="3"></talos-palette>
+```
+
+The source, first that applies: `src`; the img named by `for`; `.colors` set
+directly (`[{ hex, rgb, share }]`). A cross-origin image needs CORS: it is
+loaded with `crossOrigin="anonymous"`. `locale` formats the share
+percentages.
+
+### Keyboard
+
+Each swatch is a button: Tab to it, Enter or Space copies its value (hex, or
+`rgb(r g b)` with `format="rgb"`), and the share reads "Copied" for a moment.
+
+### Events
+
+`talos:load { colors }` once the palette is found, `talos:error { message }`
+when the picture cannot be read, `talos:select { hex }` when a swatch is
+copied. All bubble and are composed.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc/talos-palette`, or the `wc` barrel.
