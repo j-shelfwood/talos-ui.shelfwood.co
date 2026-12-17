@@ -5,11 +5,11 @@ export default {
   scene,
   hints: {
     groups: {
-      band: { label: "Band", default: "accent", values: ["nominal", "warning", "critical"] },
+      tone: { label: "Band", default: "accent", values: ["nominal", "warning", "critical"] },
     },
     omit: ["ok", "warn", "crit"],
   },
   describe: {
-    band: "the tick colour is the reading: the accent, or a severity band (ok, warn and crit are the older names)",
+    tone: "the tick colour is the reading: the accent, or a severity band (ok, warn and crit are the older names)",
   },
 } satisfies Scenario;
