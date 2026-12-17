@@ -1,10 +1,35 @@
 ---
 title: Matrix
+workbench: talos-matrix
 description: "A dense cell grid where each cell's colour is a banded value: the health of many homogeneous units at a glance."
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-matrix" />
+
+## Variants
+
+<Variants
+  as="talos-matrix"
+  corner="bands"
+  live
+  base={{ cols: "24", rows: "8", style: "display:block;width:200px" }}
+  rows={[
+    { label: "warn 70 · crit 90", attrs: { warn: "70", crit: "90" } },
+    { label: "low is bad", attrs: { warn: "30", crit: "10", invert: true } },
+  ]}
+  cols={[
+    { label: "gap 1", attrs: {} },
+    { label: "gap 3", attrs: { gap: "3" } },
+    { label: "terminator", attrs: { terminator: "0.3" } },
+  ]}
+/>
+
+## How to use it
 
 `<talos-matrix>` is the honest form for "the health of many identical units": a
 satellite shell (planes × slots), a disk array, a rack, a sensor wall. Each cell
@@ -12,27 +37,18 @@ is one unit and its colour is that unit's band, so the whole field reads as one
 picture of where the trouble is and how much of it there is. It renders to one
 `<canvas>`, so 72 × 22 = 1,584 cells repaint live without a DOM node each.
 
-## Default — `.cells` with a terminator
+The terminator is a shadow band (the day/night line crossing an orbital shell):
+`terminator` is its position from `0` to `1` and `terminator-width` its width.
+Cells inside it are dimmed but keep their colour, because they are in eclipse,
+not unknown. Under reduced motion stop advancing `terminator`; the band holds,
+which is still a valid reading.
 
-<Demo live>
-  <talos-matrix cols="48" rows="12" warn="70" crit="90" terminator="0.2" label="fleet health" style="width:100%"></talos-matrix>
-</Demo>
+### Keyboard and selection
 
-```html
-<talos-matrix cols="48" rows="12" warn="70" crit="90" terminator="0.2"></talos-matrix>
-<script type="module">
-  const el = document.querySelector("talos-matrix");
-  el.cells = new Float32Array(48 * 12).map(() => Math.random() * 100); // row-major
-</script>
-```
-
-The demo walks every cell each second and advances `terminator`. The terminator
-is a shadow band (for example the day/night line crossing an orbital shell):
-cells inside it are dimmed, still their colour, because they are in eclipse,
-not unknown. Under reduced motion the consumer stops advancing `terminator` and
-the band holds, which is still a valid reading.
-
-## Clicking a cell
+Keyboard focus goes to a `role="listbox"` inside the shadow root: arrow keys move
+between cells and Enter or Space emits `talos:cell` for the focused one, as a
+click does. The `highlight` property (`{ col }` or `{ index }`) outlines a column
+or one cell.
 
 ```js
 el.addEventListener("talos:cell", (e) => {
@@ -41,15 +57,11 @@ el.addEventListener("talos:cell", (e) => {
 });
 ```
 
-A click emits `talos:cell` with the cell's `col`, `row` and `index`. The
-`highlight` property (`{ col }` or `{ index }`) outlines a column or one cell.
+### Data wiring
 
-Keyboard focus goes to a `role="listbox"` inside the shadow root, not to the
-host: arrow keys move between cells and Enter or Space emits `talos:cell` for
-the focused one. The host carries no `role`, `aria-label` or `tabindex`.
+```js
+el.cells = new Float32Array(24 * 8).map(() => Math.random() * 100); // row-major
+```
 
-## Behaviour
-
-`el.cells` takes an array or TypedArray of `cols × rows` values, row-major.
-
-<ElementApi tag="talos-matrix" />
+`cells` takes an array or TypedArray of `cols × rows` values, row-major; assign
+a new one per update.
