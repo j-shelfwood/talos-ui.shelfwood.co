@@ -177,7 +177,11 @@ for (const [slug, c] of Object.entries(CASES)) {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && !/pass-0418/.test(m.location().url) && errors.push(m.text()));
-  page.on("requestfailed", (r) => !/pass-0418/.test(r.url()) && errors.push(`request failed: ${r.url()}`));
+  // Chromium aborts a media preload once it has the metadata; that is not a failed load.
+  page.on("requestfailed", (r) => {
+    const aborted = r.resourceType() === "media" && r.failure()?.errorText === "net::ERR_ABORTED";
+    if (!aborted && !/pass-0418/.test(r.url())) errors.push(`request failed: ${r.url()} ${r.failure()?.errorText}`);
+  });
   page.on("response", (r) => r.status() >= 400 && !/pass-0418/.test(r.url()) && errors.push(`${r.status()} ${r.url()}`));
   try {
     await page.goto(`${BASE}/docs/${c.path}/`);
