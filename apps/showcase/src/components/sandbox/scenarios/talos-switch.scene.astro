@@ -1,0 +1,16 @@
+---
+/**
+ * Switch scenario: the operational toggles of one service, applied at once.
+ * "Maintenance mode" is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="service · billing-api" submit="Apply">
+  <fieldset class="talos-fieldset">
+    <legend>Operations</legend>
+    <label class="talos-check-row"><input class="talos-switch" type="checkbox" data-sandbox-target name="maintenance" value="on" /> Maintenance mode</label>
+    <label class="talos-check-row"><input class="talos-switch" type="checkbox" name="autoscale" value="on" checked /> Autoscaling</label>
+    <label class="talos-check-row"><input class="talos-switch" type="checkbox" name="debug_logs" value="on" /> Debug logging</label>
+  </fieldset>
+</FormScene>

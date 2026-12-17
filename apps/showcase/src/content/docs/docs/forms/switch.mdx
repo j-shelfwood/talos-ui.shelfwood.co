@@ -1,76 +1,67 @@
 ---
 title: Switch
+workbench: talos-switch
 description: A square mechanical toggle — square thumb sliding in a square track, accent fill when checked.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="input"
+  corner="state"
+  base={{ type: "checkbox", class: "talos-switch", "aria-label": "Maintenance mode" }}
+  rows={[
+    { label: "off", attrs: {} },
+    { label: "on", attrs: { checked: true } },
+  ]}
+  cols={[
+    { label: "enabled", attrs: {} },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+`.talos-switch` has no modifiers in `talos-classes.json`: one track, one thumb,
+one size. It changes only with the states above.
+
+## How to use it
 
 `.talos-switch` is a native checkbox styled with `appearance: none` into a HUD
-toggle: a SQUARE thumb sliding inside a SQUARE track — mechanical, no iOS
-rounding. The one Talos idea: checked is not a colour tint on a pill, it's the
-track filling with `--talos-accent` while the thumb slides to the right (a `--talos-dur-fast`, 180ms transform
-transition; instant under `prefers-reduced-motion`).
-
-## Default
-
-<Demo>
-  <label class="talos-check-row"><input class="talos-switch" type="checkbox" /> Live telemetry</label>
-</Demo>
+toggle: a square thumb sliding inside a square track, no pill. Off, the track
+and thumb are the muted `--talos-edge-strong`, thumb parked left. On, the
+track fills with `--talos-accent` at 0.2 alpha, the border turns accent and the
+thumb slides right on a `--talos-dur-fast` (180ms) transform, instant under
+`prefers-reduced-motion`. The accent fill is the on-state: energised, not only
+moved.
 
 ```html
 <label class="talos-check-row">
-  <input class="talos-switch" type="checkbox" /> Live telemetry
+  <input class="talos-switch" type="checkbox" name="maintenance" value="on" /> Maintenance mode
 </label>
 ```
 
-Unchecked: muted `--talos-edge-strong` track and thumb, parked left. Pair it
-with a [`.talos-check-row`](/docs/forms/checkbox/) label so the text sits inline.
+Use a switch for a setting that reads as on or off for a running thing
+(maintenance mode, autoscaling); use a [checkbox](/docs/forms/checkbox/) for
+picking items from a list. Both are the same native control, so the form value
+is the same: a switch that is on submits `name=value`, one that is off
+submits nothing, as the Form value readout shows.
 
-## Checked
+Pair it with a [`.talos-check-row`](/docs/forms/checkbox/#check-row) label so
+the text sits inline and the whole row is the click target. `:hover` brightens
+the border and thumb; `:focus-visible` draws the house focus ring;
+`:disabled` dims to 0.45 and keeps the on or off geometry. The On setting
+writes the `checked` attribute, the starting state; after a click the browser
+stops following the attribute, as on any native checkbox.
 
-<Demo>
-  <label class="talos-check-row"><input class="talos-switch" type="checkbox" checked /> Live telemetry</label>
-</Demo>
-
-```html
-<label class="talos-check-row">
-  <input class="talos-switch" type="checkbox" checked /> Live telemetry
-</label>
-```
-
-`:checked` fills the track with `--talos-accent` at 0.2 alpha, recolours the
-border to `--talos-accent`, and translates the thumb fully right. The accent fill
-is the on-state — it reads as energised, not just shifted.
-
-## Disabled
-
-<Demo>
-  <label class="talos-check-row"><input class="talos-switch" type="checkbox" disabled /> Telemetry off</label>
-  <label class="talos-check-row"><input class="talos-switch" type="checkbox" checked disabled /> Telemetry locked</label>
-</Demo>
-
-```html
-<label class="talos-check-row">
-  <input class="talos-switch" type="checkbox" disabled /> Telemetry off
-</label>
-<label class="talos-check-row">
-  <input class="talos-switch" type="checkbox" checked disabled /> Telemetry locked
-</label>
-```
-
-`:disabled` dims to 0.45 and blocks the pointer; the checked/unchecked geometry
-is preserved.
-
-## Attributes
+## Classes
 
 | Attribute / class | Effect |
 | --- | --- |
 | `.talos-switch` | square track + square thumb, parked left (off) |
 | `type="checkbox"` | the underlying native control — keyboard + form semantics survive |
 | `:checked` | accent-filled track, accent border, thumb translates right |
-| `disabled` | dims to 0.45, blocks pointer |
 | `:focus-visible` | draws the `--talos-focus-ring` outline |
-
-The thumb slide uses `--talos-ease-glass`; under `prefers-reduced-motion: reduce`
-the transition is dropped. Wrap in [`.talos-check-row`](/docs/forms/checkbox/) for
-the inline label.
+| `:disabled` | dims to 0.45, blocks pointer |

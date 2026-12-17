@@ -1,72 +1,80 @@
 ---
 title: Fieldset
+workbench: talos-fieldset
 description: A top-ruled section that groups related toggles under a muted HUD legend.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-fieldset` is the grouping divider: a single 1px top rule with a tiny
-uppercase legend riding it, then a stacked column of controls below. No box, no
-fill — the rule alone says "these belong together", mirroring the contact form's
-top line that splits off secondary fields.
+## States
 
-## Default
+<Variants
+  as="fieldset"
+  corner="state"
+  base={{ class: "talos-fieldset", style: "width: 14rem" }}
+  rows={[{ label: "retention", attrs: {} }]}
+  cols={[
+    { label: "enabled", attrs: {} },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+  html='<legend>Retention</legend><label class="talos-check-row"><input class="talos-checkbox" type="checkbox" checked /> Daily, 7 days</label><label class="talos-check-row"><input class="talos-checkbox" type="checkbox" /> Weekly, 5 weeks</label>'
+/>
 
-<Demo>
-  <fieldset class="talos-fieldset" style="width:280px">
-    <legend class="talos-fieldset__legend">Toggles</legend>
-    <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" checked /> Enable auto-scaling</label>
-    <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" /> Send alerts</label>
-  </fieldset>
-</Demo>
+## Variants
+
+`.talos-fieldset` has no modifiers in `talos-classes.json`. The legend comes in
+two forms that look the same: a native `<legend>` child, or any element with
+`.talos-fieldset__legend`.
+
+<Variants
+  as="fieldset"
+  corner="legend"
+  base={{ class: "talos-fieldset", style: "width: 14rem" }}
+  rows={[{ label: "<legend>", attrs: {} }]}
+  cols={[{ label: "switches", attrs: {} }]}
+  html='<legend>Operations</legend><label class="talos-check-row"><input class="talos-switch" type="checkbox" checked /> Autoscaling</label><label class="talos-check-row"><input class="talos-switch" type="checkbox" /> Debug logging</label>'
+/>
+
+## How to use it
+
+`.talos-fieldset` is the grouping divider: one 1px top rule with a tiny
+uppercase legend riding it, then a flex column of controls (`gap: 1.25rem`)
+below. No box, no fill: the rule alone says "these belong together", the way
+the retention options in the stage split off from the backup window above
+them.
 
 ```html
 <fieldset class="talos-fieldset">
-  <legend class="talos-fieldset__legend">Toggles</legend>
+  <legend>Retention</legend>
   <label class="talos-check-row">
-    <input class="talos-checkbox" type="checkbox" checked /> Enable auto-scaling
+    <input class="talos-checkbox" type="checkbox" name="keep" value="daily" checked /> Daily snapshots, 7 days
   </label>
   <label class="talos-check-row">
-    <input class="talos-checkbox" type="checkbox" /> Send alerts
+    <input class="talos-checkbox" type="checkbox" name="keep" value="weekly" /> Weekly snapshots, 5 weeks
   </label>
 </fieldset>
 ```
 
-The fieldset is a flex column with `1.25rem` gap and a `1px` top border; the
-legend sits in display font, wide tracking, dimmed to 40% — pure HUD label
-voice. Grouped controls are typically [`.talos-check-row`](/docs/forms/checkbox/)
-labels, but any control stacks the same way.
+A direct `<legend>` child takes the legend style (display font, wide tracking,
+secondary text colour) with no class; `.talos-fieldset__legend` gives the same
+look to an element that is not a `<legend>`. Grouped controls are usually
+[check rows](/docs/forms/checkbox/#check-row) of checkboxes, radios or
+switches, but [fields](/docs/forms/field/) stack the same way.
 
-## Bare legend
+### Disabled
 
-<Demo>
-  <fieldset class="talos-fieldset" style="width:280px">
-    <legend>Network</legend>
-    <label class="talos-check-row"><input class="talos-switch" type="checkbox" checked /> Live telemetry</label>
-    <label class="talos-check-row"><input class="talos-switch" type="checkbox" /> Verbose logging</label>
-  </fieldset>
-</Demo>
+`disabled` on the `<fieldset>` is native: it disables every control inside,
+form elements included, and none of them is submitted. Turn the Disabled
+setting on and watch the `keep` and `offsite` entries leave the Form value
+readout while the backup window stays.
 
-```html
-<fieldset class="talos-fieldset">
-  <legend>Network</legend>
-  <label class="talos-check-row">
-    <input class="talos-switch" type="checkbox" checked /> Live telemetry
-  </label>
-</fieldset>
-```
-
-A direct `<legend>` child is styled the same as `.talos-fieldset__legend`, so
-the native element needs no extra class — reach for the modifier only when the
-legend isn't a `<legend>`.
+For a radio group the fieldset is also the accessible group: the legend is
+the question the radios answer (see [Radio](/docs/forms/radio/#groups)).
 
 ## Classes
 
 | Class | Effect |
 | --- | --- |
 | `.talos-fieldset` | top-ruled flex column (`1.25rem` gap) that groups controls |
-| `.talos-fieldset__legend` | tiny uppercase HUD legend, dimmed to 40% |
-| `> legend` | a native `<legend>` child inherits the same legend styling |
-
-Stack [`.talos-check-row`](/docs/forms/checkbox/) labels inside, or any
-[`.talos-field`](/docs/forms/field/) controls.
+| `.talos-fieldset__legend` | tiny uppercase HUD legend in the secondary text colour |
+| `> legend` | a native `<legend>` child takes the same legend styling |

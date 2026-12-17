@@ -1,59 +1,90 @@
 ---
 title: Input & textarea
+workbench: talos-input
 description: Chamfered single- and multi-line text controls whose cut and hairline carry the state colour.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="input"
+  corner="state"
+  base={{ class: "talos-input", value: "atlas-01" }}
+  rows={[{ label: "input", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: { value: "", placeholder: "atlas-01" } },
+    { label: "filled", attrs: {} },
+    { label: "error", attrs: { class: "talos-input--error", value: "Atlas 01" } },
+    { label: "success", attrs: { class: "talos-input--success" } },
+    { label: "invalid (aria)", attrs: { "aria-invalid": "true", value: "Atlas 01" } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="input"
+  corner="size"
+  base={{ class: "talos-input", value: "atlas-01" }}
+  rows={[
+    { label: "auto", attrs: {} },
+    { label: "sm", attrs: { class: "talos-input--sm" } },
+    { label: "md", attrs: { class: "talos-input--md" } },
+    { label: "lg", attrs: { class: "talos-input--lg" } },
+  ]}
+  cols={[
+    { label: "neutral", attrs: {} },
+    { label: "error", attrs: { class: "talos-input--error" } },
+    { label: "success", attrs: { class: "talos-input--success" } },
+  ]}
+/>
+
+## How to use it
 
 `.talos-input` and `.talos-textarea` are the text-entry controls. Each rides the
 [chamfer engine](/docs/components/chamfer/): a 1px border and a cut bottom-right
-corner with the hairline carried along the cut, all in the state colour — so the
-validation classes recolour the *cut itself*, not just the text beside it.
-Controls reset `letter-spacing` and `text-transform`, so they do not inherit a
-label's HUD tracking.
-
-## Default
-
-<Demo>
-  <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem">
-    <input class="talos-input" placeholder="atlas-01" style="width:240px" />
-    <textarea class="talos-textarea" placeholder="notes…" style="width:240px"></textarea>
-  </div>
-</Demo>
+corner with the hairline carried along the cut, all in the state colour. The
+State setting above recolours the cut itself, not only the text beside it, so
+valid or invalid reads at a glance without the help line. Controls reset
+`letter-spacing` and `text-transform`, so they do not inherit a label's HUD
+tracking.
 
 ```html
-<input class="talos-input" placeholder="atlas-01" />
-<textarea class="talos-textarea"></textarea>
+<input class="talos-input" name="hostname" placeholder="atlas-01" />
+<textarea class="talos-textarea" name="notes"></textarea>
 ```
 
-Body-font text, light weight. `:focus` brightens the hairline; `:disabled` dims
-to 0.5 and blocks the cursor.
+### Textarea
 
-## State — error & success
+`.talos-textarea` takes the same chamfer, hover and focus ladder and the same
+states (`.talos-textarea--error`, `.talos-textarea--success`); it has no size
+modifiers, its height is its rows. The Notes field in the stage is one.
 
-<Demo>
-  <input class="talos-input talos-input--error" value="99999" style="width:240px" />
-  <input class="talos-input talos-input--success" value="atlas-01" style="width:240px" />
-</Demo>
+### Sizes
 
-```html
-<input class="talos-input talos-input--error" value="99999" />
-<input class="talos-input talos-input--success" value="atlas-01" />
-```
+Without a size modifier a text control keeps its padding-driven height. `--sm`
+(36px), `--md` (40px) and `--lg` (48px) match the button heights, so an input
+and a [button](/docs/components/button/) sit on one baseline in a toolbar. All
+three read `--talos-control-h-*`, so `[data-talos-density]` resizes them
+together. `.talos-select` and `.talos-input-group` take the same sizes.
 
-`--error` paints the cut + hairline in `--talos-danger`; `--success` in
-`--talos-success`. The colour is the state — it rides the chamfered outline, so a
-glance reads valid/invalid without reading the helper text.
+### Validation
 
-## Disabled
+Error comes from four places, and they all paint the same edge: the
+`--error` modifier, a wrapping [`.talos-field--error`](/docs/forms/field/),
+`aria-invalid="true"` (a server-side error), or the browser's own
+`:user-invalid`, which matches only after the person changed the field or a
+submit failed. That is why the required hostname above is not red on first
+paint: clear it and leave the field to see it turn. `--success` paints the
+success colour; there is no success line class, pair it with `__help`.
 
-<Demo>
-  <input class="talos-input" value="locked" disabled style="width:240px" />
-</Demo>
-
-```html
-<input class="talos-input" value="locked" disabled />
-```
+`:hover` and `:focus` brighten the hairline one rung; inside a state they
+brighten the state colour instead of replacing it with grey. `:disabled` dims
+to 0.5, blocks the cursor and drops the value from the submit; `readonly`
+keeps it in the submit.
 
 ## Classes
 
@@ -61,8 +92,10 @@ glance reads valid/invalid without reading the helper text.
 | --- | --- |
 | `.talos-input` | single-line text control |
 | `.talos-textarea` | multi-line variant (same chamfer + states) |
-| `.talos-input--error` | recolours cut + hairline to `--talos-danger` |
-| `.talos-input--success` | recolours cut + hairline to `--talos-success` |
+| `.talos-input--error` / `.talos-textarea--error` | recolours cut + hairline to `--talos-danger` |
+| `.talos-input--success` / `.talos-textarea--success` | recolours cut + hairline to `--talos-success` |
+| `.talos-input--sm` / `--md` / `--lg` | 36 / 40 / 48px height |
+| `[aria-invalid="true"]` / `:user-invalid` | the error edge without the modifier |
 | `:disabled` | dims to 0.5, blocks pointer |
 
 Wrap in a [`.talos-field`](/docs/forms/field/) to pair with a label and a

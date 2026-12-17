@@ -1,0 +1,16 @@
+---
+/**
+ * Checkbox scenario: who an alert rule notifies. Each channel is a checkbox in
+ * a check row; "Page the on-call" is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="alert rule · disk > 90% on db-primary" submit="Save rule">
+  <fieldset class="talos-fieldset">
+    <legend>Notify</legend>
+    <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" data-sandbox-target name="notify" value="pager" checked /> Page the on-call</label>
+    <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" name="notify" value="chat" checked /> Post in #ops</label>
+    <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" name="notify" value="mail" /> Mail the service owner</label>
+  </fieldset>
+</FormScene>

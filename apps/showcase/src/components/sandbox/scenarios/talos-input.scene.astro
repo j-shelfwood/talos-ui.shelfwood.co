@@ -1,0 +1,19 @@
+---
+/**
+ * Input scenario: registering a new host, where the hostname is typed and a
+ * note travels with it. The hostname input is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="hosts · register" submit="Register host">
+  <div class="talos-field">
+    <label class="talos-label talos-label--required" for="in-host">Hostname</label>
+    <input class="talos-input" data-sandbox-target id="in-host" name="hostname" value="atlas-01" placeholder="atlas-01" required />
+    <span class="talos-field__help">Lowercase letters, digits and dashes.</span>
+  </div>
+  <div class="talos-field">
+    <label class="talos-label" for="in-notes">Notes</label>
+    <textarea class="talos-textarea" id="in-notes" name="notes" rows="2">Rack B4, replaces atlas-00.</textarea>
+  </div>
+</FormScene>
