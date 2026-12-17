@@ -11,6 +11,7 @@
     "test:sandbox": "bun test/sandbox.ts",
     "test:gallery": "bun test/gallery.ts",
     "test:workbench": "bun test/workbench.ts",
+    "test:forms": "bun test/forms.ts",
     "test:media": "bun test/media.ts",
     "test:marketing": "bun test/marketing.ts",
     "test:feedback-data-nav": "bun test/feedback-data-nav.ts",
