@@ -1,0 +1,25 @@
+---
+/**
+ * Arc picker scenario: the CPU limit in a deploy settings form, banded like
+ * the gauge that later reads it. The arc picker is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="deploy settings · api-gateway" submit="Save settings">
+  <div class="talos-field">
+    <label class="talos-label" for="ap-service">Service</label>
+    <input class="talos-input" id="ap-service" name="service" value="api-gateway" readonly />
+  </div>
+  <div class="talos-field ap-dial">
+    <span class="talos-label talos-label--required">CPU limit</span>
+    <talos-arc-picker data-sandbox-target name="cpu_limit" label="cpu limit" value="65" step="5" warn="70" crit="90" unit="%" required></talos-arc-picker>
+    <span class="talos-field__help">Above 70% the scheduler packs fewer pods per node.</span>
+  </div>
+</FormScene>
+
+<style>
+  .ap-dial {
+    justify-items: center;
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+/**
+ * Expanding picker scenario: the rollout strategy in a deploy form, where
+ * each option opens to what it does before it is chosen. The expanding
+ * picker is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="deploy · 4f2c1 → production" submit="Start deploy">
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">Rollout strategy</span>
+    <talos-expanding-picker data-sandbox-target name="strategy" label="Rollout strategy" value="rolling" required>
+      <div value="rolling" label="Rolling">Replaces hosts four at a time; health checks gate each step.</div>
+      <div value="blue-green" label="Blue-green">Starts a full second fleet, then switches traffic at once.</div>
+      <div value="canary" label="Canary">Sends 5% of traffic to the new release for 30 minutes first.</div>
+    </talos-expanding-picker>
+  </div>
+</FormScene>

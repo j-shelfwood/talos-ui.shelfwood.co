@@ -1,0 +1,20 @@
+---
+/**
+ * Time picker scenario: the start of a maintenance window, inside the quiet
+ * hours it must fall in, beside the date. The time picker is the workbench
+ * target; it submits 24-hour HH:MM whatever it shows.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="maintenance window · MW-118" submit="Schedule window">
+  <div class="talos-field">
+    <label class="talos-label" for="tp-date">Date</label>
+    <input class="talos-input" id="tp-date" type="date" name="date" value="2027-01-12" />
+  </div>
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">Start</span>
+    <talos-time-picker data-sandbox-target name="start" label="Start" value="02:00" step="15" min="00:00" max="05:00" locale="en-GB" required></talos-time-picker>
+    <span class="talos-field__help">Quiet hours: 00:00 to 05:00, in 15-minute steps.</span>
+  </div>
+</FormScene>

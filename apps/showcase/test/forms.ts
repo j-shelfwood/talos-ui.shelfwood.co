@@ -123,6 +123,50 @@ const CASES: Record<string, Case> = {
     },
     expect: /^attachments=File\(replica-lag\.log, 7 bytes\)$/m,
   },
+  "signature-pad": {
+    toggle: "disabled",
+    act: async (t, page) => {
+      const box = (await t.locator('[part="canvas"]').boundingBox())!;
+      await page.mouse.move(box.x + 20, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2, box.y + 15, { steps: 8 });
+      await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2, { steps: 8 });
+      await page.mouse.up();
+    },
+    expect: /^signature=data:image\/png;base64,/m,
+  },
+  "time-picker": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part~="hour"]').focus();
+      await t.locator('[part~="hour"]').press("ArrowUp");
+    },
+    expect: /^start=03:00$/m,
+  },
+  "wheel-picker": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part="wheel"]').focus();
+      await t.locator('[part="wheel"]').press("ArrowDown");
+    },
+    expect: /^duration=75$/m,
+  },
+  "arc-picker": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part="dial"]').focus();
+      await t.locator('[part="dial"]').press("ArrowRight");
+    },
+    expect: /^cpu_limit=70$/m,
+  },
+  "expanding-picker": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part~="header"]').nth(2).click();
+      await t.locator('[part~="choose"]').nth(2).click();
+    },
+    expect: /^strategy=canary$/m,
+  },
 };
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });

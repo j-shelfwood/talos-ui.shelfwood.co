@@ -1,0 +1,19 @@
+---
+/**
+ * Signature pad scenario: the sign-off on a maintenance window's change
+ * request, under the approver's name. The signature pad is the workbench
+ * target; it submits the drawing as a PNG data URL.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="change request · CR-311 · kernel patch round" submit="Approve change">
+  <div class="talos-field">
+    <label class="talos-label" for="sp-approver">Approver</label>
+    <input class="talos-input" id="sp-approver" name="approver" value="Ops lead, eu-west" />
+  </div>
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">Signature</span>
+    <talos-signature-pad data-sandbox-target name="signature" label="Signature" required></talos-signature-pad>
+  </div>
+</FormScene>

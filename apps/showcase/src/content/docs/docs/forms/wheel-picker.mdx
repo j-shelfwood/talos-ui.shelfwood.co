@@ -1,0 +1,82 @@
+---
+title: Wheel picker
+workbench: talos-wheel-picker
+description: Roll through values on a scroll-snap wheel; the centred row is the value.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-wheel-picker"
+  corner="state"
+  base={{ label: "Duration", min: "15", max: "240", step: "15", unit: "min", static: true }}
+  rows={[{ label: "duration", attrs: {} }]}
+  cols={[
+    { label: "default (first row)", attrs: {} },
+    { label: "set", attrs: { value: "60" } },
+    { label: "disabled", attrs: { value: "60", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-wheel-picker"
+  corner="rows"
+  base={{ static: true }}
+  rows={[{ label: "wheel", attrs: {} }]}
+  cols={[
+    { label: "options", attrs: { label: "Unit", options: "s:Seconds,m:Minutes,h:Hours,d:Days", value: "m" } },
+    { label: "numbers, 3 rows", attrs: { label: "Retries", min: "0", max: "10", value: "3", rows: "3" } },
+    { label: "duration, 7 rows", attrs: { label: "Timeout", min: "0", max: "3600", step: "300", value: "900", format: "duration", rows: "7" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-wheel-picker>` is for a choice from an ordered set that a thumb
+rolls through on a phone: a duration, a unit, a count. Scroll or swipe the
+wheel and the row that settles in the centre band is selected; a click on a
+row rolls it to the centre. Rows away from the centre dim, and the band is
+drawn by two hairlines, not by colour alone. It is a listbox with one
+selected option. On a desk, a [select](/docs/forms/select/) or
+[number field](/docs/forms/number-field/) is faster.
+
+```html
+<form>
+  <talos-wheel-picker name="duration" label="Duration" min="15" max="240" step="15" value="60" unit="min"></talos-wheel-picker>
+</form>
+```
+
+### Keyboard
+
+| Key (on the wheel) | Does |
+| --- | --- |
+| Down / Up | next / previous row |
+| Page Down / Page Up | five rows |
+| Home / End | first / last row |
+| a character | the next row whose label starts with it |
+
+### Form value
+
+The form submits the selected row's value: `duration=60`, `unit=m`. With
+`options` (comma-separated `value` or `value:Label` tokens) the value is the
+token's value; without it the rows are the numbers `min` to `max` by `step`
+(at most 1000 rows). `unit`, `format`, `precision`, `currency` and `locale`
+shape the row text, never the value. With no `value` the first row is
+selected, so it always submits something. `rows` sets how many rows show
+(odd, 3 to 9, default 5).
+
+### Validation
+
+There is no empty state, so no required state: a wheel always holds a row.
+`disabled` takes it out of the tab order and out of the submit; `static`
+rolls without smooth scrolling (as under reduced motion).
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, on a change by the person. Setting `el.value` reflects
+and rolls the wheel. A form reset returns to the first `value` attribute.
