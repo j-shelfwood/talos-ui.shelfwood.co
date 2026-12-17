@@ -102,6 +102,12 @@ await tone.evaluate((t: any) => {
 });
 assert.ok(await badge.locator(".talos-badge").evaluate((b) => b.classList.contains("talos-badge--critical")), "a block control writes its modifier");
 
+// --- block settings: element modifiers are not block switches; md is one size --
+const status = page.locator('[data-gcard][aria-label=".talos-status"] [data-setting]');
+assert.equal(await status.count(), 0, ".talos-status offers no __item--* modifier as a block setting");
+const sizes = await page.locator('[data-gcard][aria-label=".talos-input"] talos-toggle[data-setting="size"]').getAttribute("options");
+assert.deepEqual(sizes!.split(",").map((o) => o.split(":")[1]), ["SM", "MD", "LG"], "input sizes list md once");
+
 // --- Pause is the motion switch --------------------------------------------------
 await page.evaluate(() => window.scrollTo(0, 0));
 const motion = () => page.evaluate(() => document.documentElement.getAttribute("data-talos-motion"));

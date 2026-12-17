@@ -60,14 +60,25 @@ const PLUMBING = new Set([
 ]);
 const RANK: Record<string, number> = { choice: 0, number: 1, switch: 2 };
 
-/** Up to three settings: the scenario's surface first, then choices, ranged numbers, switches. */
+/** Never in a card: the data contract's timing, form plumbing, free text. */
+const NEVER = new Set(["updated-at", "stale-after", "aria-invalid", "for", "src", "x1", "y1", "x2", "y2"]);
+
+const offerable = (s: Setting, skip: Set<string>, longChoices = false) => {
+  if (s.kind === "text" || skip.has(s.name) || s.name.endsWith("-label")) return false;
+  if (s.kind === "number") return !!s.range && !s.specials;
+  if (s.kind === "choice") return longChoices || (s.options?.length ?? 0) <= 8;
+  return true;
+};
+
+/**
+ * Up to three settings: the scenario's surface first, then choices, ranged
+ * numbers, switches. A component whose only settings are plumbing (an action's
+ * `state`, a chart's `format`, an icon's long name list) offers those rather
+ * than nothing.
+ */
 function pickControls(all: Setting[], surface: string[] = []): Setting[] {
-  const usable = all.filter((s) => {
-    if (s.kind === "text" || PLUMBING.has(s.name) || s.name.endsWith("-label")) return false;
-    if (s.kind === "number") return !!s.range && !s.specials;
-    if (s.kind === "choice") return (s.options?.length ?? 0) <= 8;
-    return true;
-  });
+  let usable = all.filter((s) => offerable(s, PLUMBING));
+  if (!usable.length) usable = all.filter((s) => offerable(s, NEVER, true));
   const first = surface.flatMap((n) => usable.filter((s) => s.name === n));
   const rest = usable
     .filter((s) => !first.includes(s))
