@@ -111,8 +111,8 @@ export function buildCatalog(): { cards: Card[]; categories: CategoryInfo[] } {
     const { category, entry } = placed.get(id)!;
     const element = !id.startsWith(".");
     const name = element ? id : id.slice(1);
-    // A CSS block that shares its name with an element (`.talos-range`) has no scenario of its own.
-    const scenario = element || !isElement(name) ? workbenchFor(name) : { block: name };
+    // A CSS block that shares its name with an element (`.talos-range`) is named with its dot.
+    const scenario = workbenchFor(element || !isElement(name) ? name : id);
     const bench = { ...scenario, hints: scenario.hints ?? entry.hints };
     const settings = workbenchSettings(bench);
     const decl = declarations.find((d) => d.tagName === id);

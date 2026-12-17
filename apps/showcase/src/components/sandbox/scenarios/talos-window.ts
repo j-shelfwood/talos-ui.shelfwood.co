@@ -8,7 +8,6 @@ export default {
     groups: {
       frame: { label: "Frame", default: "standard", values: ["inset", "flush"] },
     },
-    omit: ["__dot--critical", "__dot--nominal", "__dot--warning"],
   },
   describe: {
     frame: "standard: own edge, fill and house cuts; inset: sunken fill and flag-size cuts inside a panel; flush: no frame, the host draws it",
