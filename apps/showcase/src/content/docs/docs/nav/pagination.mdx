@@ -1,101 +1,68 @@
 ---
 title: Pagination
+workbench: talos-pagination
 description: Chamfer-free page chips where the current page reads via a filled surface and a stronger edge, not a heavy accent fill.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-pagination` lays out a row of `.talos-page` chips — square, hairline-bordered,
-tabular-num. The active page reads through a filled surface and a brighter edge, never a
-loud accent block; selection is *edge weight*, not colour, the same restraint the rest of
-the nav pack uses.
+## States
 
-## Default
+<Variants
+  as="div"
+  corner="chip"
+  base={{ class: "talos-pagination" }}
+  rows={[{ label: "chips", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html='<button type="button" class="talos-page">4</button><button type="button" class="talos-page talos-page--active" aria-current="page">5</button><span class="talos-page talos-page--ellipsis" aria-hidden="true">…</span><button type="button" class="talos-page talos-page--nav" disabled aria-label="Next page">›</button>'
+/>
 
-<Demo>
-  <div class="talos-pagination">
-    <button class="talos-page talos-page--nav" disabled>‹</button>
-    <button class="talos-page talos-page--active">1</button>
-    <button class="talos-page">2</button>
-    <button class="talos-page">3</button>
-    <span class="talos-page talos-page--ellipsis">…</span>
-    <button class="talos-page">9</button>
-    <button class="talos-page talos-page--nav">›</button>
-  </div>
-</Demo>
+Left to right: a page, the current page, the gap marker, a disabled arrow.
 
-```html
-<div class="talos-pagination">
-  <button class="talos-page talos-page--nav" disabled>‹</button>
-  <button class="talos-page talos-page--active">1</button>
-  <button class="talos-page">2</button>
-  <button class="talos-page">3</button>
-  <span class="talos-page talos-page--ellipsis">…</span>
-  <button class="talos-page">9</button>
-  <button class="talos-page talos-page--nav">›</button>
-</div>
-```
+## Variants
 
-`.talos-page` chips are `min-width: 2rem` squares with a subtle hairline. `:hover`
-brightens the text and the edge.
+<Variants
+  as="nav"
+  corner="position"
+  base={{ class: "talos-pagination", "aria-label": "Pages" }}
+  rows={[
+    { label: "first page", html: '<button type="button" class="talos-page talos-page--nav" disabled aria-label="Previous page">‹</button><button type="button" class="talos-page talos-page--active" aria-current="page">1</button><button type="button" class="talos-page">2</button><button type="button" class="talos-page">3</button><span class="talos-page talos-page--ellipsis" aria-hidden="true">…</span><button type="button" class="talos-page">24</button><button type="button" class="talos-page talos-page--nav" aria-label="Next page">›</button>' },
+    { label: "middle", html: '<button type="button" class="talos-page talos-page--nav" aria-label="Previous page">‹</button><button type="button" class="talos-page">1</button><span class="talos-page talos-page--ellipsis" aria-hidden="true">…</span><button type="button" class="talos-page">11</button><button type="button" class="talos-page talos-page--active" aria-current="page">12</button><button type="button" class="talos-page">13</button><span class="talos-page talos-page--ellipsis" aria-hidden="true">…</span><button type="button" class="talos-page">24</button><button type="button" class="talos-page talos-page--nav" aria-label="Next page">›</button>' },
+    { label: "last page", html: '<button type="button" class="talos-page talos-page--nav" aria-label="Previous page">‹</button><button type="button" class="talos-page">1</button><span class="talos-page talos-page--ellipsis" aria-hidden="true">…</span><button type="button" class="talos-page">23</button><button type="button" class="talos-page talos-page--active" aria-current="page">24</button><button type="button" class="talos-page talos-page--nav" disabled aria-label="Next page">›</button>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
 
-## Active
+## How to use it
 
-<Demo>
-  <div class="talos-pagination">
-    <button class="talos-page">4</button>
-    <button class="talos-page talos-page--active">5</button>
-    <button class="talos-page">6</button>
-  </div>
-</Demo>
+`.talos-pagination` is a row of `.talos-page` chips at the foot of a long
+list or table. The current page reads through a filled surface and a brighter
+edge, never an accent block: selection is edge weight, the same restraint as
+the rest of the navigation pack.
 
 ```html
-<button class="talos-page talos-page--active">5</button>
+<nav class="talos-pagination" aria-label="Audit log pages">
+  <a class="talos-page talos-page--nav" href="?page=4" aria-label="Previous page">‹</a>
+  <a class="talos-page" href="?page=1">1</a>
+  <span class="talos-page talos-page--ellipsis" aria-hidden="true">…</span>
+  <a class="talos-page talos-page--active" href="?page=5" aria-current="page">5</a>
+  <a class="talos-page" href="?page=6">6</a>
+  <a class="talos-page talos-page--nav" href="?page=6" aria-label="Next page">›</a>
+</nav>
 ```
 
-`--active` fills the chip with `--talos-surface-3` and raises the border to
-`--talos-edge-strong` — the current page reads by edge weight and surface, not by an accent
-block.
+Chips are square, at least 2rem wide, with tabular figures; hover brightens
+the number and the edge, keyboard focus draws the shared ring. Render links
+when each page has a URL (it should: a reader can share page 5), buttons when
+a script swaps the rows. `--active` marks the current page; add
+`aria-current="page"` too. `--nav` is for the ‹ › arrows; disable the one at
+either end (`disabled` on a button, or leave it out for links).
+`--ellipsis` is the gap between page ranges: not interactive, hidden from
+screen readers. Show the first, the last and the pages around the current
+one; a range line ("201–250 of 1,184") beside it says the rest.
 
-## Nav arrows & ellipsis
-
-<Demo>
-  <div class="talos-pagination">
-    <button class="talos-page talos-page--nav">‹</button>
-    <button class="talos-page talos-page--active">1</button>
-    <span class="talos-page talos-page--ellipsis">…</span>
-    <button class="talos-page">12</button>
-    <button class="talos-page talos-page--nav">›</button>
-  </div>
-</Demo>
-
-```html
-<button class="talos-page talos-page--nav">‹</button>
-<span class="talos-page talos-page--ellipsis">…</span>
-<button class="talos-page talos-page--nav">›</button>
-```
-
-`--nav` drops the HUD letter-spacing for prev/next glyphs. `--ellipsis` is a non-interactive
-gap marker — transparent border, dimmed colour, pointer disabled.
-
-## Disabled
-
-<Demo>
-  <div class="talos-pagination">
-    <button class="talos-page talos-page--nav" disabled>‹</button>
-    <button class="talos-page talos-page--active">1</button>
-    <button class="talos-page">2</button>
-    <button class="talos-page talos-page--nav">›</button>
-  </div>
-</Demo>
-
-```html
-<button class="talos-page talos-page--nav" disabled>‹</button>
-```
-
-`:disabled` dims to 0.4 and blocks the pointer — used on the prev/next arrows at the
-range ends. Keyboard focus lands on each chip with a `:focus-visible` ring drawn from
-`--talos-focus-ring`.
+Pairs with [`.talos-breadcrumbs`](/docs/nav/breadcrumbs/); both live in
+`talos-nav.css`.
 
 ## Classes
 
@@ -107,7 +74,3 @@ range ends. Keyboard focus lands on each chip with a `:focus-visible` ring drawn
 | `.talos-page--nav` | prev/next arrow chip; clears HUD letter-spacing |
 | `.talos-page--ellipsis` | non-interactive gap marker; transparent border, dimmed, pointer off |
 | `:disabled` | dims to 0.4, blocks pointer |
-| `:focus-visible` | draws the `--talos-focus-ring` outline |
-
-Pairs with [`.talos-breadcrumbs`](/docs/nav/breadcrumbs/) for the surrounding nav chrome;
-both live in the opt-in `talos-nav.css` module.

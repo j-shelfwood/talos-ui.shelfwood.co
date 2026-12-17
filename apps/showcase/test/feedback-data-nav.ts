@@ -24,12 +24,17 @@ type Interaction = { event: string; run: (page: Page) => Promise<void> };
 const interactions: Record<string, Interaction> = {
   "nav/menu-button": {
     event: "talos:open",
-    run: (page) => page.locator("[data-sandbox-target] [slot=trigger]").click(),
+    run: async (page) => {
+      await page.keyboard.press("Escape");
+      await page.locator("[data-sandbox-target] [slot=trigger]").click();
+    },
   },
   "nav/command": {
     event: "talos:select",
     run: async (page) => {
-      await page.locator("[data-sandbox-target]").evaluate((el: any) => el.open?.());
+      await page.locator("[data-sandbox-scene] [data-talos-dialog-open]").click();
+      const box = await page.locator("[data-sandbox-target]").boundingBox();
+      assert.ok(box && box.width > 0 && box.height > 0, "opened palette has no size");
       const input = page.locator("[data-sandbox-target] >> input");
       await input.fill("edge");
       await input.press("Enter");
@@ -123,8 +128,11 @@ for (const name of PAGES) {
     await page.waitForTimeout(300);
     const target = page.locator("[data-sandbox-target]");
     assert.equal(await target.count(), 1, `${path} stage target count`);
-    const box = await target.boundingBox();
+    // A target in a closed dialog (the command palette) is measured once the interaction opens it.
+    const inClosedDialog = await target.evaluate((e) => !!e.closest("dialog:not([open])"));
+    const box = await (inClosedDialog ? page.locator("[data-sandbox-scene] [data-talos-dialog-open]") : target).boundingBox();
     assert.ok(box && box.width > 0 && box.height > 0, `${path} stage target has no size`);
+    assert.ok(await target.evaluate((e) => !e.localName.includes("-") || !!customElements.get(e.localName)), `${path} element not defined`);
     const controls = await page.locator(".sandbox__panel [data-setting]").count();
     assert.ok(controls > 0, `${path} empty control panel`);
     const settings: Setting[] = JSON.parse((await page.locator("[data-sandbox-config]").textContent())!).settings;

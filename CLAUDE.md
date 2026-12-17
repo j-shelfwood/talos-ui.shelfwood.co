@@ -70,7 +70,10 @@ Settings table) with one frontmatter key. Code in
   `number | "auto"` a slider plus a toggle of the named values. A missing or
   wrong control is fixed in the talos package's docblock, never in the site.
   CSS blocks (`talos-classes.json`) carry no types, so their scenario hints
-  name the exclusive groups, attributes and descriptions.
+  name the exclusive groups, attributes and descriptions. A block's element
+  modifiers (`__item--online`) become one control per element, written on
+  the first matching descendant; `hints.parts` relabels it, narrows its
+  values or points it at another descendant.
 - **Scenarios** are one module per component:
   `sandbox/scenarios/<tag-or-block>.ts` (default export `satisfies Scenario`:
   `scene`, `surface`, `labels`, `omit`, `describe`, `hints`, `live`), plus an

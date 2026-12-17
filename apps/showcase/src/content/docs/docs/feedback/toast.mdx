@@ -12,16 +12,18 @@ import Variants from "../../../../components/sandbox/Variants.astro";
   as="div"
   corner="tone"
   base={{ class: "talos-toast", style: "width:18rem" }}
-  html='<span class="talos-toast__icon" aria-hidden="true">◆</span><div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>'
   rows={[
-    { label: "neutral", attrs: {} },
-    { label: "nominal", attrs: { class: "talos-toast--nominal" } },
-    { label: "warning", attrs: { class: "talos-toast--warning" } },
-    { label: "critical", attrs: { class: "talos-toast--critical" } },
-    { label: "info", attrs: { class: "talos-toast--info" } },
+    { label: "neutral", attrs: {}, html: '<div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "nominal", attrs: { class: "talos-toast--nominal" }, html: '<span class="talos-toast__icon" aria-hidden="true">✓</span><div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "warning", attrs: { class: "talos-toast--warning" }, html: '<span class="talos-toast__icon" aria-hidden="true">▲</span><div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "critical", attrs: { class: "talos-toast--critical" }, html: '<span class="talos-toast__icon" aria-hidden="true">■</span><div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
+    { label: "info", attrs: { class: "talos-toast--info" }, html: '<span class="talos-toast__icon" aria-hidden="true">i</span><div class="talos-toast__title">Snapshot saved</div><div class="talos-toast__body">atlas-01 written to cold store.</div><button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>' },
   ]}
   cols={[{ label: "shown", attrs: {} }]}
 />
+
+The glyphs are the ones `toast()` puts next to each tone, so the tone never
+rests on colour alone.
 
 ## Variants
 
