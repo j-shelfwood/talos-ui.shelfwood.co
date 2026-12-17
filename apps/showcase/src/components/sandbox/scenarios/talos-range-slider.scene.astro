@@ -1,0 +1,20 @@
+---
+/**
+ * Range slider scenario: the autoscaling bounds in a deploy settings form,
+ * the fewest and the most replicas the service may run. The range slider is
+ * the workbench target; it submits two entries, low then high.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="deploy settings · api-gateway" submit="Save settings">
+  <div class="talos-field">
+    <label class="talos-label" for="rs-service">Service</label>
+    <input class="talos-input" id="rs-service" name="service" value="api-gateway" readonly />
+  </div>
+  <div class="talos-field">
+    <span class="talos-label">Autoscale between</span>
+    <talos-range-slider data-sandbox-target name="replicas" label="Autoscale between" min="1" max="20" value="2,8" low-label="Fewest replicas" high-label="Most replicas"></talos-range-slider>
+    <span class="talos-field__help">Scales on CPU above 70% for 3 minutes.</span>
+  </div>
+</FormScene>

@@ -1,0 +1,92 @@
+---
+title: Expanding picker
+workbench: talos-expanding-picker
+description: Options that open to a preview, then one is chosen; an accordion with a choose button per panel.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+export const options = `<div value="rolling" label="Rolling">Replaces hosts four at a time.</div><div value="blue-green" label="Blue-green">Switches traffic to a second fleet at once.</div><div value="canary" label="Canary">Sends 5% of traffic first.</div>`;
+
+## States
+
+<Variants
+  as="talos-expanding-picker"
+  corner="state"
+  base={{ label: "Rollout strategy", static: "", style: "width:16rem" }}
+  html={options}
+  rows={[{ label: "strategy", attrs: {} }]}
+  cols={[
+    { label: "none chosen", attrs: {} },
+    { label: "chosen", attrs: { value: "rolling" } },
+    { label: "required", attrs: { required: true } },
+    { label: "disabled", attrs: { value: "rolling", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-expanding-picker"
+  corner="choose"
+  base={{ label: "Rollout strategy", value: "canary", static: "", style: "width:16rem" }}
+  html={options}
+  rows={[{ label: "picker", attrs: {} }]}
+  cols={[
+    { label: "default", attrs: {} },
+    { label: "custom text", attrs: { "choose-label": "Use this strategy" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-expanding-picker>` is for a choice whose options need explaining
+before someone commits: a rollout strategy, a plan, a backup policy. It is an
+accordion of options: each panel holds the option's preview and a choose
+button. One panel is open at a time, and opening one only previews; the
+choose button sets the value. The chosen option's header carries a ◆ mark
+and says "chosen", so the choice reads without opening it. For short options
+that need no preview, use [radio](/docs/forms/radio/) buttons.
+
+```html
+<form>
+  <talos-expanding-picker name="strategy" label="Rollout strategy" value="rolling" required>
+    <div value="rolling" label="Rolling">Replaces hosts four at a time.</div>
+    <div value="blue-green" label="Blue-green">Switches traffic to a second fleet at once.</div>
+    <div value="canary" label="Canary">Sends 5% of traffic first.</div>
+  </talos-expanding-picker>
+</form>
+```
+
+Each child element is an option: its `value` and `label` attributes name
+it, and its content is the preview (any markup; it stays in the light DOM and
+is slotted into the panel).
+
+### Keyboard
+
+| Key | Does |
+| --- | --- |
+| Enter / Space (on a header) | opens or closes it |
+| Down / Up | next / previous header |
+| Home / End | first / last header |
+| Tab | reaches the choose button of the open panel |
+
+### Form value
+
+The form submits the chosen option's value: `strategy=rolling`. None
+chosen submits nothing. `el.value` is the chosen value; `el.open` is the
+value of the open option (`""` when all are closed).
+
+### Validation
+
+`required` makes none chosen invalid (`valueMissing`, "Please choose an
+option."). `disabled` still lets headers open for a preview but nothing can
+be chosen; it leaves the value out of the submit. `static` opens panels
+without the height transition (as under reduced motion).
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, when the person chooses another option; `talos:open`
+with `detail = { value }` when a panel opens. A form reset returns to the
+first `value` attribute.
