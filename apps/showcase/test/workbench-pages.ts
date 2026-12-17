@@ -42,6 +42,8 @@ interface Check {
   prepare?: (page: Page) => Promise<unknown>;
   /** Selector of the event log to read. Default: the first on the page. */
   log?: string;
+  /** Lines the code pane must print, in order: a wrapping element shows its children. */
+  code?: string[];
 }
 
 const t = (page: Page) => page.locator("[data-sandbox-target]");
@@ -65,6 +67,14 @@ const checks: Check[] = [
   {
     path: "/docs/actions/action/",
     control: { setting: "done-label", value: "Queued", attr: ["done-label", "Queued"] },
+    code: [
+      '<talos-action busy-label="Re-running {progress}" done-label="Re-run queued" failed-label="Re-run failed">',
+      '  <button type="button" class="talos-button">',
+      '    <span class="talos-action__icon" aria-hidden="true">↻</span>',
+      '    <span class="talos-button__label">Re-run</span>',
+      "  </button>",
+      "</talos-action>",
+    ],
     act: (p) => t(p).locator("button").click(),
     event: "talos:done",
   },
@@ -189,6 +199,7 @@ const checks: Check[] = [
   {
     path: "/docs/lists/reorder-list/",
     control: { setting: "instructions", value: "Move with arrows", attr: ["instructions", "Move with arrows"] },
+    code: ['<talos-reorder-list label="Failover priority" name="priority">', '  <ol class="talos-list talos-list--divided">', '    <li class="talos-list-row" data-value="eu-west">', '        <span class="talos-list-row__title">eu-west</span>', "</talos-reorder-list>"],
     act: async (p) => {
       await t(p).locator("[data-value='eu-west']").focus();
       await p.keyboard.press("Alt+ArrowDown");
@@ -303,6 +314,17 @@ for (const c of checks.filter((c) => !ONLY || c.path.includes(ONLY))) {
       await page.waitForFunction(() => !!document.querySelector("[data-sandbox-code]")?.textContent);
       assert.equal(await page.locator("[data-sandbox-scene] [data-sandbox-target]").count(), 1, "one target on the stage");
       assert.ok(await t(page).isVisible(), "the target is visible");
+      if (c.code) {
+        const html = (await page.locator("[data-sandbox-code]").textContent())!;
+        const lines = html.split("\n");
+        let at = -1;
+        for (const want of c.code) {
+          const i = lines.findIndex((l, n) => n > at && l === want);
+          assert.ok(i > at, `code pane prints ${JSON.stringify(want)} in order:\n${html}`);
+          at = i;
+        }
+        assert.ok(!html.includes("data-astro"), "code pane drops Astro's scoping attributes");
+      }
       if (c.control) {
         assert.ok((await page.locator("[data-sandbox-panel] [data-setting]").count()) > 0, "the control panel has controls");
         const more = page.locator(".sandbox__more > summary");
