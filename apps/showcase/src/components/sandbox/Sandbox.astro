@@ -38,32 +38,35 @@ const hasEvery = Astro.slots.has("every-component");
 ---
 
 <section class="sandbox not-content" data-sandbox aria-label={`${name} workbench`}>
-  <div class="sandbox__stage">
-    <div class="sandbox__scene" data-sandbox-scene>
-      <slot />
-    </div>
-    {/* The target's server-rendered children, kept for the code pane before the elements upgrade and add their own nodes. */}
-    <script is:inline>
-      (function (scene) {
-        var target = scene.querySelector("[data-sandbox-target]");
-        if (target) scene.dataset.markup = target.innerHTML;
-      })(document.currentScript.previousElementSibling);
-    </script>
-    <div class="sandbox__bar">
-      {live && (
-        <label class="talos-check-row sandbox__feed">
-          <input type="checkbox" class="talos-switch" data-sandbox-feed checked />
-          <span>Live data</span>
-        </label>
-      )}
-      <talos-copy data-sandbox-link done-label="Link copied">
-        <button type="button" class="talos-button talos-button--ghost talos-button--xs">Copy link</button>
-      </talos-copy>
-      <button type="button" class="talos-button talos-button--secondary talos-button--xs sandbox__tune" data-sandbox-tune aria-expanded="false" aria-controls="sandbox-panel">Tune</button>
-      <nav class="sandbox__pager" aria-label={group ? `${group.label} components` : "Components"}>
-        {prev ? <a class="talos-button talos-button--ghost talos-button--xs" href={slugToHref(prev.slug)} rel="prev">← {prev.label}</a> : null}
-        {next ? <a class="talos-button talos-button--ghost talos-button--xs" href={slugToHref(next.slug)} rel="next">{next.label} →</a> : null}
-      </nav>
+  {/* The stage sticks inside its own grid cell, so it scrolls away before the code row. */}
+  <div class="sandbox__stage-cell">
+    <div class="sandbox__stage">
+      <div class="sandbox__scene" data-sandbox-scene>
+        <slot />
+      </div>
+      {/* The target's server-rendered children, kept for the code pane before the elements upgrade and add their own nodes. */}
+      <script is:inline>
+        (function (scene) {
+          var target = scene.querySelector("[data-sandbox-target]");
+          if (target) scene.dataset.markup = target.innerHTML;
+        })(document.currentScript.previousElementSibling);
+      </script>
+      <div class="sandbox__bar">
+        {live && (
+          <label class="talos-check-row sandbox__feed">
+            <input type="checkbox" class="talos-switch" data-sandbox-feed checked />
+            <span>Live data</span>
+          </label>
+        )}
+        <talos-copy data-sandbox-link done-label="Link copied">
+          <button type="button" class="talos-button talos-button--ghost talos-button--xs">Copy link</button>
+        </talos-copy>
+        <button type="button" class="talos-button talos-button--secondary talos-button--xs sandbox__tune" data-sandbox-tune aria-expanded="false" aria-controls="sandbox-panel">Tune</button>
+        <nav class="sandbox__pager" aria-label={group ? `${group.label} components` : "Components"}>
+          {prev ? <a class="talos-button talos-button--ghost talos-button--xs" href={slugToHref(prev.slug)} rel="prev">← {prev.label}</a> : null}
+          {next ? <a class="talos-button talos-button--ghost talos-button--xs" href={slugToHref(next.slug)} rel="next">{next.label} →</a> : null}
+        </nav>
+      </div>
     </div>
   </div>
 
@@ -118,8 +121,11 @@ const hasEvery = Astro.slots.has("every-component");
     gap: 1rem;
     margin: 0 0 2.5rem;
   }
-  .sandbox__stage {
+  .sandbox__stage-cell {
     grid-area: stage;
+    min-width: 0;
+  }
+  .sandbox__stage {
     position: sticky;
     top: calc(var(--site-nav-h, 5rem) + 1rem);
     align-self: start;
