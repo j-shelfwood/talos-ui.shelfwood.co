@@ -3,7 +3,9 @@
 // `state`, `updated-at`, `stale-after`)
 // in seven columns: three bands, then the four data states. Generated from the
 // table below; the instruments that take their data by property get it from the
-// bundled script, keyed by `data-fill` and `data-sample`. A manifest instrument
+// bundled script, keyed by `data-fill` and `data-sample`: a band-dependent
+// sample from its own table, the rest from the gallery's feeds (one source of
+// chart sample data). A manifest instrument
 // with no row here fails the build, so a new instrument cannot slip past.
 import "@j_shelfwood/talos-ui/talos.css";
 import manifest from "@j_shelfwood/talos-ui/custom-elements.json";
@@ -333,6 +335,7 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
 <script>
   import "@j_shelfwood/talos-ui/wc";
   import { applyUpdatedAgo } from "./updated-ago";
+  import { FEEDS } from "./gallery/feeds";
 
   type Band = "nominal" | "warning" | "critical";
   const LEVEL: Record<Band, number> = { nominal: 0, warning: 1, critical: 2 };
@@ -354,6 +357,7 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
       return "nominal";
     });
 
+  /** Samples whose values depend on the band; every other fed row draws the gallery feed. */
   type Fill = (el: any, band: Band) => void;
   const CATS = ["api", "db", "cache", "queue"];
   /** Category values whose worst sits in `band`. */
@@ -372,15 +376,6 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
         { label: "api", values: walkSeries(1, 8) },
         { label: "db", values: [...walkSeries(2, 7), CENTRE[band]] },
       ];
-    },
-    "talos-horizon": (el) => (el.series = [{ label: "api", values: walkSeries(3).map((v) => v - 40) }, { label: "db", values: walkSeries(4).map((v) => v - 40) }]),
-    "talos-slope": (el) => (el.series = [{ label: "api", values: [30, 55] }, { label: "db", values: [60, 42] }, { label: "edge", values: [45, 48] }]),
-    "talos-scatter": (el) => (el.series = [{ label: "hosts", points: CATS.map((_, i) => ({ x: 15 + i * 22, y: 20 + noise(i) * 60 })) }]),
-    "talos-ridge": (el) => (el.groups = [{ label: "eu", values: walkSeries(5, 30) }, { label: "us", values: walkSeries(6, 30).map((v) => v + 15) }]),
-    "talos-sunburst": (el) => (el.items = [{ label: "eu", children: [{ label: "api", value: 30 }, { label: "db", value: 20 }] }, { label: "us", value: 35 }]),
-    "talos-ribbon": (el) => {
-      el.categories = ["q1", "q2", "q3"];
-      el.series = [{ label: "api", values: [30, 45, 40] }, { label: "db", values: [40, 35, 50] }];
     },
     "talos-journey": (el, band) => {
       el.stages = [
@@ -443,7 +438,9 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
     await Promise.all([...new Set(targets.map((el) => el.localName))].map((n) => customElements.whenDefined(n)));
     for (const el of targets) {
       const band = el.dataset.sample;
-      if (band === "nominal" || band === "warning" || band === "critical") FILLS[el.localName]?.(el, band);
+      if (band !== "nominal" && band !== "warning" && band !== "critical") continue;
+      if (FILLS[el.localName]) FILLS[el.localName](el, band);
+      else FEEDS[el.localName]?.(el);
     }
   }
   fill();
