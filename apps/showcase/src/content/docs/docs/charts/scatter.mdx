@@ -1,0 +1,82 @@
+---
+title: Scatter
+workbench: talos-scatter
+description: Two measures against each other, one mark per item, sized by a third measure and grouped by mark shape, with an optional fitted line.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { hostScatter } from "../../../../components/sandbox/scenarios/data/fleet";
+
+export const one = { series: [{ ...hostScatter[0], points: hostScatter[0].points.map(({ size, ...p }) => p) }] };
+export const sized = { series: hostScatter };
+
+## States
+
+<StatesGallery only="talos-scatter" />
+
+## Variants
+
+<Variants
+  as="talos-scatter"
+  corner="items"
+  base={{ "x-label": "cpu %", "y-label": "p95", unit: "ms", width: "260", height: "180", style: "width:260px" }}
+  rows={[
+    { label: "one region", props: one },
+    { label: "three regions, sized", props: sized },
+  ]}
+  cols={[
+    { label: "plain", attrs: {} },
+    { label: "fitted line", attrs: { fit: true } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-scatter>` plots two measures against each other, one mark per item. It
+answers "do these two move together, and which items sit apart?". x and y are
+the two measures; an optional third measure sizes the mark (its area, not its
+radius, grows with it), and series split the items into groups that differ by
+mark shape, never by colour alone.
+
+Pick it to find the outliers of a fleet: hosts by CPU against latency, sized by
+request rate. For one measure's spread use a [swarm](/docs/charts/swarm/) or a
+[ridge](/docs/charts/ridge/); for a measure over time use a
+[chart](/docs/charts/chart/).
+
+### Data
+
+`.series` takes `[{ id, label, mark, points }]`, where each point is
+`{ x, y, size?, label? }`. A series' items share its point mark (circle,
+square, triangle and so on). An item with a missing or non-finite x or y has no
+place on the plot and is left out (the summary counts it), never drawn at 0.
+
+```html
+<talos-scatter x-label="cpu %" y-label="p95" unit="ms" fit label="hosts"></talos-scatter>
+<script type="module">
+  document.querySelector("talos-scatter").series = [
+    { id: "eu", label: "eu-west", mark: "circle", points: [{ x: 48, y: 203, size: 1240, label: "eu-01" } /* … */] },
+    { id: "us", label: "us-east", mark: "square", points: [{ x: 61, y: 241, size: 860, label: "us-01" } /* … */] },
+  ];
+</script>
+```
+
+### Sizes, fit and domains
+
+`size` scales a mark's area up to `size-max` (the radius in px of the largest
+size, default 9); an item without a size gets the default mark. `fit` draws
+the least-squares line through the shown items. `min`/`max` set the y domain
+and `x-min`/`x-max` the x domain, each nice and automatic by default;
+`x-type="time"` reads x as epoch ms or dates.
+
+### Keyboard
+
+Hover picks the nearest item. Focus the plot and use the arrow keys (one item,
+in x order), PageUp/PageDown (ten) and Home/End: a cross-hair marks the item
+and the option names its values. The legend's entries are buttons that switch
+a group off and on.
+
+### Events
+
+`talos:hover` `{ id, index, x, y, size, label }` when the reading moves, and
+`talos:select` `{ id, visible }` on a legend toggle.

@@ -1,0 +1,75 @@
+---
+title: Ribbon
+workbench: talos-ribbon
+description: Ranking and total together. Each column stacks its parts largest on top, and ribbons join each series across columns so a crossing is a change of rank.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { incidentWeeks, incidentsByService } from "../../../../components/sandbox/scenarios/data/fleet";
+
+export const four = { categories: incidentWeeks.slice(2), series: incidentsByService.map((s) => ({ ...s, values: s.values.slice(2) })) };
+export const six = { categories: incidentWeeks, series: incidentsByService };
+export const gap = { categories: incidentWeeks.slice(2), series: incidentsByService.map((s) => ({ ...s, values: s.label === "search" ? [2, null, 5, 6] : s.values.slice(2) })) };
+
+## States
+
+<StatesGallery only="talos-ribbon" />
+
+## Variants
+
+<Variants
+  as="talos-ribbon"
+  corner="weeks"
+  base={{ static: true, style: "width:280px" }}
+  rows={[{ label: "four services" }]}
+  cols={[
+    { label: "four weeks", props: four },
+    { label: "six weeks", props: six },
+    { label: "a week missing", props: gap },
+  ]}
+/>
+
+## How to use it
+
+`<talos-ribbon>` shows ranking and total together. Each category is a column
+stacked from its parts, largest on top, so the column height is the total and
+the stacking order is the ranking. A ribbon joins each series from one column
+to the next: where ribbons cross, the ranking changed. Series carry a fill
+pattern as well as a tone, the key names them, and every column states its
+total, so nothing rides on hue.
+
+Pick it when both questions matter at once: "how much in total?" and "who is
+on top, and did that change?", such as incidents per service per week or
+spend per team per month. For the ranking alone use a
+[slope](/docs/charts/slope/) with `rank`; for the totals alone use
+[bars](/docs/charts/bars/) or a stacked [chart](/docs/charts/chart/).
+
+### Data
+
+Two properties: `.categories`, the column labels (at most 24), and `.series`,
+`[{ label, values }]` with one value per category by position (at most 12).
+
+```html
+<talos-ribbon label="incidents per week"></talos-ribbon>
+<script type="module">
+  const ribbon = document.querySelector("talos-ribbon");
+  ribbon.categories = ["W48", "W49", "W50", "W51"];
+  ribbon.series = [
+    { label: "api", values: [5, 3, 2, 2] },
+    { label: "checkout", values: [7, 6, 4, 3] },
+    { label: "search", values: [3, null, 5, 6] }, // W49 unknown
+  ];
+</script>
+```
+
+### Honest totals
+
+A missing value has no segment and no ribbon to or from it, and its column's
+total reads `—`: the parts that are known are drawn, and their sum is not
+passed off as the total. The "a week missing" column above shows it.
+
+### Reading it without a pointer
+
+The element is one image whose label names each column's parts and total.
+Segments move with a tween over `duration`; `static` makes them jump.

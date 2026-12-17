@@ -1,0 +1,18 @@
+---
+/**
+ * Chart scenario: fleet throughput for one day, three regions stacked as areas, read hour by hour.
+ * Data comes from `./data/fleet`; the workbench controls write the attributes.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="fleet · requests per second · 16 dec" width="46rem">
+  <talos-chart data-sandbox-target kind="area" stacked="on" x-type="time" format="compact" unit="rps" label="throughput" height="240"></talos-chart>
+</ChartWindow>
+
+<script>
+  import { HOURS, throughput } from "./data/fleet";
+  const el = document.querySelector<any>("talos-chart[data-sandbox-target]")!;
+  el.x = HOURS;
+  el.series = throughput;
+</script>

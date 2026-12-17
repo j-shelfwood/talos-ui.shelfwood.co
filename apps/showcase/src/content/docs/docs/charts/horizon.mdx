@@ -1,0 +1,80 @@
+---
+title: Horizon
+workbench: talos-horizon
+description: Many trends in little space. Each series is one short row whose area is cut into bands and folded, so darker means higher.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { HOURS, hostDeviation } from "../../../../components/sandbox/scenarios/data/fleet";
+
+export const rows = { x: HOURS, series: hostDeviation.slice(3, 8) };
+
+## States
+
+<StatesGallery only="talos-horizon" />
+
+## Variants
+
+<Variants
+  as="talos-horizon"
+  corner="folds"
+  base={{ "x-type": "time", width: "240", "row-height": "18", unit: "pp", style: "width:240px" }}
+  props={rows}
+  rows={[{ label: "five hosts" }]}
+  cols={[
+    { label: "1 band", attrs: { bands: "1" } },
+    { label: "2 bands", attrs: { bands: "2" } },
+    { label: "3 bands", attrs: { bands: "3" } },
+    { label: "4 bands", attrs: { bands: "4" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-horizon>` fits many trends into the height of one line chart. Each
+series is one short row. Its area is cut into `bands` equal slices of the value
+range and the slices are folded on top of each other, so a row a fifth of the
+height of a line chart keeps the full resolution: each folded slice adds a
+layer of ink, and darker means higher.
+
+Pick it for a long list of series read for "where and when did it run high",
+such as every host's deviation from its baseline, where
+[small multiples](/docs/charts/multiples/) would need a screen of cells. When
+an exact line per series matters more than the number of rows, use small
+multiples instead.
+
+### Data
+
+`.series` takes one series per row and `.x` the shared x, as on
+[`<talos-chart>`](/docs/charts/chart/). A missing reading is a gap in its row,
+never folded as 0.
+
+```html
+<talos-horizon x-type="time" bands="3" unit="pp" label="cpu above baseline"></talos-horizon>
+<script type="module">
+  const horizon = document.querySelector("talos-horizon");
+  horizon.x = hours; // epoch ms
+  horizon.series = [
+    { label: "db-02", values: [-4, -19, -22 /* … */] },
+    { label: "edge-03", values: [3, 1, 12, 26 /* … */] },
+  ];
+</script>
+```
+
+### Folds and sign
+
+Every row shares one scale: the largest absolute value (each fold rounded up
+to two digits), or `max`, named in the element's `scale` part. So equal ink is
+an equal value across rows. `bands` sets the folds per sign: more folds read
+finer, fewer read faster.
+
+Values below 0 fold down from the row's top edge in a hatched fill; values
+above 0 rise from the bottom in a solid one. Position and pattern carry the
+sign, never colour alone.
+
+### Keyboard
+
+Hover, or focus the plot and use the arrow keys (one x), PageUp/PageDown (ten)
+and Home/End: one line runs through every row and the option names each row's
+value. The element fires `talos:hover` `{ index, x, values }`.

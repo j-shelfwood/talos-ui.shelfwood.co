@@ -1,0 +1,17 @@
+---
+/**
+ * Waterfall scenario: how November's cloud spend became December's, step by step, with the closing total banded against budget.
+ * Data comes from `./data/fleet`; the workbench controls write the attributes.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="billing · november → december" width="46rem">
+  <talos-waterfall data-sandbox-target total-label="Dec" format="currency" currency="EUR" precision="0" warn="11000" crit="12500" label="spend bridge"></talos-waterfall>
+</ChartWindow>
+
+<script>
+  import { costBridge } from "./data/fleet";
+  const el = document.querySelector<any>("talos-waterfall[data-sandbox-target]")!;
+  el.items = costBridge;
+</script>

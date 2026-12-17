@@ -1,0 +1,18 @@
+---
+/**
+ * Horizon scenario: each host's CPU against its weekly baseline over one day, eight rows in the height of one line chart.
+ * Data comes from `./data/fleet`; the workbench controls write the attributes.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="fleet · cpu vs baseline · 16 dec" width="46rem">
+  <talos-horizon data-sandbox-target x-type="time" bands="3" unit="pp" label="cpu above baseline"></talos-horizon>
+</ChartWindow>
+
+<script>
+  import { HOURS, hostDeviation } from "./data/fleet";
+  const el = document.querySelector<any>("talos-horizon[data-sandbox-target]")!;
+  el.x = HOURS;
+  el.series = hostDeviation;
+</script>

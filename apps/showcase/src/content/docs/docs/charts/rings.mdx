@@ -1,0 +1,74 @@
+---
+title: Rings
+workbench: talos-rings
+description: Values as concentric rings, a radial bar chart, or progress rings against a goal per item, each ring banded against warn and crit.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { sloBudgetSpent, weeklyGoals } from "../../../../components/sandbox/scenarios/data/fleet";
+
+export const spent = { items: sloBudgetSpent };
+export const goals = { items: weeklyGoals };
+
+## States
+
+<StatesGallery only="talos-rings" />
+
+## Variants
+
+<Variants
+  as="talos-rings"
+  corner="measure"
+  base={{ static: true, style: "width:220px" }}
+  rows={[{ label: "this month" }]}
+  cols={[
+    { label: "of max, banded", attrs: { max: "100", warn: "60", crit: "85", unit: "%" }, props: spent },
+    { label: "against goals", props: goals },
+  ]}
+/>
+
+## How to use it
+
+`<talos-rings>` shows values as concentric rings, outermost first. Each ring's
+arc runs clockwise from 12 o'clock for value / goal (or value / max) of a full
+turn. Past its goal a ring closes and the key states the true percentage.
+Rings are told apart by position, series fill and the key (label, value, goal,
+percent), never by hue alone; a ring whose value crosses `warn` or `crit` takes
+the band colour and its key row leads with ▲ or ■.
+
+Pick it for a few progress-like values that each fill toward their own
+ceiling: error budget spent per SLO, weekly goals, quota used per tenant. For
+amounts compared against one shared scale use [bars](/docs/charts/bars/);
+for one value of a whole use [share](/docs/charts/share/) with `value`.
+
+### Data
+
+`.items` takes `[{ label, value, goal? }]`, at most 12. An item without a goal
+fills against `max` (default 100). A missing value draws an empty track and
+reads `—`.
+
+```html
+<talos-rings max="100" warn="60" crit="85" unit="%" label="budget spent"></talos-rings>
+<script type="module">
+  document.querySelector("talos-rings").items = [
+    { label: "api availability", value: 34 },
+    { label: "checkout latency", value: 72 },
+    { label: "search availability", value: 91 },
+  ];
+</script>
+```
+
+Progress against goals, one goal per item:
+
+```js
+rings.items = [
+  { label: "deploys", value: 14, goal: 20 },
+  { label: "hosts patched", value: 31, goal: 30 }, // closes, key reads 103 %
+];
+```
+
+### Reading it without a pointer
+
+The element is one image whose label names every ring with its value. Arcs
+change length with a tween over `duration`; `static` makes them jump.

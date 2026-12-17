@@ -1,0 +1,24 @@
+---
+/**
+ * Stat chart scenario: one service's p95 latency as a stat beside its error rate and queue depth; activate a number to read its chart.
+ * Data comes from `./data/fleet`; the workbench controls write the attributes.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="checkout · eu-west · last 12 h" width="46rem">
+  <div class="scene__stats">
+    <talos-stat-chart data-sandbox-target label="p95 latency" unit="ms" warn="250" crit="400" data="182 190 204 221 236 248 262 270 266 281 288 296"></talos-stat-chart>
+    <talos-stat-chart label="error rate" unit="%" warn="1" crit="2.5" precision="2" data="0.41 0.38 0.44 0.52 0.47 0.39 0.36 0.42 0.4 0.37 0.35 0.38"></talos-stat-chart>
+    <talos-stat-chart label="queue depth" warn="500" crit="2000" data="120 140 180 260 410 620 880 1140 1560 1980 2240 2610"></talos-stat-chart>
+  </div>
+</ChartWindow>
+
+<style>
+  .scene__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+</style>

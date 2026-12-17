@@ -1,0 +1,74 @@
+---
+title: Ridge
+workbench: talos-ridge
+description: The distribution of a measure in each of several groups, as overlapping density curves on one shared axis, with each group's median marked.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
+import { latencyByGroup } from "../../../../components/sandbox/scenarios/data/fleet";
+
+export const groups = { groups: latencyByGroup.slice(0, 4) };
+
+## States
+
+<StatesGallery only="talos-ridge" />
+
+## Variants
+
+<Variants
+  as="talos-ridge"
+  corner="overlap"
+  base={{ unit: "ms", width: "260", "row-height": "20", style: "width:260px" }}
+  props={groups}
+  rows={[{ label: "four groups" }]}
+  cols={[
+    { label: "0.8 rows", attrs: { overlap: "0.8" } },
+    { label: "1.6 rows", attrs: {} },
+    { label: "3 rows", attrs: { overlap: "3" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-ridge>` shows the distribution of one measure in each of several
+groups, as stacked, overlapping density curves on one shared value axis (a
+ridgeline chart). It answers "how does the spread shift from group to group?":
+a peak further right is a higher typical value, a wider ridge is more spread.
+
+Pick it to compare latency, duration or size across regions, endpoints or
+releases. For one group where each item matters use a
+[swarm](/docs/charts/swarm/); for one group's counts use `<talos-histogram>`;
+for one percentile over time use a [chart](/docs/charts/chart/).
+
+### Data
+
+`.groups` takes `[{ id?, label, values }]`, at most 40 groups. Each ridge is a
+kernel density estimate of its group's values over the shared axis, and all
+ridges share one height scale, so a taller peak is a more concentrated group.
+Non-finite values are left out of their group; a group with no values draws no
+ridge and reads "no data", never a flat 0.
+
+```html
+<talos-ridge unit="ms" label="latency"></talos-ridge>
+<script type="module">
+  document.querySelector("talos-ridge").groups = [
+    { id: "eu-api", label: "eu-west api", values: [152, 171, 160 /* … */] },
+    { id: "ap-api", label: "ap-south api", values: [231, 244, 219 /* … */] },
+  ];
+</script>
+```
+
+### Size
+
+`overlap` is the ridge height in rows (default 1.6): higher peaks overlap the
+row above more. `row-height` is the px per group (default 26) and `width` the
+viewBox width; `min`/`max` set the shared value axis.
+
+### Keyboard
+
+Hover a row, or focus the plot and use Up/Down (one group), PageUp/PageDown
+(ten) and Home/End; the option names the group. Each group has a tick at its
+median, and the reading names the median, the middle half (25th to 75th
+percentile) and the count. The element fires `talos:hover`
+`{ index, id, label, n, median, q1, q3 }`.

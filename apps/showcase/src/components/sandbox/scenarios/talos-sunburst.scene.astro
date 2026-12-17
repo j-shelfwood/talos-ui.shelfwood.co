@@ -1,0 +1,17 @@
+---
+/**
+ * Sunburst scenario: the month's cloud cost by region, service and component; drill into a region to read its parts.
+ * Data comes from `./data/fleet`; the workbench controls write the attributes.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="billing · cost tree · december" width="40rem">
+  <talos-sunburst data-sandbox-target label="All regions" format="currency" currency="EUR" precision="0"></talos-sunburst>
+</ChartWindow>
+
+<script>
+  import { costTree } from "./data/fleet";
+  const el = document.querySelector<any>("talos-sunburst[data-sandbox-target]")!;
+  el.items = costTree;
+</script>
