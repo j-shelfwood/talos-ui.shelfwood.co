@@ -76,6 +76,10 @@ Settings table) with one frontmatter key. Code in
   carries `data-sandbox-target`. `scenarios/index.ts` discovers them by file
   name. Without a file the stage is the bare element at its defaults; an
   element `live-driver.ts` knows runs its live feed behind "Live data".
+- **Form elements** wrap their scene in `sandbox/FormScene.astro`: a real
+  `<form>` with a "Form value" readout of what `new FormData(form)` submits.
+  `test/forms.ts` sweeps those pages (control renders, a switch writes its
+  attribute, a value typed on the stage reaches the readout).
 
 Converting one page (`src/content/docs/docs/<group>/<page>.mdx`):
 
