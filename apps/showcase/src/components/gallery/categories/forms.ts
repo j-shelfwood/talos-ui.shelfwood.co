@@ -25,7 +25,7 @@ export default {
     "talos-phone-number": { scene: `<talos-phone-number label="Phone" country="NL" style="width:260px"></talos-phone-number>` },
     "talos-range-slider": { scene: `<talos-range-slider label="Price" value="20,70" min="0" max="100" unit="€" style="width:240px"></talos-range-slider>` },
     "talos-rating": { scene: `<talos-rating label="Score" value="3" max="5"></talos-rating>` },
-    "talos-seat-map": { scene: `<talos-seat-map rows="4" cols="6" aisles="3" taken="A2 B4 C1" label="Briefing" front="Screen"></talos-seat-map>` },
+    "talos-seat-map": {},
     "talos-signature-pad": { scene: `<talos-signature-pad label="Sign here" style="width:260px;height:120px"></talos-signature-pad>` },
     "talos-tag-input": { scene: `<talos-tag-input label="Labels" value="ops,urgent" placeholder="Add a label" style="width:260px"></talos-tag-input>` },
     "talos-time-picker": { scene: `<talos-time-picker label="Start" value="09:30"></talos-time-picker>` },

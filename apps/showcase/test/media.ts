@@ -111,6 +111,46 @@ const CASES: Record<string, Case> = {
     act: async (t) => t.locator('[part="mute"]').click(),
     event: "talos:change",
   },
+  "world-clock": {
+    path: "studies/world-clock",
+    loaded: (t) => t.evaluate((el) => el.shadowRoot!.querySelectorAll('[part~="row"]').length === 5),
+    control: { name: "span", value: "12", expect: "12" },
+    act: async (t) => {
+      await t.locator('[part="scale"]').focus();
+      await t.locator('[part="scale"]').press("ArrowRight");
+    },
+    event: "talos:change",
+  },
+  "seat-map": {
+    path: "studies/seat-map",
+    loaded: (t) => t.evaluate((el) => el.shadowRoot!.querySelectorAll('[part="seat"]').length === 48),
+    control: { name: "pairs", value: true, expect: "" },
+    act: async (t) => t.locator('[part="seat"][aria-label="D5"]').click(),
+    event: "talos:change",
+    readout: /^seats=C4\nseats=C5\nseats=D5$/m,
+  },
+  journey: {
+    path: "studies/journey",
+    loaded: (t) => t.evaluate((el) => el.shadowRoot!.querySelectorAll('[part~="stage"]').length === 5),
+    control: { name: "progress", value: "0.8", expect: "0.8" },
+    act: async (_t, page) => {
+      const field = page.locator('[data-sandbox-panel] [data-setting="current"] input');
+      await field.fill("4");
+      await field.press("Enter");
+    },
+    event: "talos:band",
+  },
+  crop: {
+    path: "studies/crop",
+    loaded: (t) => t.evaluate((el: any) => el.rect !== null),
+    control: { name: "min-size", value: "64", expect: "64" },
+    act: async (t) => {
+      await t.locator('[part="box"]').focus();
+      await t.locator('[part="box"]').press("ArrowLeft");
+    },
+    event: "talos:change",
+    readout: /^avatar_crop=\d+ \d+ \d+ \d+$/m,
+  },
 };
 
 /** Give a panel control its value: check a switch, fill a slider or a text field. */

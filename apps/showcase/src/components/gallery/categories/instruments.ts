@@ -26,7 +26,7 @@ export default {
     "talos-plane": { scene: `<talos-plane slots="16" plane-label="P-03" style="width:280px"></talos-plane>` },
     "talos-spacecraft": { scene: `<talos-spacecraft label="sat-07" style="width:260px"></talos-spacecraft>` },
     "talos-count": { scene: `<span class="talos-row" style="gap:1.25rem"><button type="button" class="talos-button talos-button--secondary talos-button--sm">Inbox <talos-count value="12" label="unread"></talos-count></button><talos-count value="140" max="99" tone="critical" label="alerts"></talos-count></span>` },
-    "talos-world-clock": { scene: `<talos-world-clock zones="Europe/Amsterdam America/New_York Asia/Tokyo" label="ops" style="width:280px"></talos-world-clock>` },
-    "talos-journey": { scene: `<talos-journey label="Parcel 7731" current="1" progress="0.5" locale="en-GB" time-zone="UTC" style="width:280px"></talos-journey>` },
+    "talos-world-clock": {},
+    "talos-journey": {},
   },
 } satisfies Category;

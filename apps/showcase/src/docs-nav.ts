@@ -205,6 +205,15 @@ export const docsNav: DocsNavGroup[] = [
     ],
   },
   {
+    label: "Studies",
+    items: [
+      { label: "World clock", slug: "docs/studies/world-clock" },
+      { label: "Seat map", slug: "docs/studies/seat-map" },
+      { label: "Journey", slug: "docs/studies/journey" },
+      { label: "Crop", slug: "docs/studies/crop" },
+    ],
+  },
+  {
     label: "Opt-in layers",
     items: [
       { label: "Prose", slug: "docs/prose" },

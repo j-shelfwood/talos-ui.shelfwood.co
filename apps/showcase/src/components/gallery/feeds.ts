@@ -1,9 +1,11 @@
 /**
  * What a gallery scene needs that its markup cannot carry: data the charts take
- * by property (the live driver feeds the instruments), and the one-line wiring
- * of a trigger that opens an element. Keyed by tag; applied to every matching
- * element in a card when it mounts, after the element has upgraded.
+ * by property (the live driver feeds the instruments). Keyed by tag; applied
+ * to every matching element in a card when it mounts, after the element has
+ * upgraded.
  */
+import { RELEASE_STAGES } from "../sandbox/scenarios/data/release";
+
 type Feed = (el: any) => void;
 
 /** Deterministic noise, so every load draws the same picture. */
@@ -67,16 +69,7 @@ export const FEEDS: Record<string, Feed> = {
       { label: "edge", values: [20, 28, 26, 31] },
     ];
   },
-  "talos-journey": (el) =>
-    (el.stages = [
-      { label: "Queued", at: "2026-12-14T09:12:00Z" },
-      { label: "Running", at: "2026-12-15T21:40:00Z" },
-      { label: "Done" },
-    ]),
-  "talos-picture-viewer": (el) => {
-    const open = el.parentElement?.querySelector("[data-viewer-open]");
-    open?.addEventListener("click", () => el.show(0));
-  },
+  "talos-journey": (el) => (el.stages = RELEASE_STAGES),
 };
 
 /** Applies the feeds to every element under `root` that has one. */
