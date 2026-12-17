@@ -1,0 +1,23 @@
+---
+/**
+ * Compass scenario: a survey rover holding a bearing to its next waypoint,
+ * with ground speed and distance beside it. The heading compass is the
+ * workbench target; the live feed swings the heading around the target.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">rover-3 · nav · leg 4 of 7</span>
+  </header>
+  <div class="talos-window__body hud-scene__body">
+    <talos-compass data-sandbox-target heading="96" target="90" warn="15" crit="40" label="heading" size="176"></talos-compass>
+    <div class="hud-scene__side">
+      <div class="hud-scene__cell"><span class="talos-eyebrow">waypoint</span><span class="hud-scene__figure">WP-05</span></div>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">distance</span><span class="hud-scene__figure">1.42<small>km</small></span></div>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">ground speed</span><span class="hud-scene__figure">2.8<small>m/s</small></span></div>
+    </div>
+  </div>
+  <footer class="hud-scene__foot"><span>gnss fix · 14 sats</span><span>target bearing 090°</span></footer>
+</section>

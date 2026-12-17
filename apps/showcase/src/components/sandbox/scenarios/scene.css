@@ -1,0 +1,92 @@
+/**
+ * Layout shared by the scenario scenes: a talos window holding the target
+ * instrument and the readouts it is read against. One grid, a side column, a
+ * row of cells and a footer line; at phone width everything stacks. The live
+ * feed walks every driven instrument in a scene inside 0-100 (or its own
+ * min/max), so a companion figure outside that range is a static `__figure`.
+ */
+.hud-scene {
+  width: min(100%, 36rem);
+}
+.hud-scene--wide {
+  width: min(100%, 46rem);
+}
+.hud-scene__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+}
+.hud-scene__body--stack {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.hud-scene__side {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.hud-scene__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 2rem;
+  min-width: 0;
+}
+.hud-scene__cell {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.hud-scene__figure {
+  font-family: var(--talos-font-mono);
+  font-size: var(--talos-text-lg);
+  line-height: 1.1;
+  color: var(--talos-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.hud-scene__figure small {
+  margin-left: 0.25em;
+  font-size: var(--talos-text-xs);
+  color: var(--talos-muted-foreground);
+}
+.hud-scene__list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hud-scene__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--talos-font-mono);
+  font-size: var(--talos-text-xs);
+}
+.hud-scene__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1.5rem;
+  border-top: 1px solid var(--talos-edge-subtle);
+  font-family: var(--talos-font-mono);
+  font-size: var(--talos-text-2xs);
+  color: var(--talos-muted-foreground);
+}
+@media (max-width: 520px) {
+  .hud-scene__body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 1rem;
+  }
+  .hud-scene__body > * {
+    max-width: 100%;
+  }
+  .hud-scene__side {
+    width: 100%;
+  }
+}

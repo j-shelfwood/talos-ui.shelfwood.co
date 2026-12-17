@@ -1,0 +1,34 @@
+---
+/**
+ * Delta scenario: a checkout service's five-minute figures, each with the
+ * change since the previous window. The orders delta is the workbench target;
+ * latency beside it is a metric where falling is good.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">checkout · eu · last 5 min</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <ul class="hud-scene__list">
+      <li class="hud-scene__item">
+        <span class="talos-eyebrow">orders</span>
+        <span class="hud-scene__figure">1,284<small>/min</small></span>
+        <talos-delta data-sandbox-target value="1284" from="1210" label="orders"></talos-delta>
+      </li>
+      <li class="hud-scene__item">
+        <span class="talos-eyebrow">p95</span>
+        <span class="hud-scene__figure">212<small>ms</small></span>
+        <talos-delta value="212" from="236" good="down" label="latency"></talos-delta>
+      </li>
+      <li class="hud-scene__item">
+        <span class="talos-eyebrow">refunds</span>
+        <span class="hud-scene__figure">0.8<small>%</small></span>
+        <talos-delta value="0.8" from="0.8" good="down" precision="1" eps="0.1" label="refunds"></talos-delta>
+      </li>
+    </ul>
+  </div>
+  <footer class="hud-scene__foot"><span>window 12:40 → 12:45</span><span>vs 12:35 → 12:40</span></footer>
+</section>
