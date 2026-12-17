@@ -11,6 +11,7 @@ import "@j_shelfwood/talos-ui/wc";
 import { bindWorkbench, type Binding, type SandboxConfig } from "../sandbox/sandbox";
 import { initTune, getTune, setTune, TUNE_EVENT } from "../tune/tune";
 import { feed } from "./feeds";
+import "../event-log";
 
 interface CardConfig extends SandboxConfig {
   block: string | null;
