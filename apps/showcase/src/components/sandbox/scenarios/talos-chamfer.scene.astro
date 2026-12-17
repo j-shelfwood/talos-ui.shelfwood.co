@@ -1,0 +1,40 @@
+---
+/**
+ * Chamfer scenario: a region summary card built from plain markup, the chamfer
+ * engine putting the house cut on it. The card is the workbench target; a
+ * flag beside the title shows the engine's tag.
+ */
+---
+
+<div class="talos-chamfer scene" data-sandbox-target>
+  <div class="scene__head">
+    <span class="talos-eyebrow">Region</span>
+    <span class="talos-flag talos-flag--active">Primary</span>
+  </div>
+  <strong class="scene__title">eu-west-3 · Paris</strong>
+  <span class="scene__meta">42 hosts · p95 182 ms · 0 open incidents</span>
+</div>
+
+<style>
+  .scene {
+    display: grid;
+    gap: 0.5rem;
+    width: min(100%, 22rem);
+    padding: 1.25rem 1.5rem;
+  }
+  .scene__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .scene__title {
+    font-family: var(--talos-font-display);
+    font-weight: 300;
+    font-size: var(--talos-text-lg);
+  }
+  .scene__meta {
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-secondary);
+  }
+</style>

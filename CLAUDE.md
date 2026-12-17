@@ -33,6 +33,7 @@ bun --filter showcase check  # astro check (typecheck — also the CI gate)
 bun run build                # static build → apps/showcase/dist
 # workbench browser check, against the served build (any static server on dist):
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:sandbox
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:workbench  # forms + components pages
 ```
 
 ## Updating the design system
@@ -85,6 +86,8 @@ Converting one page (`src/content/docs/docs/<group>/<page>.mdx`):
 
 1. Add `workbench: <tag or block>` to the frontmatter, e.g.
    `workbench: talos-meter` or `workbench: talos-badge`.
+   A CSS block that shares its name with an element takes a leading dot
+   (`workbench: .talos-range`) and its scenario is `<block>.block.ts`.
 2. Delete the page's own `<Sandbox>`, `<SettingsTable>`, `<ElementApi>` and any
    attribute table, with their imports: `WorkbenchPage.astro` renders the
    stage on top and `## Settings` plus the element API after the body.

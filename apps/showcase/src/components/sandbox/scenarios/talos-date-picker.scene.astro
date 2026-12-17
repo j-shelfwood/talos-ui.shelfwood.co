@@ -1,0 +1,21 @@
+---
+/**
+ * Date picker scenario: the day a maintenance window runs, typed or picked
+ * from the calendar popup. The date picker is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="maintenance · orders-db · minor version upgrade" submit="Book window">
+  <div class="talos-field">
+    <label class="talos-label talos-label--required" for="dp-day">Window date</label>
+    <talos-date-picker data-sandbox-target name="window_date" value="2027-01-14" min="2027-01-04" max="2027-02-26" locale="en-GB" placeholder="dd/mm/yyyy" weekdays-only required>
+      <input class="talos-input" id="dp-day" />
+    </talos-date-picker>
+    <span class="talos-field__help">Type 14/01/2027 or open the calendar.</span>
+  </div>
+  <div class="talos-field">
+    <label class="talos-label" for="dp-time">Start (UTC)</label>
+    <input class="talos-input" id="dp-time" name="start" value="02:00" />
+  </div>
+</FormScene>

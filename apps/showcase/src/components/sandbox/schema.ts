@@ -186,7 +186,10 @@ export function blockSettings(block: string, hints: BlockHints = {}): Setting[] 
       label: g.label,
       kind: "choice",
       writtenAs: modifier,
-      options: [g.default, ...g.values].map((v) => ({ value: v === g.default ? "" : v, label: labelFor(v) })),
+      options: [g.default, ...g.values].map((v) => ({
+        value: v === g.default ? "" : v,
+        label: SIZES.includes(v) ? v.toUpperCase() : labelFor(v),
+      })),
       default: "",
     });
   }

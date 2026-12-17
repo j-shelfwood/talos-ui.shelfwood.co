@@ -1,0 +1,40 @@
+---
+/**
+ * Notched panel scenario: the header plate of a ground-station console, two
+ * cut corners and a notch in the top edge where the station name sits. The
+ * panel is the workbench target; its corners and notch are child decorators.
+ */
+---
+
+<talos-panel class="scene" panel-width="400" panel-height="200" data-sandbox-target>
+  <talos-corner edge="top-right" radius="24"></talos-corner>
+  <talos-corner edge="bottom-left" radius="24"></talos-corner>
+  <talos-notch edge="top" width="96" depth="14"></talos-notch>
+  <div class="scene__content">
+    <span class="talos-eyebrow">Ground station</span>
+    <strong class="scene__title">Svalbard · SG-3</strong>
+    <span class="scene__meta">Next pass 14:52 UTC · elevation 61°</span>
+  </div>
+</talos-panel>
+
+<style>
+  .scene {
+    width: min(100%, 26rem);
+  }
+  .scene__content {
+    display: grid;
+    gap: 0.4rem;
+    padding: 2.25rem 1.75rem 1.5rem;
+  }
+  .scene__title {
+    font-family: var(--talos-font-display);
+    font-weight: 300;
+    font-size: var(--talos-text-lg);
+    letter-spacing: var(--talos-tracking-hud-tight);
+    text-transform: uppercase;
+  }
+  .scene__meta {
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-secondary);
+  }
+</style>

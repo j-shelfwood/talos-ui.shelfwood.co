@@ -1,76 +1,89 @@
 ---
 title: Accordion
+workbench: talos-accordion
 description: Flat hairline rows on native details/summary; a shared name makes the group exclusive.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-accordion` styles native `<details>` and `<summary>`. The browser owns
-the behaviour: the summary is the keyboard toggle, find-in-page opens a closed
-section that holds the match, and `<details>` elements that share a `name`
-form an exclusive group, so opening one closes the others.
+## States
 
-## Exclusive group
+<Variants
+  as="details"
+  corner="state"
+  base={{ class: "talos-accordion__item", style: "width: 16rem" }}
+  rows={[{ label: "row", attrs: {} }]}
+  cols={[
+    { label: "closed", attrs: {} },
+    { label: "open", attrs: { open: true } },
+  ]}
+  html='<summary class="talos-accordion__summary">Check the volume</summary><div class="talos-accordion__body">Above 90% the job refuses to start.</div>'
+/>
 
-<Demo>
-  <div class="talos-accordion" style="width:min(100%,420px)">
-    <details class="talos-accordion__item" name="demo-retention" open>
-      <summary class="talos-accordion__summary">Retention</summary>
-      <div class="talos-accordion__body">Runs and their logs are kept for 30 days, then archived.</div>
-    </details>
-    <details class="talos-accordion__item" name="demo-retention">
-      <summary class="talos-accordion__summary">Alerts</summary>
-      <div class="talos-accordion__body">A failed run pages the owner; a retry that succeeds resolves the page.</div>
-    </details>
-    <details class="talos-accordion__item" name="demo-retention">
-      <summary class="talos-accordion__summary">Owners</summary>
-      <div class="talos-accordion__body">The ops rota owns every scheduled run.</div>
-    </details>
-  </div>
-</Demo>
+## Variants
+
+`.talos-accordion` has no modifiers in `talos-classes.json`. What varies is
+how the rows relate (see [Groups](#groups)) and whether an item is itself a
+chamfered panel:
+
+<Variants
+  as="details"
+  corner="item"
+  base={{ style: "width: 16rem", open: true }}
+  rows={[
+    { label: "hairline row", attrs: { class: "talos-accordion__item" } },
+    { label: "chamfered", attrs: { class: "talos-accordion__item talos-chamfer" } },
+  ]}
+  cols={[{ label: "open", attrs: {} }]}
+  html='<summary class="talos-accordion__summary">Rerun and verify</summary><div class="talos-accordion__body">Restore the newest snapshot to the scratch host.</div>'
+/>
+
+## How to use it
+
+`.talos-accordion` styles native `<details>` and `<summary>`; the browser owns
+the behaviour. The summary is the keyboard toggle, find-in-page opens a closed
+row that holds the match, and the Open setting above is the plain `open`
+attribute. Use it for reference material read one section at a time, like the
+runbook in the stage; for content someone compares side by side, leave the
+sections open as headings.
 
 ```html
 <div class="talos-accordion">
-  <details class="talos-accordion__item" name="settings" open>
-    <summary class="talos-accordion__summary">Retention</summary>
-    <div class="talos-accordion__body">Runs and their logs are kept for 30 days.</div>
+  <details class="talos-accordion__item" name="runbook" open>
+    <summary class="talos-accordion__summary">Symptoms</summary>
+    <div class="talos-accordion__body">The 02:00 job exits with code 3.</div>
   </details>
-  <details class="talos-accordion__item" name="settings">
-    <summary class="talos-accordion__summary">Alerts</summary>
+  <details class="talos-accordion__item" name="runbook">
+    <summary class="talos-accordion__summary">Check the volume</summary>
     <div class="talos-accordion__body">…</div>
   </details>
 </div>
 ```
 
-## Independent rows
+### Groups
 
-<Demo>
-  <div class="talos-accordion" style="width:min(100%,420px)">
-    <details class="talos-accordion__item">
-      <summary class="talos-accordion__summary">Environment</summary>
-      <div class="talos-accordion__body"><code>APP_ENV=production</code></div>
-    </details>
-    <details class="talos-accordion__item">
-      <summary class="talos-accordion__summary">Build</summary>
-      <div class="talos-accordion__body">bun 1.2, node 20</div>
-    </details>
-  </div>
-</Demo>
+`<details>` elements that share a `name` form an exclusive group: opening one
+closes the others, natively. Open "Check the volume" on the stage and
+"Symptoms" closes. Without `name` each row opens and closes on its own.
 
-Without `name` each row opens and closes on its own.
+### Look and motion
 
-## Keyboard
+Rows are flat and divided by hairlines. The chevron after the summary text
+points down when closed and up when open; the open summary brightens, and the
+summary takes the house focus ring. The body grows and shrinks in height
+through `::details-content` and `interpolate-size` where the browser supports
+them, and opens at once under reduced motion or without that support.
+
+An item may also be a chamfered panel (`talos-accordion__item glass-panel` or
+`talos-chamfer`): the row hairlines sit in a lower layer, so the chamfer
+engine's border wins on such an item.
+
+### Keyboard
 
 | Key | Action |
 | --- | --- |
 | Tab | moves between summaries (and into an open body) |
 | Enter / Space on a summary | toggles its row |
 
-## Behaviour
-
-- The chevron turns when the row is open; the summary takes the house focus
-  ring.
-- The height transitions through `::details-content` with `interpolate-size`
-  where the browser supports them, and is instant under reduced motion.
-- Under Livewire, a morph collapses a row the user opened; the
-  [Livewire adapter](/docs/livewire/) keeps it as the user left it.
+Under Livewire, a morph collapses a row the user opened; the
+[Livewire adapter](/docs/livewire/) keeps it as the user left it.

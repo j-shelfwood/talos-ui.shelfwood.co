@@ -106,7 +106,8 @@ assert.ok(await badge.locator(".talos-badge").evaluate((b) => b.classList.contai
 const status = page.locator('[data-gcard][aria-label=".talos-status"] [data-setting]');
 assert.equal(await status.count(), 0, ".talos-status offers no __item--* modifier as a block setting");
 const sizes = await page.locator('[data-gcard][aria-label=".talos-input"] talos-toggle[data-setting="size"]').getAttribute("options");
-assert.deepEqual(sizes!.split(",").map((o) => o.split(":")[1]), ["SM", "MD", "LG"], "input sizes list md once");
+// The input's scenario names its sizes: no class is the padding-driven height, --md is 40px.
+assert.deepEqual(sizes!.split(",").map((o) => o.split(":")[1]), ["Auto", "SM", "MD", "LG"], "input sizes list md once, apart from the classless auto");
 
 // --- Pause is the motion switch --------------------------------------------------
 await page.evaluate(() => window.scrollTo(0, 0));

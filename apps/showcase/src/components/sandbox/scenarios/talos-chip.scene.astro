@@ -1,0 +1,56 @@
+---
+/**
+ * Chip scenario: an incident timeline row that names the run, the host and the
+ * pull request it is about. The run chip, a button that would open the run, is
+ * the workbench target.
+ */
+---
+
+<section class="talos-window talos-chamfer scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">INC-2041 · timeline</span>
+  </header>
+  <div class="talos-window__body scene__body">
+    <p class="scene__line">
+      <span class="scene__time">14:28</span>
+      <button class="talos-chip talos-chip--warning" type="button" data-sandbox-target>
+        <span class="talos-chip__dot"></span>
+        <span class="talos-chip__kind">Run</span>
+        <span class="talos-chip__title">nightly backup</span>
+        <span class="talos-chip__meta">2 retries</span>
+      </button>
+      failed on
+      <span class="talos-chip talos-chip--sm"><span class="talos-chip__kind">Host</span><span class="talos-chip__title">db-primary</span></span>
+    </p>
+    <p class="scene__line">
+      <span class="scene__time">14:41</span>
+      fix in
+      <a class="talos-chip talos-chip--sm talos-chip--info" href="#pr-311"><span class="talos-chip__kind">PR</span><span class="talos-chip__title">#311 rotate backup volume</span></a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .scene {
+    width: min(100%, 32rem);
+  }
+  .scene__body {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .scene__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-secondary);
+  }
+  .scene__time {
+    font-family: var(--talos-font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--talos-text-tertiary);
+  }
+</style>

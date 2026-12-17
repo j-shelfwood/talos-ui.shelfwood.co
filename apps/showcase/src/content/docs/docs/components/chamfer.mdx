@@ -1,60 +1,78 @@
 ---
 title: Chamfer & flag
+workbench: talos-chamfer
 description: The one engine behind every cut corner — a 1px border that runs round each cut (native corner-shape bevel, gradient diagonals elsewhere) inside a clip-path — plus the flag tag built on it.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+The engine has no states of its own: a component's state rebinds the engine's
+edge and fill (see [Custom cuts and colours](#custom-cuts-and-colours)).
+
+<Variants
+  as="div"
+  corner="edge"
+  base={{ class: "talos-chamfer talos-pad", style: "width: 11rem" }}
+  html='<span class="talos-eyebrow">eu-west-3</span>'
+  rows={[{ label: "panel", attrs: {} }]}
+  cols={[
+    { label: "default", attrs: {} },
+    { label: "accent", attrs: { style: "width: 11rem; --_edge: var(--talos-accent); --_fill: hsl(var(--talos-accent-hsl) / 0.08)" } },
+    { label: "danger", attrs: { style: "width: 11rem; --_edge: var(--talos-danger); --_fill: hsl(var(--talos-danger-hsl) / 0.08)" } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="shape"
+  base={{ class: "talos-chamfer talos-pad", style: "width: 11rem" }}
+  html='<span class="talos-eyebrow">eu-west-3</span>'
+  rows={[
+    { label: "panel (14px)", attrs: {} },
+    { label: "md (10px)", attrs: { class: "talos-chamfer--md" } },
+    { label: "sm (8px)", attrs: { class: "talos-chamfer--sm" } },
+    { label: "btn (10px)", attrs: { class: "talos-chamfer--btn" } },
+    { label: "flag (8px)", attrs: { class: "talos-chamfer--flag" } },
+  ]}
+  cols={[{ label: "cut", attrs: {} }]}
+/>
+
+## How to use it
 
 Every chamfered talos surface (panel, button, flag, input, textarea, select,
 alert, toast, stat, readout, avatar) is drawn by one mechanism: a real 1px
-`border` and a `clip-path` polygon that cuts the corners. How the hairline gets
-round each cut depends on the browser:
+`border` and a `clip-path` polygon that cuts the corners. `.talos-chamfer` puts
+that engine on your own markup, like the region card on the stage. The Shape
+setting picks one of the house cuts by role.
+
+```html
+<div class="talos-chamfer">…</div>                     <!-- panel: top-right + bottom-left, 14px -->
+<div class="talos-chamfer talos-chamfer--md">…</div>   <!-- same corners, 10px -->
+<div class="talos-chamfer talos-chamfer--sm">…</div>   <!-- same corners, 8px -->
+<div class="talos-chamfer talos-chamfer--btn">…</div>  <!-- bottom-right, 10px -->
+<div class="talos-chamfer talos-chamfer--flag">…</div> <!-- top-right, 8px -->
+```
+
+How the hairline gets round each cut depends on the browser:
 
 - **Chromium 139+** (where `corner-shape: bevel` is supported): the engine sets
-  `border-radius` per corner from the cut sizes with `corner-shape: bevel`, so the
-  border itself runs along the cut at the same width as the straight edges, and
-  it eases with an `--_edge` transition.
+  `border-radius` per corner from the cut sizes with `corner-shape: bevel`, so
+  the border itself runs along the cut at the same width as the straight
+  edges, and it eases with an `--_edge` transition.
 - **Safari and Firefox**: one 1px diagonal per cut is painted as a background
   gradient in that corner's own box, drawing the hairline the clipped border
   cannot.
 
 The `clip-path` stays on both paths with the same outline as the bevel, so
-children, the panel sheen and overflowing content stay inside the cut. Each cut
-is an exact N px at any element size, the fill may be translucent, and no
+children, the panel sheen and overflowing content stay inside the cut. Each
+cut is an exact N px at any element size, the fill may be translucent, and no
 pseudo-element is spent. Under forced colors the box goes square.
 
-`.talos-chamfer` puts that engine on your own markup.
-
-## Chamfer
-
-<Demo>
-  <div class="talos-chamfer talos-pad" style="width:200px"><span class="talos-eyebrow">Default</span></div>
-  <div class="talos-chamfer talos-chamfer--md talos-pad" style="width:200px"><span class="talos-eyebrow">--md</span></div>
-  <div class="talos-chamfer talos-chamfer--sm talos-pad" style="width:200px"><span class="talos-eyebrow">--sm</span></div>
-  <div class="talos-chamfer talos-chamfer--btn talos-pad" style="width:200px"><span class="talos-eyebrow">--btn</span></div>
-  <div class="talos-chamfer talos-chamfer--flag talos-pad" style="width:200px"><span class="talos-eyebrow">--flag</span></div>
-</Demo>
-
-```html
-<div class="talos-chamfer">…</div>
-<div class="talos-chamfer talos-chamfer--md">…</div>
-<div class="talos-chamfer talos-chamfer--sm">…</div>
-<div class="talos-chamfer talos-chamfer--btn">…</div>
-<div class="talos-chamfer talos-chamfer--flag">…</div>
-```
-
-The default is the panel geometry: `--talos-chamfer` (14px) on top-right and
-bottom-left. The modifiers pick the other house shapes by role: `--md` and `--sm`
-cut the same two corners at 10px and 8px, `--btn` cuts bottom-right only (10px),
-`--flag` cuts top-right only (8px).
-
-## Custom cuts and colours
-
-<Demo>
-  <div class="talos-chamfer talos-pad" style="width:200px;--_tl:20px;--_tr:0px;--_br:20px;--_bl:0px;--_edge:var(--talos-accent);--_fill:hsl(var(--talos-accent-hsl) / 0.08)">
-    <span class="talos-eyebrow">Top-left + bottom-right</span>
-  </div>
-</Demo>
+### Custom cuts and colours
 
 ```html
 <div class="talos-chamfer" style="--_tl: 20px; --_tr: 0px; --_br: 20px; --_bl: 0px;
@@ -74,49 +92,43 @@ State changes rebind `--_edge` and `--_fill`. The engine has specificity 0, so
 any component rule or consumer class overrides it. Change the cut through the
 `--_tl` to `--_bl` properties, never with your own `border-radius` or
 `clip-path`: on the bevel path the radii are the cut, and a rule that sets them
-separately breaks the border round the corner. An element that clips its own box
-cannot show an `outline`; give it a `:focus-visible` edge instead.
+separately breaks the border round the corner. An element that clips its own
+box cannot show an `outline`; give it a `:focus-visible` edge instead.
 
-## Flag
+### Flag
 
-<Demo>
-  <span class="talos-flag">Default</span>
-  <span class="talos-flag talos-flag--active">Active</span>
-  <span class="talos-flag talos-flag--muted">Muted</span>
-  <span class="talos-flag talos-flag--warning">Warning</span>
-  <span class="talos-flag talos-flag--danger">Danger</span>
-</Demo>
+<Variants
+  as="span"
+  corner="flag"
+  base={{ class: "talos-flag" }}
+  rows={[{ label: "span", attrs: {} }]}
+  cols={[
+    { label: "default", attrs: {} },
+    { label: "active", attrs: { class: "talos-flag--active" } },
+    { label: "muted", attrs: { class: "talos-flag--muted" } },
+    { label: "warning", attrs: { class: "talos-flag--warning" } },
+    { label: "danger", attrs: { class: "talos-flag--danger" } },
+    { label: "sm", attrs: { class: "talos-flag--sm" } },
+  ]}
+  html="Primary"
+/>
 
-```html
-<span class="talos-flag">Default</span>
-<span class="talos-flag talos-flag--active">Active</span>
-<span class="talos-flag talos-flag--muted">Muted</span>
-<span class="talos-flag talos-flag--warning">Warning</span>
-<span class="talos-flag talos-flag--danger">Danger</span>
-```
+`.talos-flag` is the HUD tag and status chip built on the engine: a
+display-face uppercase label with a top-right cut, like "Primary" on the
+stage card. It lines up with [`.talos-button--xs`](/docs/components/button/#sizes-in-markup).
+The status modifiers rebind edge, fill and text colour together; `--sm` is the
+dense size.
 
-`.talos-flag` is the HUD tag and status chip: a display-face uppercase label
-with a top-right cut. It lines up with
-[`.talos-button--xs`](/docs/components/button/#sizes). The status modifiers
-rebind edge, fill, and text colour together.
-
-## Toggle flag
-
-<Demo>
-  <button class="talos-flag" type="button" aria-pressed="true">Operator</button>
-  <button class="talos-flag" type="button" aria-pressed="true">Fleet</button>
-  <button class="talos-flag" type="button" aria-pressed="false">Background</button>
-</Demo>
-
-```html
-<button class="talos-flag" aria-pressed="true">Operator</button>
-<button class="talos-flag" aria-pressed="false">Background</button>
-```
-
-On a `<button>` with `aria-pressed`, the flag reads as on or off: pressed gets a
-strong edge and a light fill, unpressed is struck through in the disabled text
-colour. Use it for a legend that filters, as in the
+On a `<button>` with `aria-pressed`, the flag reads as on or off: pressed gets
+a strong edge and a light fill, unpressed is struck through in the disabled
+text colour. Use it for a legend that filters, as in the
 [timeline](/docs/views/timeline/) and the [graph canvas](/docs/views/graph/).
+
+```html
+<span class="talos-flag talos-flag--active">Primary</span>
+<button class="talos-flag" type="button" aria-pressed="true">Operator</button>
+<button class="talos-flag" type="button" aria-pressed="false">Background</button>
+```
 
 ## Classes
 
@@ -132,3 +144,4 @@ colour. Use it for a legend that filters, as in the
 | `.talos-flag--muted` | tertiary text colour |
 | `.talos-flag--warning` | warning edge, fill, and text |
 | `.talos-flag--danger` | danger edge, fill, and text |
+| `.talos-flag--sm` | dense flag |

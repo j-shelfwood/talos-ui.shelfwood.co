@@ -1,0 +1,38 @@
+---
+/**
+ * Terminal scenario: a deploy that builds, pushes and is rejected by branch
+ * protection, inside a window. The terminal is the workbench target; the long
+ * curl line shows what Wrap changes.
+ */
+---
+
+<section class="talos-window scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__dots" aria-hidden="true">
+      <span class="talos-window__dot talos-window__dot--critical"></span>
+      <span class="talos-window__dot"></span>
+      <span class="talos-window__dot"></span>
+    </span>
+    <span class="talos-window__title">zsh · billing-api</span>
+  </header>
+  <div class="talos-window__body">
+    <div class="talos-terminal" role="region" aria-label="Deploy session" tabindex="0" data-sandbox-target>
+      <div class="talos-terminal__line talos-terminal__line--cmd">bun run build</div>
+      <div class="talos-terminal__line talos-terminal__line--dim">$ astro build</div>
+      <div class="talos-terminal__line talos-terminal__line--out">dist/server/entry.mjs     118 kB</div>
+      <div class="talos-terminal__line talos-terminal__line--ok">build complete in 3.2s</div>
+      <div class="talos-terminal__line talos-terminal__line--cmd">curl -s https://billing-api.internal/healthz?verbose=1&amp;window=15m | jq .status</div>
+      <div class="talos-terminal__line talos-terminal__line--out">"ok"</div>
+      <div class="talos-terminal__line talos-terminal__line--cmd">git push origin main</div>
+      <div class="talos-terminal__line talos-terminal__line--warn">warning: 2 files over 50 kB</div>
+      <div class="talos-terminal__line talos-terminal__line--err">error: remote rejected (protected branch)</div>
+      <div class="talos-terminal__line talos-terminal__line--cmd"><span class="talos-terminal__cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .scene {
+    width: min(100%, 32rem);
+  }
+</style>
