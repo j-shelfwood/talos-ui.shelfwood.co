@@ -1,39 +1,41 @@
 ---
 /**
- * LED scenario: the edge nodes of a CDN region, one status light per node
- * beside its name and CPU. The first node's light is the workbench target; the
- * live feed re-rolls each light's state and walks the CPU readouts.
+ * LED scenario: one edge node of a CDN region, its status light beside its
+ * name in the header row, with the readouts the light summarises under it.
+ * The light is the workbench target; the live feed re-rolls its state and
+ * walks the readouts.
  */
 import "./scene.css";
 ---
 
 <section class="talos-window talos-chamfer hud-scene">
   <header class="talos-window__bar">
-    <span class="talos-window__title">cdn · eu-west · edge nodes</span>
+    <span class="talos-window__title">cdn · eu-west · edge-ams-1</span>
   </header>
   <div class="talos-window__body hud-scene__body hud-scene__body--stack">
-    <ul class="hud-scene__list">
-      <li class="hud-scene__item">
-        <talos-led data-sandbox-target state="ok" live="" label="edge-ams-1"></talos-led>
-        <span>edge-ams-1</span>
-        <talos-readout value="38" warn="75" crit="90" unit="%"></talos-readout>
-      </li>
-      <li class="hud-scene__item">
-        <talos-led state="ok" live="" label="edge-ams-2"></talos-led>
-        <span>edge-ams-2</span>
-        <talos-readout value="44" warn="75" crit="90" unit="%"></talos-readout>
-      </li>
-      <li class="hud-scene__item">
-        <talos-led state="warn" live="" label="edge-fra-1"></talos-led>
-        <span>edge-fra-1</span>
-        <talos-readout value="79" warn="75" crit="90" unit="%"></talos-readout>
-      </li>
-      <li class="hud-scene__item">
-        <talos-led state="ok" live="" label="edge-par-1"></talos-led>
-        <span>edge-par-1</span>
-        <talos-readout value="27" warn="75" crit="90" unit="%"></talos-readout>
-      </li>
-    </ul>
+    <div class="led-scene__head">
+      <talos-led data-sandbox-target state="ok" live="" size="14" label="edge-ams-1"></talos-led>
+      <span class="led-scene__name">edge-ams-1</span>
+      <span class="talos-badge talos-badge--nominal">serving</span>
+    </div>
+    <div class="hud-scene__row">
+      <talos-readout value="38" warn="75" crit="90" label="cpu" unit="%"></talos-readout>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">hit ratio</span><span class="hud-scene__figure">96.4<small>%</small></span></div>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">egress</span><span class="hud-scene__figure">8.1<small>Gb/s</small></span></div>
+    </div>
   </div>
-  <footer class="hud-scene__foot"><span>4 nodes · anycast</span><span>health check 10 s</span></footer>
+  <footer class="hud-scene__foot"><span>anycast · 4 nodes in region</span><span>health check 10 s</span></footer>
 </section>
+
+<style>
+  .led-scene__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .led-scene__name {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-lg);
+    color: var(--talos-foreground);
+  }
+</style>

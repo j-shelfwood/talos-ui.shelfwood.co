@@ -1,27 +1,42 @@
 /**
- * The gallery page's client side. Cards mount lazily: a card's scene and
- * controls leave their `<template>` when the card comes within a screen of the
- * viewport, and each mounted card gets the workbench binding (controls write
- * the element, the live feed runs while the card is on screen). The page bar
- * filters by category tab and search, Reset returns every card to its
- * defaults, and Pause is the package's motion switch (through the tune state,
- * so the tune bar agrees); while motion is off the live feeds hold too.
+ * The gallery page's client side. Cards mount lazily: a card's scene leaves
+ * its `<template>` when the card comes within a screen of the viewport, and a
+ * live card runs its feed while it is on screen. Each grid is a masonry: a
+ * card spans as many small grid rows as its natural height needs, so columns
+ * pack without gaps while the DOM, and so the tab order, stays row-major.
+ *
+ * The page bar picks a view (the hand-ordered Picks, All grouped under one
+ * heading per category, or one category) and narrows it by search. Reset
+ * mounts every mounted scene afresh from its template, and Pause is the
+ * package's motion switch (through the tune state, so the tune bar agrees);
+ * while motion is off the live feeds hold too.
  */
 import "@j_shelfwood/talos-ui/wc";
-import { bindWorkbench, type Binding, type SandboxConfig } from "../sandbox/sandbox";
+import { driveLive } from "../live-driver";
+import { mountFormScenes } from "../sandbox/form-scene";
 import { initTune, getTune, setTune, TUNE_EVENT } from "../tune/tune";
 import { feed } from "./feeds";
 import "../event-log";
 
-interface CardConfig extends SandboxConfig {
-  block: string | null;
+interface CardConfig {
+  tag: string | null;
+  live: boolean;
 }
 
-const bound = new Map<HTMLElement, { binding: Binding; cfg: CardConfig }>();
+interface Mounted {
+  cfg: CardConfig;
+  tpl: HTMLTemplateElement;
+  stop: (() => void) | null;
+}
+
+const mounted = new Map<HTMLElement, Mounted>();
 const paused = () => getTune().motion === "off";
 
 /** Tallest a scene may stand in a card, in CSS pixels. */
 const MAX_SCENE_HEIGHT = 420;
+
+/** Height of one masonry row, in CSS pixels; a card spans as many as it needs. */
+const ROW = 4;
 
 /** Scale a scene down to the card's width, and to MAX_SCENE_HEIGHT, when it is larger. */
 function fit(stage: HTMLElement, scene: HTMLElement) {
@@ -29,28 +44,6 @@ function fit(stage: HTMLElement, scene: HTMLElement) {
   const room = stage.clientWidth - 24;
   const scale = Math.min(1, room > 0 ? room / scene.scrollWidth : 1, MAX_SCENE_HEIGHT / scene.scrollHeight);
   if (scale < 1) scene.style.zoom = String(Math.max(0.4, scale));
-}
-
-async function mount(card: HTMLElement) {
-  const body = card.querySelector<HTMLElement>("[data-gcard-body]")!;
-  const tpl = body.querySelector<HTMLTemplateElement>("[data-gcard-tpl]");
-  if (!tpl) return;
-  body.replaceChildren(tpl.content.cloneNode(true));
-  card.toggleAttribute("data-mounted", true);
-  const cfg: CardConfig = JSON.parse(card.querySelector("[data-gcard-config]")!.textContent!);
-  const scene = body.querySelector<HTMLElement>("[data-gcard-scene]")!;
-  const stage = scene.parentElement!;
-  const target =
-    scene.querySelector<HTMLElement>("[data-sandbox-target]") ??
-    scene.querySelector<HTMLElement>(cfg.tag ?? `.${CSS.escape(cfg.block!)}`) ??
-    (scene.firstElementChild as HTMLElement);
-  if (cfg.tag) await customElements.whenDefined(cfg.tag);
-  await feed(scene);
-  const binding = bindWorkbench(card, target, scene, cfg);
-  if (paused()) binding.setFeed(false);
-  binding.render();
-  bound.set(card, { binding, cfg });
-  fits.observe(scene);
 }
 
 /** Charts draw after they mount, so a scene is fitted again whenever its size settles. */
@@ -61,14 +54,85 @@ const fits = new ResizeObserver((entries) => {
   }
 });
 
-/** Show the cards of the active tab that match the search; returns how many show. */
-function filter(cards: HTMLElement[], category: string, query: string): number {
+/** A card spans the rows its height needs, plus the grid's gap below it. */
+const masonry = new ResizeObserver((entries) => {
+  for (const e of entries) {
+    const card = e.target as HTMLElement;
+    const grid = card.parentElement;
+    if (!grid || card.hidden) continue;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    card.style.gridRowEnd = `span ${Math.ceil((card.offsetHeight + gap) / ROW)}`;
+  }
+});
+
+/** Attributes that point at an element id. */
+const ID_REFS = ["for", "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "aria-activedescendant", "list", "form"];
+
+/**
+ * A Picks card is a second copy of a card in its category, so its scene's ids
+ * and the attributes pointing at them get a prefix: a label then still finds
+ * its own control when both copies are mounted.
+ */
+function prefixIds(scene: DocumentFragment, prefix: string) {
+  for (const el of scene.querySelectorAll("[id]")) el.id = prefix + el.id;
+  for (const attr of ID_REFS) {
+    for (const el of scene.querySelectorAll(`[${attr}]`)) {
+      el.setAttribute(attr, el.getAttribute(attr)!.split(/\s+/).map((id) => prefix + id).join(" "));
+    }
+  }
+}
+
+/** Start or stop one card's live feed. */
+function setFeed(card: HTMLElement, on: boolean) {
+  const m = mounted.get(card);
+  if (!m) return;
+  if (on && !m.stop) m.stop = driveLive(card.querySelector<HTMLElement>("[data-gcard-scene]")!);
+  if (!on && m.stop) {
+    m.stop();
+    m.stop = null;
+  }
+}
+
+/** Put the card's scene on its stage from the template and start what it runs. */
+async function render(card: HTMLElement, m: Mounted) {
+  const body = card.querySelector<HTMLElement>("[data-gcard-body]")!;
+  const old = body.querySelector<HTMLElement>("[data-gcard-scene]");
+  if (old) fits.unobserve(old);
+  const fresh = m.tpl.content.cloneNode(true) as DocumentFragment;
+  if (card.closest('[data-gallery-section="picks"]')) prefixIds(fresh, "pick-");
+  body.replaceChildren(fresh);
+  const scene = body.querySelector<HTMLElement>("[data-gcard-scene]")!;
+  mountFormScenes(scene);
+  if (m.cfg.tag) await customElements.whenDefined(m.cfg.tag);
+  await feed(scene);
+  setFeed(card, m.cfg.live && !paused());
+  fits.observe(scene);
+}
+
+async function mount(card: HTMLElement) {
+  const tpl = card.querySelector<HTMLTemplateElement>("[data-gcard-tpl]");
+  if (!tpl || mounted.has(card)) return;
+  const m: Mounted = { cfg: JSON.parse(card.querySelector("[data-gcard-config]")!.textContent!), tpl, stop: null };
+  mounted.set(card, m);
+  card.toggleAttribute("data-mounted", true);
+  await render(card, m);
+}
+
+/** Show the active view's cards that match the search; returns how many show. */
+function filter(root: HTMLElement, view: string, query: string): number {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0;
-  for (const c of cards) {
-    const show = (category === "all" || c.dataset.category === category) && words.every((w) => c.dataset.search!.includes(w));
-    c.hidden = !show;
-    if (show) shown++;
+  for (const section of root.querySelectorAll<HTMLElement>("[data-gallery-section]")) {
+    const key = section.dataset.gallerySection!;
+    const inView = view === "picks" ? key === "picks" : key !== "picks" && (view === "all" || key === view);
+    let here = 0;
+    for (const c of section.querySelectorAll<HTMLElement>("[data-gcard]")) {
+      const show = inView && words.every((w) => c.dataset.search!.includes(w));
+      c.hidden = !show;
+      if (show) here++;
+    }
+    section.hidden = here === 0;
+    shown += here;
   }
   return shown;
 }
@@ -81,7 +145,7 @@ export function mountGallery(root: HTMLElement) {
   const shownOut = root.querySelector<HTMLElement>("[data-gallery-shown]")!;
   const empty = root.querySelector<HTMLElement>("[data-gallery-empty]")!;
   const pause = root.querySelector<HTMLButtonElement>("[data-gallery-pause]")!;
-  let category = "all";
+  let view = tabs.find((t) => t.getAttribute("aria-selected") === "true")?.dataset.galleryTab ?? "picks";
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -93,16 +157,19 @@ export function mountGallery(root: HTMLElement) {
     },
     { rootMargin: "600px 0px" },
   );
-  cards.forEach((c) => io.observe(c));
+  for (const c of cards) {
+    io.observe(c);
+    masonry.observe(c);
+  }
 
   const refilter = () => {
-    const n = filter(cards, category, search.value);
+    const n = filter(root, view, search.value);
     shownOut.textContent = String(n);
     empty.hidden = n > 0;
   };
   for (const t of tabs) {
     t.addEventListener("click", () => {
-      category = t.dataset.galleryTab!;
+      view = t.dataset.galleryTab!;
       for (const o of tabs) o.setAttribute("aria-selected", String(o === t));
       refilter();
     });
@@ -119,11 +186,12 @@ export function mountGallery(root: HTMLElement) {
       search.focus();
     }
   });
+  refilter();
 
   root.querySelector("[data-gallery-reset]")!.addEventListener("click", () => {
-    for (const { binding } of bound.values()) {
-      binding.reset();
-      if (paused()) binding.setFeed(false);
+    for (const [card, m] of mounted) {
+      setFeed(card, false);
+      void render(card, m);
     }
   });
 
@@ -135,7 +203,7 @@ export function mountGallery(root: HTMLElement) {
     motion = !off;
     pause.setAttribute("aria-pressed", String(off));
     pause.textContent = off ? "Play" : "Pause";
-    for (const { binding, cfg } of bound.values()) binding.setFeed(!off && cfg.live);
+    for (const [card, m] of mounted) setFeed(card, !off && m.cfg.live);
   };
   pause.addEventListener("click", () => setTune({ motion: paused() ? "on" : "off" }));
   document.addEventListener(TUNE_EVENT, showPause);
@@ -146,7 +214,7 @@ export function mountGallery(root: HTMLElement) {
   window.addEventListener("resize", () => {
     if (window.innerWidth === width) return;
     width = window.innerWidth;
-    for (const card of bound.keys()) {
+    for (const card of mounted.keys()) {
       const scene = card.querySelector<HTMLElement>("[data-gcard-scene]");
       if (scene?.parentElement) fit(scene.parentElement, scene);
     }

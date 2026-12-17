@@ -15,7 +15,6 @@ export default {
     },
     ".talos-meter": {
       purpose: "A level bar in CSS, coloured by its band.",
-      hints: { groups: { band: { label: "Band", default: "plain", values: ["nominal", "warning", "critical"] } }, omit: ["ok", "warn", "crit"] },
       scene: `<div class="talos-meter" style="width:220px;--talos-value:64"><div class="talos-meter__fill"></div></div>`,
     },
     ".talos-readout": {
@@ -31,7 +30,10 @@ export default {
       scene: `<div class="talos-code" style="width:290px"><div class="talos-code__bar"><span>deploy.sh</span><button type="button" class="talos-code__copy">Copy</button></div><pre class="talos-code__body" style="margin:0;padding:.75rem"><code>bun run build &amp;&amp; deploy</code></pre></div>`,
     },
     ".talos-inline-code": { purpose: "Code inside a sentence.", scene: `<p style="margin:0">Run <code class="talos-inline-code">bun run build</code> first.</p>` },
-    ".talos-kbd": { purpose: "A key or a key combination.", scene: `<span>Press <kbd class="talos-kbd">⌘</kbd> <kbd class="talos-kbd">K</kbd></span>` },
+    ".talos-kbd": {
+      purpose: "A key or a key combination.",
+      scene: `<div style="width:280px;display:grid;gap:.5rem"><div class="talos-search"><span class="talos-search__icon">⌕</span><input class="talos-input" type="search" placeholder="Search runs" aria-label="Search runs"></div><span class="talos-muted" style="font-size:var(--talos-text-xs)">Press <kbd class="talos-kbd">/</kbd> to jump here from anywhere.</span></div>`,
+    },
     ".talos-dl": {
       purpose: "A definition list of terms and values.",
       scene: `<dl class="talos-dl" style="width:240px"><dt>Region</dt><dd>eu-west-3</dd><dt>Uptime</dt><dd>41d 6h</dd></dl>`,

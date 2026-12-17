@@ -23,7 +23,7 @@ export default {
     },
     ".ambient-glow": {
       purpose: "The ambient glow and noise behind a page.",
-      scene: `<div style="position:relative;width:260px;height:120px;overflow:hidden;border:1px solid var(--talos-edge-subtle)"><div class="ambient-glow" style="position:absolute;inset:0"></div><div class="noise-overlay-subtle" style="position:absolute;inset:0"></div></div>`,
+      scene: `<div style="--talos-glow-hsl:190 85% 55%;--talos-glow-alpha:.45;position:relative;width:280px;overflow:hidden;border:1px solid var(--talos-edge-subtle);background:var(--talos-surface-1)"><div class="ambient-glow" style="position:absolute;inset:0" aria-hidden="true"></div><div style="position:relative;display:grid;gap:.6rem;padding:1.5rem 1.25rem 1.25rem"><span class="talos-eyebrow">// now showing</span><strong style="font-size:var(--talos-text-lg)">Tidal Lock</strong><span class="talos-muted" style="font-size:var(--talos-text-xs)">The page tints to the cover art&#39;s colour.</span></div></div>`,
     },
     ".talos-chamfer": {
       purpose: "The cut corner, the talos signature, on any box.",
@@ -67,7 +67,7 @@ export default {
     },
     ".hud-bracket": {
       purpose: "Viewfinder brackets on the corners of a box.",
-      scene: `<div class="hud-bracket hud-bracket--tl hud-bracket--br" style="width:200px;height:90px;display:grid;place-items:center">target</div>`,
+      scene: `<div class="glass-panel interactive-panel talos-pad" style="position:relative;width:260px;display:grid;gap:.35rem"><span class="hud-bracket hud-bracket--tl" style="opacity:1;transform:none"></span><span class="hud-bracket hud-bracket--br" style="opacity:1;transform:none"></span><span class="talos-eyebrow">// target locked</span><span style="font-family:var(--talos-font-mono)">atlas-01 · eu-west-3</span><span class="talos-muted" style="font-size:var(--talos-text-xs)">The brackets show on hover over a panel.</span></div>`,
     },
     ".cascade-in": {
       purpose: "Decorative entrances: a staggered grid and a cascade (talos-motion.css).",

@@ -123,6 +123,40 @@ label held at a `8rem` minimum so a stack of rows lines up. Its sibling
 A static turbulence texture painted through `::before` at very low opacity, for
 pages without the bento grid's own grain. Apply it to a positioned element.
 
+## Ambient glow — `.ambient-glow`
+
+<Demo>
+  <div class="util-glow" style="--talos-glow-hsl: 190 85% 55%">
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <span class="talos-slug">glow from the cover's colour</span>
+  </div>
+</Demo>
+
+```html
+<div class="ambient-glow" aria-hidden="true"></div>
+```
+
+A fixed, click-through radial wash from the top of the viewport in
+`--talos-glow-hsl`, at `--talos-glow-alpha` (0.22 by default). The ambient
+runtime's `glowFromImage()` writes the colour from a picture; unset, the layer
+paints nothing. Inside a framed demo, override `position` to `absolute`.
+
+## Text link — `.talos-link`
+
+<Demo>
+  <p>Read the <a class="talos-link" href="#">runbook</a>, or the <a class="talos-link" href="#" target="_blank" rel="noopener">vendor status page</a>.</p>
+</Demo>
+
+```html
+<a class="talos-link" href="/runbook">runbook</a>
+<a class="talos-link" href="https://status.example.com" target="_blank" rel="noopener">vendor status page</a>
+```
+
+An inline text link with a thin underline that thickens on hover. A link that
+leaves the site (`target="_blank"`, `rel~="external"` or `.talos-link--external`)
+ends in the `external` glyph; the glyph is decorative, so say "opens in a new
+tab" in the text or an `aria-label`.
+
 <style>{`
   .util-scroll {
     max-height: 9rem;
@@ -145,6 +179,18 @@ pages without the bento grid's own grain. Apply it to a positioned element.
     overflow: hidden;
     /* A transformed ancestor is the containing block for position: fixed. */
     transform: translateZ(0);
+  }
+  .util-glow {
+    position: relative;
+    width: 100%;
+    height: 7rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--talos-surface-1);
+  }
+  .util-glow .ambient-glow {
+    position: absolute;
   }
   .util-grain {
     position: relative;

@@ -1,8 +1,8 @@
 ---
 /**
- * Tag scenario: one deploy row of Beacon's release list, its tags rendered by
- * the Tag wrapper. The environment tag is the target; the others show the
- * tones beside it.
+ * Tag scenario: one deploy row of Beacon's release list, the environment it
+ * went to as a flag rendered by the Tag wrapper, beside the version and the
+ * migration note. The flag is the workbench target.
  */
 import Tag from "@j_shelfwood/talos-ui/astro/Tag.astro";
 ---
@@ -17,8 +17,8 @@ import Tag from "@j_shelfwood/talos-ui/astro/Tag.astro";
       <span class="mk-tags__msg">Rotate the backup volume before the nightly run</span>
       <span class="mk-tags__flags">
         <Tag data-sandbox-target>production</Tag>
-        <Tag class="talos-flag--muted">v2.4.0</Tag>
-        <Tag class="talos-flag--warning">migration</Tag>
+        <span class="talos-badge">v2.4.0</span>
+        <span class="talos-badge talos-badge--warning">runs a migration</span>
       </span>
     </div>
   </div>
@@ -50,6 +50,7 @@ import Tag from "@j_shelfwood/talos-ui/astro/Tag.astro";
     grid-column: 2;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
   }
 </style>

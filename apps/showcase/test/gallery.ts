@@ -1,12 +1,16 @@
 /**
  * Browser check of the card gallery against a served build.
  *
- * Every custom element in the pinned manifest has a card, and every card mounts
- * (scrolled to, one by one) without a page error; a mounted element card holds
- * its upgraded element. A category tab shows exactly its count, search narrows
- * the cards, an in-card control writes its attribute on the live element, Reset
- * puts it back, and Pause sets the package's motion switch. Screenshots at
- * desktop and phone width go to SHOTS when set.
+ * The page opens on Picks: 16 to 24 cards, no two neighbours from one
+ * category. All groups every card under one heading per category, every
+ * manifest element has a card, and every card mounts (scrolled to, one by
+ * one) without a page error; a mounted element card holds its upgraded
+ * element. No card carries settings controls, every card links to a docs page,
+ * the cards that used to repeat their component hold it once, a form scene's
+ * readout is filled, and the masonry keeps natural card heights. A category
+ * tab shows exactly its count, search narrows the cards, Reset mounts a
+ * changed scene afresh, and Pause sets the package's motion switch.
+ * Screenshots at 375, 768 and 1440 px go to SHOTS when set.
  *
  * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4882 bun test/gallery.ts
  * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; SHOTS=/tmp/dir for screenshots)
@@ -24,6 +28,14 @@ const tags = (manifest as { modules: { declarations?: { tagName?: string }[] }[]
   .flatMap((m) => m.declarations ?? [])
   .flatMap((d) => (d.tagName ? [d.tagName] : []));
 
+/** Cards whose scene once showed their component two to five times side by side. */
+const SINGLE = [
+  "talos-delta", "talos-dots", "talos-flow", "talos-led", "talos-meter", "talos-range", "talos-readout", "talos-spark",
+  "talos-stat", "talos-stat-chart", "talos-icon", ".talos-button", ".talos-alert", ".talos-dot", ".talos-flag",
+  ".talos-progress", ".talos-skeleton", ".talos-status", ".talos-breadcrumb", ".talos-step", ".talos-tab", ".talos-chip",
+  ".talos-avatar", ".talos-kbd", ".talos-meter", ".talos-stat",
+];
+
 async function open(width = 1280): Promise<Page> {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   page.on("pageerror", (e) => errors.push(`${width}px: ${e.message}`));
@@ -33,24 +45,46 @@ async function open(width = 1280): Promise<Page> {
   return page;
 }
 
-const visible = (page: Page) => page.locator("[data-gcard]:not([hidden])").count();
+const shown = "[data-gcard]:not([hidden])";
+const visible = (page: Page) => page.locator(shown).count();
 
-// --- every manifest element has a card, and every card mounts cleanly --------
+/** Scroll every shown card into view so each one mounts. */
+async function mountShown(page: Page, label = "") {
+  const n = await visible(page);
+  for (let i = 0; i < n; i++) {
+    const before = errors.length;
+    await page.locator(shown).nth(i).scrollIntoViewIfNeeded();
+    await page.waitForFunction((k) => document.querySelectorAll("[data-gcard]:not([hidden])")[k].hasAttribute("data-mounted"), i);
+    await page.waitForTimeout(30);
+    if (errors.length > before) errors.splice(before, 0, `while mounting ${label} card ${i}:`);
+  }
+  await page.waitForTimeout(400);
+  return n;
+}
+
+// --- Picks is the opening tab ----------------------------------------------------
 const page = await open();
-const labels = await page.locator("[data-gcard]").evaluateAll((cs) => cs.map((c) => c.getAttribute("aria-label")));
+const picks = await page.locator(shown).evaluateAll((cs) => cs.map((c) => [(c as HTMLElement).dataset.id!, (c as HTMLElement).dataset.category!]));
+assert.equal(await page.locator('[data-gallery-tab="picks"]').getAttribute("aria-selected"), "true", "Picks is the default tab");
+assert.ok(picks.length >= 16 && picks.length <= 24, `Picks shows 16 to 24 cards (${picks.length})`);
+const twins = picks.flatMap((p, i) => (i && picks[i - 1][1] === p[1] ? [`${picks[i - 1][0]} + ${p[0]}`] : []));
+assert.deepEqual(twins, [], "no two neighbouring picks share a category");
+assert.equal(new Set(picks.map((p) => p[1])).size >= 8, true, "picks mix at least eight categories");
+await mountShown(page, "picks");
+
+// --- All: one heading per category, every manifest element has a card ------------
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.locator('[data-gallery-tab="all"]').click();
+const categories = await page.locator("[data-gallery-tab]").count() - 2;
+const headings = await page.locator("[data-gallery-heading]").evaluateAll((hs) => hs.filter((h) => (h as HTMLElement).offsetParent).length);
+assert.equal(headings, categories, "All shows one heading per category");
+const labels = await page.locator(shown).evaluateAll((cs) => cs.map((c) => c.getAttribute("aria-label")));
 for (const t of tags) assert.ok(labels.includes(`<${t}>`), `a card for <${t}>`);
 assert.equal(tags.length, 99, "the pinned manifest has 99 elements");
+const total = await mountShown(page, "all");
+assert.equal(total, labels.length);
 
-const total = labels.length;
-for (let i = 0; i < total; i++) {
-  const card = page.locator("[data-gcard]").nth(i);
-  const before = errors.length;
-  await card.scrollIntoViewIfNeeded();
-  await page.waitForFunction((n) => document.querySelectorAll("[data-gcard]")[n].hasAttribute("data-mounted"), i);
-  await page.waitForTimeout(30);
-  if (errors.length > before) errors.splice(before, 0, `while mounting ${labels[i]}:`);
-}
-const unupgraded = await page.locator("[data-gcard]").evaluateAll((cs) =>
+const unupgraded = await page.locator(shown).evaluateAll((cs) =>
   cs.flatMap((c) => {
     const label = c.getAttribute("aria-label")!;
     if (!label.startsWith("<")) return [];
@@ -60,6 +94,38 @@ const unupgraded = await page.locator("[data-gcard]").evaluateAll((cs) =>
   }),
 );
 assert.deepEqual(unupgraded, [], "every element card holds its upgraded element");
+
+// --- a card is a scene, a name, a purpose and a link -----------------------------
+assert.equal(await page.locator(".gcard__controls, [data-gcard] [data-setting]").count(), 0, "no card carries settings controls");
+const unlinked = await page.locator("[data-gcard]").evaluateAll((cs) => cs.filter((c) => !c.querySelector("a.gcard__foot[href^='/docs/']")).map((c) => c.getAttribute("aria-label")));
+assert.deepEqual(unlinked, [], "every card links to a docs page");
+const repeats = await page.locator(shown).evaluateAll((cs, single) =>
+  cs.flatMap((c) => {
+    const id = (c as HTMLElement).dataset.id!;
+    if (!single.includes(id)) return [];
+    const n = c.querySelectorAll(`[data-gcard-scene] ${id}`).length;
+    return n === 1 ? [] : [`${id}: ${n}`];
+  }), SINGLE);
+assert.deepEqual(repeats, [], "each of these scenes holds its own component once");
+const readouts = await page.locator(`${shown} [data-form-value]`).evaluateAll((os) => os.map((o) => o.textContent!.trim()));
+assert.ok(readouts.length > 0 && readouts.every(Boolean), `every form scene in a card fills its readout (${readouts.length})`);
+const heights = await page.locator(shown).evaluateAll((cs) => new Set(cs.map((c) => Math.round(c.getBoundingClientRect().height))).size);
+assert.ok(heights > 20, `cards keep their natural heights (${heights} distinct)`);
+const spans = await page.locator(shown).evaluateAll((cs) =>
+  cs.filter((c) => {
+    const span = Number(/^span (\d+)$/.exec((c as HTMLElement).style.gridRowEnd)?.[1]);
+    const rows = Math.ceil(((c as HTMLElement).offsetHeight + 16) / 4);
+    return !(span >= rows - 1 && span <= rows + 1);
+  }).map((c) => c.getAttribute("aria-label")));
+assert.deepEqual(spans, [], "every card spans the masonry rows its own height needs");
+const ids = await page.evaluate(() => {
+  const seen = new Map<string, number>();
+  for (const el of document.querySelectorAll("[data-gcard] [id]")) seen.set(el.id, (seen.get(el.id) ?? 0) + 1);
+  return [...seen].filter(([, n]) => n > 1).map(([id]) => id);
+});
+assert.deepEqual(ids, [], "no scene id repeats once Picks and their category copies are mounted");
+const order = await page.locator('[data-gallery-section="instruments"] [data-gcard]').evaluateAll((cs) => cs.slice(0, 6).map((c) => c.getBoundingClientRect().top));
+assert.ok(order[1] <= order[0] + 1 && order[2] <= order[0] + 1, "the first row reads left to right in DOM order");
 
 // --- a tab filters to its count; search narrows --------------------------------
 const tab = page.locator('[data-gallery-tab="charts"]');
@@ -71,7 +137,7 @@ assert.equal(await page.locator("[data-gallery-shown]").textContent(), String(co
 await page.locator('[data-gallery-tab="all"]').click();
 assert.equal(await visible(page), total, "All shows every card");
 await page.locator("[data-gallery-search]").fill("gauge");
-const found = await page.locator("[data-gcard]:not([hidden])").evaluateAll((cs) => cs.map((c) => c.getAttribute("aria-label")));
+const found = await page.locator(shown).evaluateAll((cs) => cs.map((c) => c.getAttribute("aria-label")));
 assert.ok(found.length >= 1 && found.length < 10, `search narrows (${found.length})`);
 assert.ok(found.includes("<talos-gauge>"), "search finds the gauge");
 await page.locator("[data-gallery-search]").fill("zzzz-nothing");
@@ -80,36 +146,13 @@ assert.equal(await page.locator("[data-gallery-empty]").isVisible(), true, "the 
 await page.locator("[data-gallery-clear]").click();
 assert.equal(await visible(page), total, "clear brings every card back");
 
-// --- an in-card control writes its attribute; Reset puts it back ---------------
-const share = page.locator('[data-gcard][aria-label="<talos-share>"]');
+// --- Reset mounts a changed scene afresh ---------------------------------------
+const share = page.locator('[data-gcard][aria-label="<talos-share>"]:not([hidden])');
 await share.scrollIntoViewIfNeeded();
-const shape = share.locator('talos-toggle[data-setting="shape"]');
-assert.equal(await shape.count(), 1, "the share card offers its shape");
-await shape.evaluate((t: any) => {
-  t.value = "waffle";
-  t.dispatchEvent(new Event("change", { bubbles: true }));
-});
-assert.equal(await share.locator("talos-share").getAttribute("shape"), "waffle", "the control writes shape");
+await share.locator("talos-share").evaluate((el) => el.setAttribute("shape", "waffle"));
 await page.locator("[data-gallery-reset]").click();
-assert.equal(await share.locator("talos-share").getAttribute("shape"), "donut", "Reset restores the scene's shape");
-
-const badge = page.locator('[data-gcard][aria-label=".talos-badge"]');
-await badge.scrollIntoViewIfNeeded();
-const tone = badge.locator('[data-setting="tone"]');
-await tone.evaluate((t: any) => {
-  t.value = "critical";
-  t.dispatchEvent(new Event("change", { bubbles: true }));
-});
-assert.ok(await badge.locator("[data-sandbox-target]").evaluate((b) => b.classList.contains("talos-badge--critical")), "a block control writes its modifier");
-
-// --- block settings: element modifiers are settings only where hints.parts names them; md is one size --
-const windowDot = page.locator('[data-gcard][aria-label=".talos-window"] [data-setting="dot"]');
-assert.equal(await windowDot.count(), 0, ".talos-window offers no __dot--* modifier: its scenario names no part");
-const statusItem = page.locator('[data-gcard][aria-label=".talos-status"] [data-setting="item"]');
-assert.equal(await statusItem.count(), 1, ".talos-status offers its __item state: its scenario names the part");
-const sizes = await page.locator('[data-gcard][aria-label=".talos-input"] talos-toggle[data-setting="size"]').getAttribute("options");
-// The input's scenario names its sizes: no class is the padding-driven height, --md is 40px.
-assert.deepEqual(sizes!.split(",").map((o) => o.split(":")[1]), ["Auto", "SM", "MD", "LG"], "input sizes list md once, apart from the classless auto");
+await page.waitForTimeout(200);
+assert.equal(await share.locator("talos-share").getAttribute("shape"), "donut", "Reset restores the scene's markup");
 
 // --- Pause is the motion switch --------------------------------------------------
 await page.evaluate(() => window.scrollTo(0, 0));
@@ -124,21 +167,21 @@ assert.notEqual(await motion(), "off", "Play turns it back on");
 // --- screenshots ----------------------------------------------------------------
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: `${SHOTS}/gallery-1280.png` });
-  for (const key of ["instruments", "charts", "forms", "overlays", "marketing", "layout"]) {
-    await page.locator(`[data-gallery-tab="${key}"]`).click();
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `${SHOTS}/gallery-1280-${key}.png`, fullPage: true });
+  for (const width of [1440, 768, 375]) {
+    const p = await open(width);
+    await mountShown(p, `${width}px picks`);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(600);
+    await p.screenshot({ path: `${SHOTS}/gallery-${width}-picks.png`, fullPage: true });
+    await p.locator('[data-gallery-tab="instruments"]').click();
+    await mountShown(p, `${width}px instruments`);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(600);
+    await p.screenshot({ path: `${SHOTS}/gallery-${width}-instruments.png`, fullPage: true });
+    await p.close();
   }
-  const phone = await open(430);
-  await phone.waitForTimeout(500);
-  await phone.screenshot({ path: `${SHOTS}/gallery-430.png` });
-  await phone.evaluate(() => window.scrollTo(0, 1400));
-  await phone.waitForTimeout(800);
-  await phone.screenshot({ path: `${SHOTS}/gallery-430-scrolled.png` });
 }
 
 await browser.close();
 assert.deepEqual(errors, [], "no page errors");
-console.log(`gallery: ${total} cards (${tags.length} elements) mounted, tabs, search, controls, Reset and Pause checked`);
+console.log(`gallery: ${picks.length} picks, ${total} cards (${tags.length} elements) in ${headings} groups mounted; links, single scenes, readouts, tabs, search, Reset and Pause checked`);

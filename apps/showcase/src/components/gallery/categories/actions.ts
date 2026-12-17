@@ -17,7 +17,6 @@ export default {
     },
     ".talos-button": {
       purpose: "The chamfered button: solid, secondary or ghost, in five sizes.",
-      hints: { groups: { kind: { label: "Style", default: "primary", values: ["secondary", "ghost", "solid"] } }, text: { name: "label", label: "Label" } },
       scene: `<span class="talos-row" style="gap:.75rem"><button type="button" class="talos-button" data-sandbox-target>Deploy</button><span class="talos-button-group"><button type="button" class="talos-button talos-button--secondary talos-button--sm">Day</button><button type="button" class="talos-button talos-button--secondary talos-button--sm">Week</button></span></span>`,
     },
     ".talos-split-button": {

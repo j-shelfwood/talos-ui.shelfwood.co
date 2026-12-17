@@ -33,22 +33,18 @@ export default {
     "talos-wheel-picker": { scene: `<talos-wheel-picker label="Unit" options="s:Seconds,m:Minutes,h:Hours,d:Days" value="m" rows="3"></talos-wheel-picker>` },
     ".talos-input": {
       purpose: "A single-line text field.",
-      hints: { groups: { tone: { label: "Tone", default: "plain", values: ["error", "success"] } } },
       scene: `<input class="talos-input" placeholder="atlas-01" aria-label="Host" style="width:240px">`,
     },
     ".talos-textarea": {
       purpose: "A multi-line text field.",
-      hints: { groups: { tone: { label: "Tone", default: "plain", values: ["error", "success"] } } },
       scene: `<textarea class="talos-textarea" rows="3" aria-label="Notes" style="width:240px">Rolled back after the canary failed.</textarea>`,
     },
     ".talos-select": {
       purpose: "A native select in field chrome.",
-      hints: { groups: { tone: { label: "Tone", default: "plain", values: ["error", "success"] } } },
       scene: `<select class="talos-select" aria-label="Region" style="width:220px"><option>eu-west</option><option>us-east</option></select>`,
     },
     ".talos-field": {
       purpose: "A label, a control and its help or error text as one field.",
-      hints: { groups: { tone: { label: "Tone", default: "plain", values: ["error", "success"] } } },
       scene: `<div class="talos-field" style="width:240px"><label class="talos-label" for="gf-host">Host</label><input id="gf-host" class="talos-input" value="atlas-01"><span class="talos-field__help">Fully qualified, no scheme.</span></div>`,
     },
     ".talos-label": { purpose: "The uppercase HUD label of a field.", scene: `<label class="talos-label">Retention days</label>` },

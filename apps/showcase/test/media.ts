@@ -258,9 +258,9 @@ if (!ONLY.length || ONLY.includes("gallery-log")) {
     await page.waitForLoadState("load");
     const listening = await page.evaluate(() => (window as any).__talosEventLog === true);
     assert.ok(listening, "the event log listener is registered on page load, before any card mounts");
-    const card = page.locator('[data-gcard][aria-label="<talos-carousel>"]');
+    const card = page.locator('[data-gcard][aria-label="<talos-carousel>"]:not([hidden])');
     await card.scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelector('[data-gcard][aria-label="<talos-carousel>"]')?.hasAttribute("data-mounted"));
+    await page.waitForFunction(() => document.querySelector('[data-gcard][aria-label="<talos-carousel>"]:not([hidden])')?.hasAttribute("data-mounted"));
     await card.locator("talos-carousel").locator('[part="next"]').click();
     await page.waitForTimeout(200);
     const line = (await card.locator("[data-event-log] li").first().textContent()) ?? "";

@@ -1,8 +1,8 @@
 ---
 /**
  * Progress scenario: a nightly backup streaming a database to object storage,
- * with what has been copied and the time left. The transfer bar is the
- * workbench target.
+ * with what has been copied, the time left and the step that waits on it. The
+ * transfer bar is the workbench target.
  */
 import ChartWindow from "./ChartWindow.astro";
 ---
@@ -17,11 +17,8 @@ import ChartWindow from "./ChartWindow.astro";
       <div class="talos-progress__bar"></div>
     </div>
     <div class="progress-scene__row">
-      <span class="talos-eyebrow">verify checksums</span>
-      <span class="progress-scene__figure">waiting</span>
-    </div>
-    <div class="talos-progress talos-progress--sm" role="progressbar" aria-label="Checksum verification" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-      <div class="talos-progress__bar"></div>
+      <span class="talos-eyebrow">then verify checksums</span>
+      <span class="talos-badge">queued</span>
     </div>
   </div>
 </ChartWindow>
@@ -34,6 +31,7 @@ import ChartWindow from "./ChartWindow.astro";
   .progress-scene__row {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 1rem;
     margin-top: 0.4rem;
   }
