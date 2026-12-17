@@ -85,6 +85,44 @@ const CASES: Record<string, Case> = {
     },
     expect: /^title=Patch Tuesday$/m,
   },
+  "number-pad": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.getByRole("button", { name: "7", exact: true }).click();
+    },
+    expect: /^affected_hosts=127$/m,
+  },
+  "range-slider": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part~="low"]').focus();
+      await t.locator('[part~="low"]').press("ArrowRight");
+    },
+    expect: /^replicas=3\nreplicas=8$/m,
+  },
+  rating: {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part="marks"]').focus();
+      await t.locator('[part="marks"]').press("ArrowRight");
+    },
+    expect: /^runbook_score=4$/m,
+  },
+  "color-picker": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('[part="hex"]').fill("#E4572E");
+      await t.locator('[part="hex"]').press("Enter");
+    },
+    expect: /^accent=#e4572e$/m,
+  },
+  "file-upload": {
+    toggle: "disabled",
+    act: async (t) => {
+      await t.locator('input[type="file"]').setInputFiles({ name: "replica-lag.log", mimeType: "text/plain", buffer: Buffer.from("lag 9s\n") });
+    },
+    expect: /^attachments=File\(replica-lag\.log, 7 bytes\)$/m,
+  },
 };
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -100,7 +138,7 @@ for (const [slug, c] of Object.entries(CASES)) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   try {
     await page.goto(`${BASE}/docs/forms/${slug}/`);
-    await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag);
+    await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag, { timeout: 10000 });
     const target = page.locator(`[data-sandbox] [data-sandbox-target]`);
     const readout = page.locator("[data-form-value]");
 
@@ -126,6 +164,10 @@ for (const [slug, c] of Object.entries(CASES)) {
     await toggle.setChecked(!was);
     assert.equal(await target.evaluate((el, a) => el.hasAttribute(a), c.toggle), !was, `the ${c.toggle} switch writes its attribute`);
     assert.equal((await page.locator("[data-sandbox-code]").textContent())!.includes(` ${c.toggle}`), !was, "the code pane follows it");
+    if (c.toggle === "disabled") {
+      await page.waitForTimeout(100);
+      assert.doesNotMatch((await readout.textContent()) ?? "", c.expect, "a disabled control submits nothing");
+    }
 
     if (SHOTS && SHOT_PAGES.includes(slug)) {
       mkdirSync(SHOTS, { recursive: true });

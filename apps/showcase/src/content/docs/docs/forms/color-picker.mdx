@@ -1,0 +1,78 @@
+---
+title: Colour picker
+workbench: talos-color-picker
+description: An exact colour from a saturation and brightness area, a hue strip and a hex field, all bound to one value.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-color-picker"
+  corner="state"
+  base={{ label: "Accent" }}
+  rows={[{ label: "accent", attrs: {} }]}
+  cols={[
+    { label: "no colour", attrs: {} },
+    { label: "set", attrs: { value: "#3fa7d6" } },
+    { label: "required", attrs: { required: true } },
+    { label: "disabled", attrs: { value: "#3fa7d6", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-color-picker"
+  corner="value"
+  base={{ label: "Colour" }}
+  rows={[{ label: "picker", attrs: {} }]}
+  cols={[
+    { label: "saturated", attrs: { value: "#e4572e" } },
+    { label: "muted", attrs: { value: "#6b7f8c" } },
+    { label: "grey", attrs: { value: "#808080" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-color-picker>` is for an exact colour someone chooses: a service's
+accent on a status page, a label colour, a brand tint. A
+saturation/brightness area, a hue strip and a hex field are bound to one
+`#rrggbb` value. The hue survives a grey (saturation or brightness at zero),
+so dragging back out of grey keeps the colour. For a choice among a few
+named colours, use [radio](/docs/forms/radio/) swatches instead.
+
+```html
+<form>
+  <talos-color-picker name="accent" label="Accent" value="#3fa7d6"></talos-color-picker>
+</form>
+```
+
+### Keyboard
+
+The area and the strip are WAI-ARIA sliders. The area is one focus stop:
+Left / Right set saturation, Up / Down set brightness, and its value text
+names both. The strip sets the hue in degrees. On either, arrows move one
+unit (1% on the area, 1° on the strip), Shift + arrow or Page Up / Page Down
+ten, Home / End the ends. The hex field takes `#rgb` or `#rrggbb`, with or
+without `#`, on Enter or blur, and restores the current value on anything
+else.
+
+### Form value
+
+The form submits the colour as lowercase `#rrggbb`: `accent=#3fa7d6`. With
+no `value` the controls show white and nothing is submitted.
+
+### Validation
+
+`required` makes no colour invalid (`valueMissing`, "Please choose a
+colour."). `disabled` blocks input, takes it out of the tab order and leaves
+it out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, on a change by the person. A form reset returns to the
+first `value` attribute.

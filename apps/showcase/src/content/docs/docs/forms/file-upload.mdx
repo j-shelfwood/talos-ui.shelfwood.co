@@ -1,0 +1,81 @@
+---
+title: File upload
+workbench: talos-file-upload
+description: A drop zone with a browse button and the chosen files listed; the files submit with the form.
+---
+
+import Variants from "../../../../components/sandbox/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-file-upload"
+  corner="state"
+  base={{ label: "Attachments", style: "width:16rem" }}
+  rows={[{ label: "zone", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: {} },
+    { label: "required", attrs: { required: true } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+Chosen files list under the zone with their size and a remove button; drop
+a file on the workbench stage above to see one.
+
+## Variants
+
+<Variants
+  as="talos-file-upload"
+  corner="prompt"
+  base={{ style: "width:16rem" }}
+  rows={[{ label: "zone", attrs: {} }]}
+  cols={[
+    { label: "default", attrs: { label: "Photos" } },
+    { label: "button text", attrs: { label: "Logs", "button-label": "Choose logs" } },
+    { label: "several", attrs: { label: "Screenshots", multiple: true, accept: "image/*" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-file-upload>` is for files that go with the form: screenshots and
+logs on an incident, a signed PDF, photos. Drop files on the zone or press
+the button (the native file chooser). A file that `accept` or `max-size`
+rules out is left out and named in the status line, which also counts what
+is chosen (a polite live region). Without `multiple` a new file replaces the
+old one. The default slot replaces the zone's prompt text.
+
+```html
+<form method="post" enctype="multipart/form-data">
+  <talos-file-upload name="attachments" label="Attachments" accept="image/*,.log,.txt" multiple max-size="5242880"></talos-file-upload>
+</form>
+```
+
+### Keyboard
+
+The browse button is the tab stop; Enter or Space opens the file chooser.
+Each listed file has its own remove button.
+
+### Form value
+
+One entry per file under the same name: `attachments=<File>` for each.
+A native form post needs `enctype="multipart/form-data"`; a `fetch` with
+`body: new FormData(form)` sends the files as they are.
+`accept` takes what `<input type=file>` takes (`.ext`, `type/*`,
+`type/subtype`, comma-separated) and `max-size` is in bytes.
+`el.files` is the `File[]`, `el.value` the file names; setting `value` to
+`""` or `[]`, or `el.clear()`, empties it.
+
+### Validation
+
+`required` makes no file invalid (`valueMissing`, "Please choose a file.").
+`disabled` blocks drop, browse and remove. Files that `accept` or
+`max-size` rule out never enter the value, so the server still has to check
+type and size.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { files, rejected }`, when the person adds or removes files. A form
+reset clears the list.

@@ -122,14 +122,14 @@ const { title, submit = "Submit" } = Astro.props;
   .form-scene__entries {
     margin: 0;
     padding: 0.6rem 0.75rem;
-    overflow-x: auto;
     border: 1px solid var(--talos-edge-subtle);
     background: var(--talos-background);
     font-family: var(--talos-font-mono);
     font-size: var(--talos-text-xs);
     line-height: 1.6;
     color: var(--talos-code-fg);
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .form-scene__status {
     font-size: var(--talos-text-xs);

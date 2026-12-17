@@ -1,0 +1,18 @@
+---
+/**
+ * Rating scenario: the post-incident review, where the responder scores how
+ * much the runbook helped. The rating is the workbench target.
+ */
+import FormScene from "../FormScene.astro";
+---
+
+<FormScene title="post-incident review · INC-2041" submit="Submit review">
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">Runbook usefulness</span>
+    <talos-rating data-sandbox-target name="runbook_score" label="Runbook usefulness" value="3" max="5" required></talos-rating>
+  </div>
+  <div class="talos-field">
+    <label class="talos-label" for="ra-notes">What was missing</label>
+    <textarea class="talos-textarea" id="ra-notes" name="notes" rows="2">No step for promoting the replica.</textarea>
+  </div>
+</FormScene>
