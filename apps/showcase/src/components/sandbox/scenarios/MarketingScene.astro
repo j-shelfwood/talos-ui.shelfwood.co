@@ -1,0 +1,34 @@
+---
+/**
+ * Frame of a marketing-section scene: the section at the stage's full width
+ * (up to `width`), with the opt-in talos-marketing.css loaded. A wrapper that
+ * hands extra attributes to its outer element takes `data-sandbox-target`
+ * itself; for one whose block sits on a repeated child (a plan, a feature, an
+ * article card), `target` names it and the first match becomes the target.
+ */
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+
+interface Props {
+  /** Selector of the target inside the section, where the wrapper cannot take the attribute. */
+  target?: string;
+  /** Widest the section stands on the stage. */
+  width?: string;
+}
+const { target, width = "56rem" } = Astro.props;
+---
+
+<div class="mk-scene" style={`--mk-w:${width}`}>
+  <slot />
+</div>
+{target && (
+  <script is:inline define:vars={{ target }}>
+    document.currentScript.previousElementSibling.querySelector(target)?.setAttribute("data-sandbox-target", "");
+  </script>
+)}
+
+<style>
+  .mk-scene {
+    width: min(100%, var(--mk-w));
+    min-width: 0;
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+title: Section
+workbench: talos-section
+description: A titled page section from the opt-in marketing layer, eyebrow, heading and lead over its content; the other marketing wrappers render inside it.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import Section from "@j_shelfwood/talos-ui/astro/Section.astro";
+
+## Variants
+
+<Demo label="CENTRE">
+  <Section eyebrow="Platform" title="One console for every host" lead="Hosts, runs and alerts of every region on one screen." center />
+</Demo>
+
+## How to use it
+
+`.talos-section` is the titled block a marketing page is made of: an eyebrow,
+an `h2` and a lead in `.talos-section__head`, then the content. `--center`
+centres the head over the content. It lives in `talos-marketing.css`, which is
+**opt-in**: `all.css` does not import it, so a marketing site adds it next to
+the core layer.
+
+```css
+@import "@j_shelfwood/talos-ui/all.css";
+@import "@j_shelfwood/talos-ui/talos-marketing.css";
+```
+
+### Plain HTML and Blade
+
+The CSS alone styles this markup; a Blade view writes it as is.
+
+```html
+<section class="talos-section talos-section--center" aria-labelledby="platform-title">
+  <header class="talos-section__head">
+    <p class="talos-eyebrow">Platform</p>
+    <h2 class="talos-section__title" id="platform-title">One console for every host</h2>
+    <p class="talos-section__lead">Hosts, runs and alerts of every region on one screen.</p>
+  </header>
+  …
+</section>
+```
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import Section from "@j_shelfwood/talos-ui/astro/Section.astro";
+---
+<Section eyebrow="Platform" title="One console for every host" lead="…" center>
+  …
+</Section>
+```
+
+`title`, `eyebrow` and `lead` fill the head; `level` (2 or 3, default 2) sets
+the heading tag; `center` writes `--center`. The heading gets an id
+(`<id>-title`) and the section points `aria-labelledby` at it. Without a
+title, eyebrow or lead, `Section` renders its content alone, which is how
+FeatureGrid, PricingPlans, Testimonials, ArticleGrid and ReleaseNotes pass
+their own `title`, `eyebrow` and `lead` through it.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-section` | base | the section; spacing between head and content |
+| `.talos-section--center` | modifier | centres the head |
+| `.talos-section__head` | element | eyebrow, title and lead |
+| `.talos-section__title` | element | the section heading |
+| `.talos-section__lead` | element | the line under the heading |

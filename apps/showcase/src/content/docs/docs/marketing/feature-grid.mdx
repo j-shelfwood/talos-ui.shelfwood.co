@@ -1,0 +1,60 @@
+---
+title: FeatureGrid
+workbench: talos-feature
+description: What a product does from the opt-in marketing layer, one chamfered tile per feature (icon, title, line) on an auto-fit bento grid.
+---
+
+## How to use it
+
+`.talos-features` is a list laid out as an auto-fit grid; each
+`.talos-feature` tile holds an icon slot, an `h3` title and a line, on a
+chamfered surface. `--wide` makes a tile span two tracks from a 48rem-wide
+viewport up, so one feature can lead without a second layout. The stage's
+target is the first tile; "Audit trail" is wide by its data. The block lives
+in `talos-marketing.css`, which is **opt-in**: `all.css` does not import it.
+
+Icons are the consumer's: the tile's icon slot takes any SVG and collapses
+when it is left out.
+
+### Plain HTML and Blade
+
+```html
+<ul class="talos-features">
+  <li class="talos-feature talos-chamfer">
+    <span class="talos-feature__icon" aria-hidden="true"><svg>…</svg></span>
+    <h3 class="talos-feature__title">Live bands</h3>
+    <p class="talos-feature__line">Every host reads nominal, warning or critical against its own limits.</p>
+  </li>
+  <li class="talos-feature talos-feature--wide talos-chamfer">…</li>
+</ul>
+```
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import FeatureGrid from "@j_shelfwood/talos-ui/astro/FeatureGrid.astro";
+---
+<FeatureGrid eyebrow="Capabilities" title="What Beacon does" features={[
+  { title: "Live bands", line: "…", icon: "<svg…/>" },
+  { title: "Audit trail", line: "…", wide: true },
+]} />
+```
+
+A feature's `wide` writes `--wide`; `icon` is trusted SVG markup placed in
+the icon slot. `title`, `eyebrow` and `lead` put the grid inside a
+[Section](/docs/marketing/section/). Hand-written
+`<li class="talos-feature talos-chamfer">` items in the default slot follow
+the generated ones. Extra attributes land on the `<ul>`.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-features` | base | the auto-fit grid (a `<ul>`) |
+| `.talos-feature` | base | one tile |
+| `.talos-feature--wide` | modifier | spans two tracks from 48rem up |
+| `.talos-feature__icon` | element | the icon slot |
+| `.talos-feature__title` | element | the tile's `h3` |
+| `.talos-feature__line` | element | the tile's line |

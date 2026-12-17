@@ -1,0 +1,68 @@
+---
+title: ReleaseNotes
+workbench: talos-release
+description: What changed per release from the opt-in marketing layer, a linkable version heading, the date and the changes grouped by kind.
+---
+
+## How to use it
+
+`.talos-releases` is an ordered list of `.talos-release` entries. Each has
+a head with the version as a heading that links to itself and the date as a
+`<time>`, then the changes in groups ("Added", "Fixed", …), each a small
+section with its own heading. The version anchor is `v` plus the version with
+dots as dashes (`#v2-4-0`), so a release can be linked to. The block has no
+modifiers. It lives in `talos-marketing.css`, which is **opt-in**: `all.css`
+does not import it.
+
+### Plain HTML and Blade
+
+```html
+<ol class="talos-releases">
+  <li class="talos-release" id="v2-4-0">
+    <header class="talos-release__head">
+      <h2 class="talos-release__version"><a class="talos-release__anchor" href="#v2-4-0">2.4.0</a></h2>
+      <time class="talos-release__date" datetime="2026-12-16">16 Dec 2026</time>
+    </header>
+    <div class="talos-release__body">
+      <section class="talos-release__group" aria-labelledby="v2-4-0-added">
+        <h3 class="talos-release__kind" id="v2-4-0-added">Added</h3>
+        <ul class="talos-release__changes">
+          <li>Runbooks run from the alert.</li>
+        </ul>
+      </section>
+    </div>
+  </li>
+</ol>
+```
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import ReleaseNotes from "@j_shelfwood/talos-ui/astro/ReleaseNotes.astro";
+---
+<ReleaseNotes title="What changed" releases={[
+  { version: "2.4.0", date: "2026-12-16", groups: [
+    { kind: "Added", changes: ["Runbooks run from the alert."] },
+    { kind: "Fixed", changes: ["A drained host no longer counts against the warning band."] },
+  ] },
+]} />
+```
+
+Under a `title` the version headings step down to `h3` and the kinds to `h4`,
+so the outline holds. Change text is plain; `html: true` on a group renders
+trusted markup (inline code, links) from a changelog. `locale` (default
+`en-GB`) formats the date.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-releases` | base | the list of releases |
+| `.talos-release` | base | one release |
+| `.talos-release__head` | element | version and date |
+| `.talos-release__version` / `__anchor` | element | the version heading and its self-link |
+| `.talos-release__date` | element | the release date |
+| `.talos-release__body` | element | the groups |
+| `.talos-release__group` / `__kind` / `__changes` | element | one kind of change and its list |

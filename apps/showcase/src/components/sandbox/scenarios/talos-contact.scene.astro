@@ -1,0 +1,19 @@
+---
+/**
+ * ContactSection scenario: Beacon's contact block, the default name, email
+ * and message form beside four other routes in, each with its icon slot
+ * filled. ContactSection hands extra attributes to its <section>, the target.
+ */
+import ContactSection from "@j_shelfwood/talos-ui/astro/ContactSection.astro";
+import MarketingScene from "./MarketingScene.astro";
+import { icons, routes } from "./data/marketing";
+---
+
+<MarketingScene>
+  <ContactSection id="mk-contact" title="Talk to the team" action="#contact" routes={routes} asideLabel="Other routes" data-sandbox-target>
+    <Fragment slot="icon-mail" set:html={icons.mail} />
+    <Fragment slot="icon-phone" set:html={icons.phone} />
+    <Fragment slot="icon-calendar" set:html={icons.calendar} />
+    <Fragment slot="icon-office" set:html={icons.office} />
+  </ContactSection>
+</MarketingScene>

@@ -1,0 +1,65 @@
+---
+title: ArticleGrid
+workbench: talos-article-card
+description: The latest articles from the opt-in marketing layer, cards with an optional image, date, tag, title link stretched over the card and an excerpt.
+---
+
+## How to use it
+
+`.talos-articles` is a grid of `.talos-article-card`s. A card has an optional
+image, a meta line (a `<time>` and a tag), the title and an excerpt; the
+title's link stretches over the whole card, so each card is one tab stop, and
+the corner arrow moves on hover and focus, in LinkCard's voice. The block has
+no modifiers. It lives in `talos-marketing.css`, which is **opt-in**:
+`all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<ul class="talos-articles">
+  <li>
+    <article class="talos-article-card talos-chamfer">
+      <div class="talos-article-card__media"><img src="/img/bands.jpg" alt="" loading="lazy"></div>
+      <div class="talos-article-card__body">
+        <p class="talos-article-card__meta"><time datetime="2026-12-09">9 Dec 2026</time><span>Design</span></p>
+        <h3 class="talos-article-card__title">
+          <a class="talos-article-card__link" href="/blog/bands">Bands, not colours</a>
+        </h3>
+        <p class="talos-article-card__excerpt">Why every reading says what it means.</p>
+      </div>
+      <span class="talos-article-card__arrow" aria-hidden="true">↗</span>
+    </article>
+  </li>
+</ul>
+```
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import ArticleGrid from "@j_shelfwood/talos-ui/astro/ArticleGrid.astro";
+---
+<ArticleGrid eyebrow="Blog" title="From the operations floor" articles={[
+  { href: "/blog/bands", title: "Bands, not colours", date: "2026-12-09",
+    tag: "Design", excerpt: "…", image: "/img/bands.jpg" },
+]} />
+```
+
+`date` is an ISO date: it fills `datetime` and is shown in `locale` (default
+`en-GB`, "9 Dec 2026"). `image` takes `imageAlt`, empty by default because
+the title names the card. `title`, `eyebrow` and `lead` put the grid inside a
+[Section](/docs/marketing/section/); extra attributes land on the `<ul>`.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-articles` | base | the grid of cards |
+| `.talos-article-card` | base | one card |
+| `.talos-article-card__media` | element | the image |
+| `.talos-article-card__body` | element | meta, title, excerpt |
+| `.talos-article-card__meta` | element | date and tag |
+| `.talos-article-card__title` / `__link` | element | the title; the link covers the card |
+| `.talos-article-card__excerpt` | element | the summary |
+| `.talos-article-card__arrow` | element | the hover arrow |

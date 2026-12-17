@@ -1,0 +1,31 @@
+---
+/**
+ * PageHeading scenario: the head of Beacon's host page, with the breadcrumb
+ * trail in the `crumbs` slot and two actions in the `actions` slot.
+ * PageHeading hands extra attributes to its <header>, the target.
+ */
+import PageHeading from "@j_shelfwood/talos-ui/astro/PageHeading.astro";
+import Button from "@j_shelfwood/talos-ui/astro/Button.astro";
+import MarketingScene from "./MarketingScene.astro";
+---
+
+<MarketingScene width="48rem">
+  <PageHeading
+    eyebrow="Host"
+    title="atlas-01"
+    lead="eu-west-3 · 41 days up · owned by Platform. Draining moves its runs to the other hosts in the region first."
+    data-sandbox-target
+  >
+    <nav slot="crumbs" aria-label="Breadcrumb">
+      <div class="talos-breadcrumbs">
+        <a class="talos-breadcrumb" href="#fleet">Fleet</a>
+        <a class="talos-breadcrumb" href="#eu-west-3">eu-west-3</a>
+        <span class="talos-breadcrumb" aria-current="page">atlas-01</span>
+      </div>
+    </nav>
+    <Fragment slot="actions">
+      <Button href="#logs" variant="ghost" size="sm">Logs</Button>
+      <Button href="#drain" variant="solid" size="sm">Drain host</Button>
+    </Fragment>
+  </PageHeading>
+</MarketingScene>

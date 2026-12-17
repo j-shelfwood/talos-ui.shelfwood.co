@@ -1,0 +1,13 @@
+---
+/**
+ * ArticleGrid scenario: the latest three posts on Beacon's blog. Each card's
+ * title link covers the card; the first card is the target.
+ */
+import ArticleGrid from "@j_shelfwood/talos-ui/astro/ArticleGrid.astro";
+import MarketingScene from "./MarketingScene.astro";
+import { articles } from "./data/marketing";
+---
+
+<MarketingScene target=".talos-article-card">
+  <ArticleGrid eyebrow="Blog" title="From the operations floor" articles={articles} />
+</MarketingScene>

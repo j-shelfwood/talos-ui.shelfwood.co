@@ -1,0 +1,75 @@
+---
+title: Testimonials
+workbench: talos-testimonial
+description: What customers say, from the opt-in marketing layer; each quote is a figure naming the person, a grid of cards or one large stand-alone quote.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import Testimonials from "@j_shelfwood/talos-ui/astro/Testimonials.astro";
+import { quotes } from "../../../../components/sandbox/scenarios/data/marketing";
+
+## Variants
+
+<Demo label="GRID">
+  <Testimonials quotes={quotes} />
+</Demo>
+
+## How to use it
+
+Each `.talos-testimonial` is a `<figure>`: the quote in a `<blockquote>`, and
+a `<figcaption>` with an avatar (an image, else initials) and the person's
+name and role. Several sit in a `.talos-testimonials` grid; `--single` sets
+one large quote on its own, centred, in the display face. It lives in
+`talos-marketing.css`, which is **opt-in**: `all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<ul class="talos-testimonials">
+  <li>
+    <figure class="talos-testimonial talos-chamfer">
+      <blockquote class="talos-testimonial__quote"><p>We read the whole fleet from one screen now.</p></blockquote>
+      <figcaption class="talos-testimonial__person">
+        <span class="talos-avatar">MK</span>
+        <span class="talos-testimonial__who">
+          <span class="talos-testimonial__name">Mira Kovač</span>
+          <span class="talos-testimonial__role">SRE lead, Borealis</span>
+        </span>
+      </figcaption>
+    </figure>
+  </li>
+</ul>
+```
+
+For one quote, drop the list and write
+`<figure class="talos-testimonial talos-testimonial--single talos-chamfer">`
+with a `talos-avatar talos-avatar--lg`.
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import Testimonials from "@j_shelfwood/talos-ui/astro/Testimonials.astro";
+---
+<Testimonials title="What teams say" quotes={[
+  { quote: "We read the whole fleet from one screen now.", name: "Mira Kovač", role: "SRE lead, Borealis" },
+  { quote: "…", name: "Tomás Reyes", role: "Platform engineer, Kourou", avatar: "/tomas.jpg" },
+]} />
+```
+
+Exactly one quote renders the stand-alone variant (`--single`); `single`
+forces it for a longer list (only the first quote shows). Extra attributes
+land on the grid `<ul>`, or on the single `<figure>`. The avatar is
+[`.talos-avatar`](/docs/data/avatar/) from `talos-data.css`.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-testimonials` | base | the grid of quotes |
+| `.talos-testimonial` | base | one quote card (a `<figure>`) |
+| `.talos-testimonial--single` | modifier | one large centred quote |
+| `.talos-testimonial__quote` | element | the `<blockquote>` |
+| `.talos-testimonial__person` | element | the `<figcaption>` |
+| `.talos-testimonial__who` / `__name` / `__role` | element | the person |

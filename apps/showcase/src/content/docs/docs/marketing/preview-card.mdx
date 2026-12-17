@@ -1,0 +1,66 @@
+---
+title: PreviewCard
+workbench: talos-preview-card
+description: A peek at a person or a link from the opt-in marketing layer, a card in a talos-popover after its trigger, opened on hover and focus.
+---
+
+## How to use it
+
+`.talos-preview-card` is the content of a
+[`<talos-popover>`](/docs/components/popover/) placed right after its trigger: an
+avatar or favicon, a title and meta line, and one more line. It opens on hover
+and keyboard focus (a press opens it on touch). The card is spans only, so it
+may sit inside a paragraph. On the stage the popover is opened once so the
+card stays in view; hover the name to see it open on its own. The block has
+no modifiers. It lives in `talos-marketing.css`, which is **opt-in**:
+`all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<a href="/people/mira">Mira Kovač</a>
+<talos-popover trigger="hover" placement="bottom-start" label="Mira Kovač">
+  <span class="talos-preview-card">
+    <span class="talos-preview-card__head">
+      <span class="talos-avatar">MK</span>
+      <span class="talos-preview-card__id">
+        <strong class="talos-preview-card__title">Mira Kovač</strong>
+        <span class="talos-preview-card__meta">SRE lead · Platform</span>
+      </span>
+    </span>
+    <span class="talos-preview-card__line">On call for eu-west until 18:00 CET.</span>
+  </span>
+</talos-popover>
+```
+
+A link preview swaps the avatar for
+`<img class="talos-preview-card__favicon" src="…/favicon.svg" alt="">`.
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import PreviewCard from "@j_shelfwood/talos-ui/astro/PreviewCard.astro";
+---
+<PreviewCard title="Mira Kovač" meta="SRE lead · Platform" line="On call for eu-west until 18:00 CET.">
+  <a href="/people/mira">Mira Kovač</a>
+</PreviewCard>
+<script>import "@j_shelfwood/talos-ui/wc/talos-popover";</script>
+```
+
+The trigger in the default slot must be one element: the popover anchors to
+its previous sibling. `avatar` shows a person's image (initials of `title`
+without one), `favicon` a site icon, and the `media` slot replaces both.
+`placement` (default `bottom-start`), `trigger` (`hover` by default, or
+`click`) and `delay` go to the popover.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-preview-card` | base | the card inside the popover |
+| `.talos-preview-card__head` | element | media beside the name |
+| `.talos-preview-card__favicon` | element | a link preview's site icon |
+| `.talos-preview-card__id` / `__title` / `__meta` | element | name and meta line |
+| `.talos-preview-card__line` | element | the extra line |

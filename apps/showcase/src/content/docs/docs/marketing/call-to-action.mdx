@@ -1,0 +1,75 @@
+---
+title: CallToAction
+workbench: talos-cta
+description: One clear next step from the opt-in marketing layer, a heading, one line and a primary and secondary action on a chamfered band.
+---
+
+import Demo from "../../../../components/Demo.astro";
+import CallToAction from "@j_shelfwood/talos-ui/astro/CallToAction.astro";
+
+## Variants
+
+<Demo label="CENTRE">
+  <CallToAction
+    title="Put your fleet on one screen"
+    line="Free for one cluster of 25 hosts."
+    primary={{ label: "Start free", href: "#start" }}
+    secondary={{ label: "Book a demo", href: "#demo" }}
+    center
+  />
+</Demo>
+
+## How to use it
+
+`.talos-cta` is a band with one next step: a heading and a line in
+`__body`, the actions in `__actions`, side by side on a chamfered surface
+(`.talos-chamfer`). `--center` stacks the two and centres them. One primary
+action, at most one secondary: a band with three buttons asks the reader to
+choose instead of act. It lives in `talos-marketing.css`, which is
+**opt-in**: `all.css` does not import it.
+
+### Plain HTML and Blade
+
+```html
+<section class="talos-cta talos-chamfer" aria-labelledby="cta-title">
+  <div class="talos-cta__body">
+    <h2 class="talos-cta__title" id="cta-title">Put your fleet on one screen</h2>
+    <p class="talos-cta__line">Free for one cluster of 25 hosts.</p>
+  </div>
+  <div class="talos-cta__actions">
+    <a class="talos-button talos-button--solid" href="/start"><span class="talos-button__label">Start free</span></a>
+    <a class="talos-button talos-button--secondary" href="/demo"><span class="talos-button__label">Book a demo</span></a>
+  </div>
+</section>
+```
+
+### Astro
+
+```astro
+---
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import CallToAction from "@j_shelfwood/talos-ui/astro/CallToAction.astro";
+---
+<CallToAction
+  title="Put your fleet on one screen"
+  line="Free for one cluster of 25 hosts."
+  primary={{ label: "Start free", href: "/start" }}
+  secondary={{ label: "Book a demo", href: "/demo" }}
+/>
+```
+
+`primary` renders a solid button, `secondary` a secondary one; the `actions`
+slot replaces both (a form, a `<talos-action>`). `center` writes `--center`,
+`level` (2 or 3) sets the heading tag, and the default slot adds content under
+the line.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-cta` | base | the band: text beside actions |
+| `.talos-cta--center` | modifier | stacks and centres text and actions |
+| `.talos-cta__body` | element | title and line |
+| `.talos-cta__title` | element | the heading |
+| `.talos-cta__line` | element | the one line |
+| `.talos-cta__actions` | element | the buttons |
