@@ -1,108 +1,73 @@
 ---
 title: Status legend
+workbench: .talos-status
 description: A row of pulsing status dots whose colour and cadence encode online / degraded / offline / idle.
 ---
 
-import Demo from "../../../../components/Demo.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
 
-`.talos-status` is a compact legend of state dots — one `.talos-status__item`
-per state, each prefixed by a 7px dot drawn in the state colour. Live states
-pulse on a 2.4s cadence; idle alone goes steady and unglowing — so motion
-itself encodes "something is happening" before you read the label.
+## States
 
-## Online
+<Variants
+  as="span"
+  corner="state"
+  base={{ class: "talos-status" }}
+  rows={[{ label: "dot", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html='<span class="talos-status__item talos-status__item--online">Online</span><span class="talos-status__item talos-status__item--degraded">Degraded</span><span class="talos-status__item talos-status__item--offline">Offline</span><span class="talos-status__item talos-status__item--idle">Idle</span><span class="talos-status__item">Unset</span>'
+/>
 
-<Demo>
-  <span class="talos-status">
-    <span class="talos-status__item talos-status__item--online">Online</span>
-  </span>
-</Demo>
+## Variants
 
-```html
-<span class="talos-status">
-  <span class="talos-status__item talos-status__item--online">Online</span>
-</span>
-```
+The severity names render the same as the presence names:
 
-`--online` binds the dot to `--talos-success`. The dot pulses and carries a
-glow halo.
+<Variants
+  as="span"
+  corner="names"
+  base={{ class: "talos-status" }}
+  rows={[{ label: "severity", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html='<span class="talos-status__item talos-status__item--nominal">Nominal</span><span class="talos-status__item talos-status__item--warning">Warning</span><span class="talos-status__item talos-status__item--critical">Critical</span>'
+/>
 
-## Degraded
+## How to use it
 
-<Demo>
-  <span class="talos-status">
-    <span class="talos-status__item talos-status__item--degraded">Degraded</span>
-  </span>
-</Demo>
-
-```html
-<span class="talos-status__item talos-status__item--degraded">Degraded</span>
-```
-
-`--degraded` paints the dot in `--talos-warning` — same pulse, the colour is
-the only difference.
-
-## Offline
-
-<Demo>
-  <span class="talos-status">
-    <span class="talos-status__item talos-status__item--offline">Offline</span>
-  </span>
-</Demo>
-
-```html
-<span class="talos-status__item talos-status__item--offline">Offline</span>
-```
-
-`--offline` uses `--talos-danger`. Still pulsing — the system knows it's down
-and is reporting it.
-
-## Idle
-
-<Demo>
-  <span class="talos-status">
-    <span class="talos-status__item talos-status__item--idle">Idle</span>
-  </span>
-</Demo>
-
-```html
-<span class="talos-status__item talos-status__item--idle">Idle</span>
-```
-
-`--idle` is the neutral state: `--talos-muted-foreground`, and its dot is
-deliberately **steady** — no pulse, no glow. Nothing is happening, and the lack
-of motion says so.
-
-## Full legend
-
-<Demo>
-  <span class="talos-status">
-    <span class="talos-status__item talos-status__item--online">Online</span>
-    <span class="talos-status__item talos-status__item--degraded">Degraded</span>
-    <span class="talos-status__item talos-status__item--offline">Offline</span>
-    <span class="talos-status__item talos-status__item--idle">Idle</span>
-  </span>
-</Demo>
+`.talos-status` labels a state with a 7px dot in front of a word: one
+`.talos-status__item` per state, in a wrapping row. Use it for presence and
+health (an agent, a replica, a region); use a [badge](/docs/feedback/badge/)
+when the state needs a chip that holds its own in a table cell.
 
 ```html
 <span class="talos-status">
-  <span class="talos-status__item talos-status__item--online">Online</span>
   <span class="talos-status__item talos-status__item--degraded">Degraded</span>
+</span>
+
+<span class="talos-status">
+  <span class="talos-status__item talos-status__item--online">Online</span>
   <span class="talos-status__item talos-status__item--offline">Offline</span>
   <span class="talos-status__item talos-status__item--idle">Idle</span>
 </span>
 ```
 
-The container is an `inline-flex` row that wraps; items sit on a uniform gap.
-All pulses stop under `prefers-reduced-motion`.
+Motion carries meaning: `--online`, `--degraded` and `--offline` pulse on a
+2.4 s cadence in the success, warning and danger colours, because something is
+happening and being reported. `--idle` is steady, muted and unglowing: nothing
+is happening, and the lack of motion says so. An item with no modifier is
+neutral. `--nominal`, `--warning` and `--critical` are the severity names of
+the first three. The label always states the state; the dot repeats it for a
+glance. Pulses stop under `prefers-reduced-motion`.
+
+For a live rollup of many channels into one system mood, see the
+[`<talos-status>`](/docs/instruments/status/) instrument, a different
+component with the same name.
 
 ## Classes
 
 | Class | Effect |
 | --- | --- |
 | `.talos-status` | wrapping inline-flex row of state items |
-| `.talos-status__item` | one labelled dot; defaults to neutral foreground |
-| `.talos-status__item--online` | dot = `--talos-success`, pulsing |
-| `.talos-status__item--degraded` | dot = `--talos-warning`, pulsing |
-| `.talos-status__item--offline` | dot = `--talos-danger`, pulsing |
-| `.talos-status__item--idle` | dot = `--talos-muted-foreground`, steady (no pulse, no glow) |
+| `.talos-status__item` | one labelled dot; neutral foreground by default |
+| `.talos-status__item--online` / `--nominal` | dot in `--talos-success`, pulsing |
+| `.talos-status__item--degraded` / `--warning` | dot in `--talos-warning`, pulsing |
+| `.talos-status__item--offline` / `--critical` | dot in `--talos-danger`, pulsing |
+| `.talos-status__item--idle` | dot in `--talos-muted-foreground`, steady (no pulse, no glow) |

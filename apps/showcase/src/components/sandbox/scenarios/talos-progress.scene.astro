@@ -1,0 +1,46 @@
+---
+/**
+ * Progress scenario: a nightly backup streaming a database to object storage,
+ * with what has been copied and the time left. The transfer bar is the
+ * workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="backup · db-02 → s3://ops-backups · nightly" width="30rem">
+  <div class="progress-scene">
+    <div class="progress-scene__row">
+      <span class="talos-eyebrow">transfer</span>
+      <span class="progress-scene__figure">41.2 of 60.6 GB · 4 min left</span>
+    </div>
+    <div class="talos-progress" style="--talos-value:68" role="progressbar" aria-label="Backup transfer" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" data-sandbox-target>
+      <div class="talos-progress__bar"></div>
+    </div>
+    <div class="progress-scene__row">
+      <span class="talos-eyebrow">verify checksums</span>
+      <span class="progress-scene__figure">waiting</span>
+    </div>
+    <div class="talos-progress talos-progress--sm" role="progressbar" aria-label="Checksum verification" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+      <div class="talos-progress__bar"></div>
+    </div>
+  </div>
+</ChartWindow>
+
+<style>
+  .progress-scene {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .progress-scene__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+  .progress-scene__figure {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

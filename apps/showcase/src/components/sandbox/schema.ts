@@ -14,10 +14,15 @@ import classes from "@j_shelfwood/talos-ui/talos-classes.json";
 
 export type SettingKind = "switch" | "choice" | "number" | "text";
 
-/** Where a setting lands on the live element. */
+/**
+ * Where a setting lands on the live element. A modifier writes the class
+ * `<block>--<value>`; with `selector` it lands on that descendant instead (an
+ * element modifier such as `.talos-status__item--online`, whose `block` is
+ * `talos-status__item`).
+ */
 export type WrittenAs =
   | { kind: "attribute"; attr: string }
-  | { kind: "modifier"; block: string }
+  | { kind: "modifier"; block: string; selector?: string }
   | { kind: "text"; selector?: string };
 
 /**
@@ -148,13 +153,22 @@ export interface BlockHints {
   text?: { name: string; label: string; selector?: string; description?: string };
   /** Modifiers left out of the panel (e.g. ones that need extra markup). */
   omit?: string[];
+  /**
+   * Element modifiers (`__item--online`) that become settings, by element
+   * (`__item`): the control's label, the descendant it writes (default the
+   * first `.<block>__item`) and the values it offers (default every one in
+   * talos-classes.json). Elements not named here get no control.
+   */
+  parts?: Record<string, { label?: string; selector?: string; values?: string[] }>;
 }
 
 /**
  * Settings for a CSS block from `talos-classes.json`. Size modifiers become one
  * choice; the hints name the other exclusive groups; every modifier left over
  * becomes a switch. Element modifiers (`__item--critical`) sit on a child, not
- * on the block, so they are not settings of the block.
+ * on the block, so they are settings only where `hints.parts` names their
+ * element: one control per element, written on that descendant (a choice, or
+ * a switch for a lone value).
  */
 export function blockSettings(block: string, hints: BlockHints = {}): Setting[] {
   const entry = (classes as { modules: { blocks: { name: string; modifiers: string[] }[] }[] }).modules
@@ -165,6 +179,11 @@ export function blockSettings(block: string, hints: BlockHints = {}): Setting[] 
     .filter((m) => m.startsWith("--"))
     .map((m) => m.slice(2))
     .filter((m) => !hints.omit?.includes(m));
+  const parts = new Map<string, string[]>();
+  for (const m of entry.modifiers.filter((m) => m.startsWith("__"))) {
+    const [part, value] = m.split("--");
+    if (hints.parts?.[part]) parts.set(part, [...(parts.get(part) ?? []), value]);
+  }
   const grouped = new Set<string>();
   const settings: Setting[] = [];
   const modifier = { kind: "modifier", block } as WrittenAs;
@@ -208,6 +227,18 @@ export function blockSettings(block: string, hints: BlockHints = {}): Setting[] 
   }
   for (const m of mods.filter((m) => !grouped.has(m))) {
     settings.push({ name: m, label: labelFor(m), kind: "switch", writtenAs: modifier, options: [{ value: m, label: m }], default: null });
+  }
+  for (const [part, found] of parts) {
+    const hint = hints.parts?.[part] ?? {};
+    const values = hint.values ?? found;
+    const name = part.slice(2);
+    const writtenAs: WrittenAs = { kind: "modifier", block: `${block}${part}`, selector: hint.selector ?? `.${block}${part}` };
+    const label = hint.label ?? labelFor(name);
+    settings.push(
+      values.length === 1
+        ? { name, label, kind: "switch", writtenAs, options: [{ value: values[0], label: values[0] }], default: null }
+        : { name, label, kind: "choice", writtenAs, options: ["", ...values].map(option), default: "" },
+    );
   }
   for (const a of hints.attributes ?? []) {
     settings.push({

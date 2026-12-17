@@ -1,0 +1,31 @@
+---
+/**
+ * Skeleton scenario: a host card while its metrics load, holding the place of
+ * the avatar, the host name and two lines of detail. The host-name line is the
+ * workbench target.
+ */
+import ChartWindow from "./ChartWindow.astro";
+---
+
+<ChartWindow title="hosts · loading" width="26rem">
+  <div class="skeleton-scene" aria-busy="true" aria-label="Loading host">
+    <span class="talos-skeleton talos-skeleton--circle"></span>
+    <div class="skeleton-scene__lines">
+      <span class="talos-skeleton talos-skeleton--text" style="width:55%" data-sandbox-target></span>
+      <span class="talos-skeleton talos-skeleton--text" style="width:90%"></span>
+      <span class="talos-skeleton talos-skeleton--text" style="width:70%"></span>
+    </div>
+  </div>
+</ChartWindow>
+
+<style>
+  .skeleton-scene {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .skeleton-scene__lines {
+    display: grid;
+  }
+</style>
