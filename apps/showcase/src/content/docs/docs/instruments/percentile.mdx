@@ -1,55 +1,54 @@
 ---
 title: Percentile
+workbench: talos-percentile
 description: "The five-number summary of a value's spread on one rail: the p25–p75 box, whiskers, and p50/p90/p99 markers, with p99 banded."
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 
-`<talos-percentile>` draws what latency dashboards live on: p50 / p90 / p99
-(and optionally p25 / p75 / p05) of a metric as markers on a horizontal scale. It
-is a box plot in HUD clothing. The **p99 marker is coloured by band** against
-`warn` / `crit`, because the tail is what pages you: "p99 latency is critical"
-reads red before you read the number.
+## States
 
-## Default — streaming via `.stats`
+<StatesGallery only="talos-percentile" />
 
-<Demo live>
-  <talos-percentile warn="400" crit="700" label="latency" unit="ms" width="460"></talos-percentile>
-</Demo>
+## Variants
 
-```html
-<talos-percentile warn="400" crit="700" label="latency" unit="ms" width="460"></talos-percentile>
-<script type="module">
-  const el = document.querySelector("talos-percentile");
-  el.stats = { p05: 24, p25: 45, p50: 60, p75: 78, p90: 130, p99: 410 };
-</script>
+<Variants
+  as="talos-percentile"
+  corner="markers"
+  base={{ warn: "400", crit: "700", unit: "ms", width: "240", static: true }}
+  rows={[
+    { label: "box + tail", attrs: { p05: "20", p25: "40", p50: "61", p75: "88" } },
+    { label: "tail only", attrs: { p50: "61" } },
+  ]}
+  cols={[
+    { label: "p99 nominal", attrs: { p90: "140", p99: "260" } },
+    { label: "p99 warning", attrs: { p90: "210", p99: "520" } },
+    { label: "p99 critical", attrs: { p90: "240", p99: "820" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-percentile>` draws what latency dashboards live on: p50, p90 and p99
+(and optionally p05, p25, p75) of a metric as markers on one horizontal scale, a
+box plot in HUD clothing. The **p99 marker is banded** against `warn`/`crit`,
+because the tail is what pages you: "p99 is critical" reads red before you read
+the number. Use it where the mean hides the story: latency, queue wait, job
+duration.
+
+The box needs both `p25` and `p75`; any percentiles present are drawn. With no
+`min`/`max` the scale auto-fits the supplied values with a little headroom, so
+p99 is never pinned to the right edge; set them to compare several rails on one
+scale.
+
+### Data wiring
+
+```js
+el.stats = { p05: 24, p25: 45, p50: 60, p75: 78, p90: 130, p99: 410 };
 ```
 
-The demo re-assigns `.stats` every second. Markers slide to their new positions
-(suppressed under `prefers-reduced-motion`); with no `min` / `max` the scale
-auto-fits the supplied percentiles with a little headroom, so p99 is never pinned
-to the right edge.
-
-## Declarative
-
-<Demo>
-  <talos-percentile p25="38" p50="52" p75="70" p90="118" p99="260" warn="400" crit="700" unit="ms" width="460"></talos-percentile>
-  <talos-percentile p25="40" p50="61" p75="88" p90="240" p99="820" warn="400" crit="700" unit="ms" width="460"></talos-percentile>
-</Demo>
-
-```html
-<talos-percentile
-  p25="40" p50="61" p75="88" p90="240" p99="820"
-  warn="400" crit="700" unit="ms"
-></talos-percentile>
-```
-
-Attributes render whichever percentiles are present. The box needs both `p25`
-and `p75`.
-
-## Behaviour
-
-`el.stats = { p50, p90, p99, p25?, p75?, p05? }` replaces the set and re-renders.
-
-<ElementApi tag="talos-percentile" />
+Assign `stats` from your metrics backend on each scrape; it replaces the set and
+the markers slide to their new positions (suppressed under
+`prefers-reduced-motion` or `static`). The `p05`…`p99` attributes do the same
+declaratively for a server-rendered snapshot.

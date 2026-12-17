@@ -1,0 +1,24 @@
+---
+/**
+ * Matrix scenario: every satellite of one orbital shell, 24 planes by 8
+ * slots, each cell its health band, with the day/night terminator crossing the
+ * shell. The matrix is the workbench target; the live feed walks every cell
+ * and advances the terminator.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene hud-scene--wide">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">shell 1 · 24 planes × 8 slots</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <talos-matrix data-sandbox-target cols="24" rows="8" warn="70" crit="90" terminator="0.2" gap="2" label="shell 1 health" style="width:100%"></talos-matrix>
+    <div class="hud-scene__row">
+      <talos-status channels="ok,ok,ok,warn,ok,ok,ok,ok" label="shell 1"></talos-status>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">satellites</span><span class="hud-scene__figure">192</span></div>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">in eclipse</span><span class="hud-scene__figure">35<small>%</small></span></div>
+    </div>
+  </div>
+  <footer class="hud-scene__foot"><span>columns: planes p00 → p23</span><span>rows: slots s0 → s7</span></footer>
+</section>

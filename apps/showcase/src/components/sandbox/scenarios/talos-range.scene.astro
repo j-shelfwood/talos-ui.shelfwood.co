@@ -1,0 +1,20 @@
+---
+/**
+ * Range scenario: the cooling loop of a GPU rack, where each reading must sit
+ * inside its operating window. The coolant temperature is the workbench
+ * target; the live feed walks every reading across its rail.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">rack g-07 · cooling loop b</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <talos-range data-sandbox-target value="52" low="40" high="60" setpoint="50" crit="15" label="coolant out" unit="°C" width="340"></talos-range>
+    <talos-range value="3.1" min="0" max="6" low="2.5" high="4" setpoint="3.2" crit="1" label="loop pressure" unit="bar" width="340"></talos-range>
+    <talos-range value="38" low="30" high="55" crit="10" label="humidity" unit="%" width="340"></talos-range>
+  </div>
+  <footer class="hud-scene__foot"><span>pump b1 · 2,840 rpm</span><span>window per vendor spec</span></footer>
+</section>

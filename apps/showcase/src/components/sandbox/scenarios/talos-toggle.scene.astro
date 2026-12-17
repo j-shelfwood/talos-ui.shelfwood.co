@@ -1,0 +1,20 @@
+---
+/**
+ * Toggle scenario: the time-range switch in the header of a throughput panel,
+ * the setting that picks which window the trend below shows. The toggle is the
+ * workbench target; the scenario runs without the live feed, because a control
+ * that changes itself under the pointer is not a setting.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">gw-eu-1 · throughput</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <talos-toggle data-sandbox-target options="1h,24h,7d,30d" value="24h" label="range"></talos-toggle>
+    <talos-trend data="42 46 44 51 49 55 58 54 61 63 60 66 62 68" warn="75" crit="90" label="requests" unit="k/s" width="440" height="80" fill=""></talos-trend>
+  </div>
+  <footer class="hud-scene__foot"><span>bucket 30 min</span><span>utc</span></footer>
+</section>

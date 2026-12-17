@@ -1,119 +1,59 @@
 ---
 title: Flow
+workbench: talos-flow
 description: A throughput edge whose dash travels at a speed bound to rate — the motion is the flow, not decoration.
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 
+## States
+
+<StatesGallery only="talos-flow" />
+
+## Variants
+
+<Variants
+  as="talos-flow"
+  corner="path"
+  base={{ max: "100", warn: "70", crit: "90", width: "140", height: "36" }}
+  rows={[
+    { label: "straight", attrs: {} },
+    { label: "reverse", attrs: { reverse: true } },
+    { label: "curve 14", attrs: { curve: "14", height: "48" } },
+  ]}
+  cols={[
+    { label: "idle", attrs: { rate: "0" } },
+    { label: "nominal", attrs: { rate: "40" } },
+    { label: "warning", attrs: { rate: "78" } },
+    { label: "critical", attrs: { rate: "95" } },
+  ]}
+/>
+
+## How to use it
 
 `<talos-flow>` is the link primitive for pipeline diagrams: a dashed stroke
 travels along a path at a speed bound to `rate`. The animation *is* the
-throughput — zero rate means no motion, so a glance reads whether anything is
-flowing. Colour rides the `warn` / `crit` band, so health is the colour, not a
-caption.
+throughput: `rate="0"` draws only the static base hairline (connected, nothing
+flowing), and the dash speeds up with `rate` until it saturates at `max`, so a
+huge rate stays legible. Colour rides the `warn`/`crit` band of the rate;
+`invert` makes a starved link read red, for edges where low throughput is the
+symptom. `reverse` flips the travel direction: the visual direction is the data
+direction.
 
-## Default — idle
+### Placing it in a diagram
 
-<Demo live>
-  <talos-flow rate="0" width="180" height="36"></talos-flow>
-</Demo>
+`width`/`height` size the SVG; the endpoints are `x1 y1 x2 y2` in viewBox units
+and `curve` bows the path by that many px (quadratic, `0` is straight). Lay the
+flows out between your node boxes and keep each edge's own element, so every
+link carries its own rate and band.
 
-```html
-<talos-flow rate="0" width="180" height="36"></talos-flow>
-```
+### Data wiring and motion
 
-`rate="0"` (the default) draws only the static base hairline — connected,
-nothing flowing. No travelling dash at all.
-
-## Rate → speed
-
-<Demo>
-  <talos-flow rate="20" max="100" width="180" height="36"></talos-flow>
-  <talos-flow rate="60" max="100" width="180" height="36"></talos-flow>
-  <talos-flow rate="100" max="100" width="180" height="36"></talos-flow>
-</Demo>
-
-```html
-<talos-flow rate="20"  max="100" width="180" height="36"></talos-flow>
-<talos-flow rate="60"  max="100" width="180" height="36"></talos-flow>
-<talos-flow rate="100" max="100" width="180" height="36"></talos-flow>
-```
-
-Dash travel velocity is `∝ rate`, saturating at `max` (so a huge rate stays
-legible). Higher rate, faster sweep.
-
-## Band → colour
-
-<Demo>
-  <talos-flow rate="40" max="100" warn="70" crit="90" width="180" height="36"></talos-flow>
-  <talos-flow rate="78" max="100" warn="70" crit="90" width="180" height="36"></talos-flow>
-  <talos-flow rate="95" max="100" warn="70" crit="90" width="180" height="36"></talos-flow>
-</Demo>
-
-```html
-<talos-flow rate="40" max="100" warn="70" crit="90" width="180" height="36"></talos-flow>
-<talos-flow rate="78" max="100" warn="70" crit="90" width="180" height="36"></talos-flow>
-<talos-flow rate="95" max="100" warn="70" crit="90" width="180" height="36"></talos-flow>
-```
-
-`rate` crossing `warn` paints the dash `--talos-warning`; crossing `crit` paints
-`--talos-danger`. Below both, `--talos-success`. Colour snaps to the band —
-state must not lag.
-
-## Invert — low = bad
-
-<Demo>
-  <talos-flow rate="15" max="100" warn="40" crit="20" invert width="180" height="36"></talos-flow>
-</Demo>
-
-```html
-<talos-flow rate="15" max="100" warn="40" crit="20" invert width="180" height="36"></talos-flow>
-```
-
-With `invert`, the band trips as `rate` *falls* — a starved link (low
-throughput as the symptom) reads red. Same `warn` / `crit` semantics as gauge,
-meter, and trend, flipped.
-
-## Reverse
-
-<Demo>
-  <talos-flow rate="60" max="100" width="180" height="36"></talos-flow>
-  <talos-flow rate="60" max="100" reverse width="180" height="36"></talos-flow>
-</Demo>
-
-```html
-<talos-flow rate="60" max="100" width="180" height="36"></talos-flow>
-<talos-flow rate="60" max="100" reverse width="180" height="36"></talos-flow>
-```
-
-`reverse` flips travel direction — the visual direction is the data direction.
-
-## Curve
-
-<Demo>
-  <talos-flow rate="60" max="100" curve="14" width="180" height="48"></talos-flow>
-</Demo>
-
-```html
-<talos-flow rate="60" max="100" curve="14" width="180" height="48"></talos-flow>
-```
-
-`curve` bows the path by that many px (quadratic). `0` (default) is a straight
-line. Endpoints are set with `x1 y1 x2 y2` in viewBox units.
-
-## Reduced motion
-
-Under `prefers-reduced-motion: reduce` the dash does **not** travel — instead
-the edge renders static directional chevrons and exposes the rate via
-`aria-label` (`role="img"`). The information — there is flow, this fast, this
-direction, this health — survives without the animation. No flag to set; it
-reads the OS preference.
-
-## Behaviour
-
-Bands use the same threshold + `invert` logic as
-[`<talos-gauge>`](/docs/instruments/gauge/), [`<talos-meter>`](/docs/instruments/meter/),
-and [`<talos-trend>`](/docs/instruments/trend/).
-
-<ElementApi tag="talos-flow" />
+Set `rate` on each reading; the speed and colour follow at once. Under
+`prefers-reduced-motion: reduce` the dash does not travel: the edge draws static
+directional chevrons and states the rate in its `aria-label` (`role="img"`), so
+"there is flow, this fast, this direction, this health" survives without the
+animation. Bands use the same threshold and `invert` logic as
+[gauge](/docs/instruments/gauge/), [meter](/docs/instruments/meter/) and
+[trend](/docs/instruments/trend/).

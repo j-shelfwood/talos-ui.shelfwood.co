@@ -1,0 +1,28 @@
+---
+/**
+ * Dots scenario: the runner pool of a CI build farm, busy runners out of the
+ * pool, with the queue and retries beside it. The busy-runner dots are the
+ * workbench target; the live feed walks the count.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">ci · runner pool · linux-arm64</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <div class="hud-scene__cell">
+      <span class="talos-eyebrow">busy runners</span>
+      <talos-dots data-sandbox-target value="9" total="12" warn="9" crit="11" label="busy runners"></talos-dots>
+    </div>
+    <div class="hud-scene__row">
+      <div class="hud-scene__cell"><span class="talos-eyebrow">queued jobs</span><span class="hud-scene__figure">7</span></div>
+      <div class="hud-scene__cell">
+        <span class="talos-eyebrow">retries · last job</span>
+        <talos-dots value="1" total="3" warn="2" crit="3" label="retries"></talos-dots>
+      </div>
+    </div>
+  </div>
+  <footer class="hud-scene__foot"><span>build #4182 · main</span><span>autoscale max 12</span></footer>
+</section>

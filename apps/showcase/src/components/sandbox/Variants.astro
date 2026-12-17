@@ -4,7 +4,9 @@
  * attributes plus the row's and the column's. `class` values join; every other
  * attribute is overridden left to right. `text` is the instance's content (a
  * CSS block's label). `props` are set as element properties (a data-fed
- * chart's `.series` or `.items`), merged the same way.
+ * chart's `.series` or `.items`), merged the same way. With `live`, the
+ * live-driver feeds every instance instead, for the instruments whose data
+ * moves (property-fed instruments draw nothing without it).
  */
 import "@j_shelfwood/talos-ui/talos.css";
 
@@ -27,8 +29,10 @@ interface Props {
   html?: string;
   /** Caption above the row labels. */
   corner?: string;
+  /** Feed every instance from the live-driver (property-fed instruments). */
+  live?: boolean;
 }
-const { as: Tag, base = {}, props = {}, rows, cols, html, corner = "" } = Astro.props;
+const { as: Tag, base = {}, props = {}, rows, cols, html, corner = "", live = false } = Astro.props;
 const merge = (...sets: Attrs[]): Attrs =>
   sets.reduce<Attrs>((acc, a) => {
     for (const [k, v] of Object.entries(a)) {
@@ -44,7 +48,7 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
 };
 ---
 
-<div class="variants not-content">
+<div class="variants not-content" data-variants-live={live ? "" : undefined}>
   <div class="variants__scroll" tabindex="0" role="region" aria-label="Variants">
     <table class="variants__table">
       <thead>
@@ -71,8 +75,14 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
 
 <script>
   import "@j_shelfwood/talos-ui/wc";
+  import { driveLive } from "../live-driver";
+
   for (const el of document.querySelectorAll<HTMLElement>(".variants [data-props]")) {
     Object.assign(el, JSON.parse(el.dataset.props!));
+  }
+  for (const root of document.querySelectorAll<HTMLElement>("[data-variants-live]")) {
+    const tags = new Set([...root.querySelectorAll("td > *")].map((el) => el.localName).filter((t) => t.includes("-")));
+    Promise.all([...tags].map((t) => customElements.whenDefined(t))).then(() => driveLive(root));
   }
 </script>
 

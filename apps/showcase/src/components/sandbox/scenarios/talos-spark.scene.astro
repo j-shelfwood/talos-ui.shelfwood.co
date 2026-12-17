@@ -1,0 +1,34 @@
+---
+/**
+ * Spark scenario: a service table where each row carries its p95 latency as a
+ * sparkline, banded on the newest sample. The API row's spark is the workbench
+ * target; the live feed pushes a sample into every row.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">services · p95 latency · 10 min</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <ul class="hud-scene__list">
+      <li class="hud-scene__item">
+        <span class="talos-eyebrow">api</span>
+        <talos-spark data-sandbox-target data="32 36 34 41 39 45 48 44 52 50" warn="70" crit="85" fill="" label="api p95"></talos-spark>
+        <span class="hud-scene__figure">50<small>ms</small></span>
+      </li>
+      <li class="hud-scene__item">
+        <span class="talos-eyebrow">search</span>
+        <talos-spark data="60 64 70 68 73 76 72 78 74 77" warn="70" crit="85" label="search p95"></talos-spark>
+        <span class="hud-scene__figure">77<small>ms</small></span>
+      </li>
+      <li class="hud-scene__item">
+        <span class="talos-eyebrow">auth</span>
+        <talos-spark data="18 20 19 22 21 20 23 22 21 20" warn="70" crit="85" label="auth p95"></talos-spark>
+        <span class="hud-scene__figure">20<small>ms</small></span>
+      </li>
+    </ul>
+  </div>
+  <footer class="hud-scene__foot"><span>slo 85 ms</span><span>sampled every 30 s</span></footer>
+</section>

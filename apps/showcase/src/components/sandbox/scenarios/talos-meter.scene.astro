@@ -1,0 +1,24 @@
+---
+/**
+ * Meter scenario: the volumes of one storage host, each a meter against the
+ * same warn and crit marks, with the write rate beside them. The data volume
+ * is the workbench target; the live feed moves every meter in the window.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">stor-ams-01 · volumes</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <talos-meter data-sandbox-target value="64" warn="75" crit="90" label="/data" unit="%" width="320"></talos-meter>
+    <talos-meter value="41" warn="75" crit="90" label="/var/log" unit="%" width="320"></talos-meter>
+    <talos-meter value="22" warn="75" crit="90" label="/" unit="%" width="320"></talos-meter>
+    <div class="hud-scene__row">
+      <div class="hud-scene__cell"><span class="talos-eyebrow">writes</span><span class="hud-scene__figure">412<small>MB/s</small></span></div>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">iops</span><span class="hud-scene__figure">18,400</span></div>
+    </div>
+  </div>
+  <footer class="hud-scene__foot"><span>zfs · raidz2 · 12 × 16 TB</span><span>scrub ok · 3 d ago</span></footer>
+</section>

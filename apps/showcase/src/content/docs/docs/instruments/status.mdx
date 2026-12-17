@@ -1,48 +1,41 @@
 ---
 title: Status
+workbench: talos-status
 description: "The system-mood rollup: many channel states folded into one posture, NOMINAL, DEGRADED or ALARMED, with the counts that explain it."
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 
-`<talos-status>` is the answer an operator reads first: **is the system OK right
-now?** Each instrument reports its own channel; the status strip rolls them up
-into one posture, worst-of, and shows the per-band counts so the verdict is
-auditable: you see why it is degraded, not only that it is.
+## States
 
-## Default
+<StatesGallery only="talos-status" />
 
-<Demo live>
-  <div style="width:100%;max-width:460px">
-    <talos-status channels="ok,ok,ok,warn,ok,ok" label="Cluster" scan></talos-status>
-  </div>
-</Demo>
+## Variants
 
-```html
-<talos-status channels="ok,ok,ok,warn,ok,ok" label="Cluster" scan></talos-status>
-```
+<Variants
+  as="talos-status"
+  corner="sweep"
+  base={{ style: "display:block;width:240px" }}
+  rows={[
+    { label: "plain", attrs: {} },
+    { label: "scan", attrs: { scan: true } },
+  ]}
+  cols={[
+    { label: "nominal", attrs: { channels: "ok,ok,ok,ok", label: "edge" } },
+    { label: "degraded", attrs: { channels: "ok,warn,ok,warn", label: "storage" } },
+    { label: "alarmed", attrs: { channels: "ok,crit,warn,ok", label: "database" } },
+    { label: "no data", attrs: { channels: "idle,idle", label: "batch" } },
+  ]}
+/>
 
-`channels` is a comma-separated list of channel states. The demo re-rolls one
-channel every second, so the posture moves as the worst channel changes. The
-left rule and the posture word take the band colour; the counts on the right
-list only the bands present, worst first.
+## How to use it
 
-## Postures
-
-<Demo>
-  <div style="display:flex;flex-direction:column;gap:0.75rem;width:100%;max-width:460px">
-    <talos-status channels="ok,ok,ok,ok" label="Edge"></talos-status>
-    <talos-status channels="ok,warn,ok,warn" label="Storage"></talos-status>
-    <talos-status channels="ok,crit,warn,ok" label="Database"></talos-status>
-  </div>
-</Demo>
-
-```html
-<talos-status channels="ok,ok,ok,ok" label="Edge"></talos-status>
-<talos-status channels="ok,warn,ok,warn" label="Storage"></talos-status>
-<talos-status channels="ok,crit,warn,ok" label="Database"></talos-status>
-```
+`<talos-status>` is the answer an operator reads first: **is the system OK
+right now?** Each check reports its own channel; the strip rolls them up into
+one posture, worst-of, and shows the per-band counts so the verdict is
+auditable: you see why it is degraded, not only that it is. Put it at the top
+of a console, above the instruments it summarises.
 
 | Worst channel | Posture |
 | --- | --- |
@@ -50,40 +43,19 @@ list only the bands present, worst first.
 | `warn` / `warning` | DEGRADED |
 | `crit` / `critical` | ALARMED |
 
-One critical channel is enough for ALARMED; the other channels still show in
-the counts. `idle` channels have nothing to report and never raise the mood.
+One critical channel is enough for ALARMED; the others still show in the
+counts. `idle` channels have nothing to report and never raise the mood; with
+no reporting channel at all the strip reads **NO DATA** in the muted colour and
+sets `data-state="unknown"`, rather than claiming NOMINAL for a system it has
+not heard from.
 
-## No data
+`scan` adds a sweep across the strip: its presence means the system is actively
+monitored, and its speed is the severity (slow at NOMINAL, fastest at ALARMED).
+Under `prefers-reduced-motion` or `static` the sweep drops; colour, word and
+counts stay.
 
-<Demo>
-  <div style="display:flex;flex-direction:column;gap:0.75rem;width:100%;max-width:460px">
-    <talos-status label="Backups"></talos-status>
-    <talos-status channels="idle,idle" label="Batch"></talos-status>
-  </div>
-</Demo>
+### Data wiring
 
-```html
-<talos-status label="Backups"></talos-status>
-<talos-status channels="idle,idle" label="Batch"></talos-status>
-```
-
-With no reporting channel (none listed, or only idle ones) the strip reads
-**NO DATA** in the muted colour, sets `data-state="unknown"` and removes
-`data-band`. It does not claim NOMINAL for a system it has not heard from.
-
-## Scan
-
-`scan` adds a sweep across the strip. Its presence means the system is actively
-monitored, and its speed is the severity: slow at NOMINAL, faster at DEGRADED,
-fastest at ALARMED. Under `prefers-reduced-motion` or with `static` the sweep is
-dropped; the colour, word and counts stay.
-
-## Behaviour
-
-All attributes are reactive. The host carries `data-band` (`nominal`, `warning`
-or `critical`) for styling, and is `role="status"` with an `aria-label` that
-spells out the posture and counts, so the verdict survives without colour.
-Channel words accept the same severity vocabulary as every instrument: `ok`,
-`warn`, `crit`, `nominal`, `warning`, `critical`, `idle`.
-
-<ElementApi tag="talos-status" />
+Set `channels` to a comma-separated list of channel states, one per check, in
+any order. The host carries `data-band` for styling and is `role="status"` with
+an `aria-label` that spells out the posture and counts.

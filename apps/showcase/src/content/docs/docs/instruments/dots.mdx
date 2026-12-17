@@ -1,74 +1,51 @@
 ---
 title: Dots
+workbench: talos-dots
 description: A dot-matrix count — value-of-total lit marks whose colour rides the band.
 ---
 
-import Demo from "../../../../components/Demo.astro";
-import ElementApi from "../../../../components/ElementApi.astro";
+import Variants from "../../../../components/sandbox/Variants.astro";
+import StatesGallery from "../../../../components/StatesGallery.astro";
 
+## States
 
-`<talos-dots>` is a dot-matrix: a discrete count shown as filled-of-total marks.
-It is the honest form for small countable quantities (active jobs, retries,
-stalls) where a bar would fake a continuous magnitude against a fake ceiling —
-here the ceiling is real and small, and each lit mark is one unit you can count.
-The lit dots take the **band of `value`**, so colour is the state.
+<StatesGallery only="talos-dots" />
 
-## Default — value of total
+## Variants
 
-<Demo live>
-  <talos-dots value="3" total="8"></talos-dots>
-</Demo>
+<Variants
+  as="talos-dots"
+  corner="bands"
+  base={{ total: "8" }}
+  rows={[
+    { label: "no bands", attrs: {} },
+    { label: "warn 5 · crit 7", attrs: { warn: "5", crit: "7" } },
+    { label: "low is bad", attrs: { warn: "4", crit: "2", invert: true } },
+  ]}
+  cols={[
+    { label: "2 of 8", attrs: { value: "2" } },
+    { label: "4 of 8", attrs: { value: "4" } },
+    { label: "5 of 8", attrs: { value: "5" } },
+    { label: "7 of 8", attrs: { value: "7" } },
+  ]}
+/>
 
-```astro
-<talos-dots value="3" total="8"></talos-dots>
-```
+## How to use it
 
-`value` lit dots of `total` (default `total="8"`, `value="0"`). `value` is
-clamped to `0…total` and rounded — a frozen frame shows the exact count, no
-animation to lose. With no thresholds the lit dots sit in the nominal band and
-carry a faint accent glow.
+`<talos-dots>` shows a discrete count as lit marks out of a total. It is the
+honest form for small countable quantities (busy runners, retries, free slots)
+where a bar would fake a continuous magnitude: here the ceiling is real and
+small, and each lit mark is one unit you can count. Above a few dozen units use
+a [meter](/docs/instruments/meter/) instead.
 
-## Bands — warn & crit on value
+The lit dots take the **band of `value`**: at or past `warn` they turn
+`--talos-warning`, at or past `crit` `--talos-danger`; below both they stay
+nominal with a faint accent glow. An absent threshold never trips. `invert`
+trips the bands as the count falls, for reserves and free capacity.
 
-<Demo>
-  <talos-dots value="3" total="8" warn="5" crit="7"></talos-dots>
-  <talos-dots value="5" total="8" warn="5" crit="7"></talos-dots>
-  <talos-dots value="7" total="8" warn="5" crit="7"></talos-dots>
-</Demo>
+### Data wiring
 
-```astro
-<talos-dots value="3" total="8" warn="5" crit="7"></talos-dots>
-<talos-dots value="5" total="8" warn="5" crit="7"></talos-dots>
-<talos-dots value="7" total="8" warn="5" crit="7"></talos-dots>
-```
-
-`value >= warn` recolours the lit dots to `--talos-warning`; `value >= crit` to
-`--talos-danger`. An absent threshold simply never trips — the absence is the
-contract. Below `warn` the dots stay nominal (`--talos-success`) and keep the
-accent glow.
-
-## Inverted — low = bad
-
-<Demo>
-  <talos-dots value="6" total="8" warn="4" crit="2" invert></talos-dots>
-  <talos-dots value="4" total="8" warn="4" crit="2" invert></talos-dots>
-  <talos-dots value="2" total="8" warn="4" crit="2" invert></talos-dots>
-</Demo>
-
-```astro
-<talos-dots value="6" total="8" warn="4" crit="2" invert></talos-dots>
-<talos-dots value="4" total="8" warn="4" crit="2" invert></talos-dots>
-<talos-dots value="2" total="8" warn="4" crit="2" invert></talos-dots>
-```
-
-`invert` flips the comparison: warning/critical trip when `value` falls *to or
-below* the threshold (reserve depth, free slots). A dangerously low count reads
-red without a separate inverted element.
-
-## Behaviour
-
-Dot size and gap are tunable via `--talos-dots-size` (default `5px`) and
-`--talos-dots-gap` (default `2px`). The lit/unlit fills come from the band tokens
-(`--talos-success` / `--talos-warning` / `--talos-danger`) and `--talos-surface-3`.
-
-<ElementApi tag="talos-dots" />
+Set `value` on each change; it is clamped to `0…total` and rounded, and there is
+no animation, so any frame shows the exact count. Dot size and gap follow
+`--talos-dots-size` (default `5px`) and `--talos-dots-gap` (default `2px`); the
+unlit fill is `--talos-surface-3`.

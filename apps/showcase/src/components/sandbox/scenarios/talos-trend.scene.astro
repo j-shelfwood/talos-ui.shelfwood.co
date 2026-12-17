@@ -1,0 +1,24 @@
+---
+/**
+ * Trend scenario: an API gateway's request rate over the last minute, with the
+ * current figure and its change beside it. The trend is the workbench target
+ * (its scale is automatic until Lowest or Highest is set); the live feed
+ * pushes a sample into it every tick.
+ */
+import "./scene.css";
+---
+
+<section class="talos-window talos-chamfer hud-scene">
+  <header class="talos-window__bar">
+    <span class="talos-window__title">gw-eu-1 · ingress · 60 s</span>
+  </header>
+  <div class="talos-window__body hud-scene__body hud-scene__body--stack">
+    <talos-trend data-sandbox-target data="42 46 44 51 49 55 58 54 61 63 60 66" warn="75" crit="90" label="requests" unit="k/s" width="440" height="90" fill=""></talos-trend>
+    <div class="hud-scene__row">
+      <talos-readout label="upstream cpu" value="48" warn="75" crit="90" unit="%"></talos-readout>
+      <talos-delta value="63" from="60" label="vs 1 min"></talos-delta>
+      <div class="hud-scene__cell"><span class="talos-eyebrow">5xx</span><span class="hud-scene__figure">0.4<small>%</small></span></div>
+    </div>
+  </div>
+  <footer class="hud-scene__foot"><span>4 upstreams · round robin</span><span>window 48 samples</span></footer>
+</section>
