@@ -3,11 +3,6 @@
  * Popover scenario: the run chip in an incident row, whose popover inspects
  * the run. The popover starts open; it is the workbench target, and the chip
  * before it is its trigger.
- *
- * talos 0.19 skips showPopover() for an element parsed with `open` (the
- * attribute is handled during upgrade, before connectedCallback sets
- * `popover`), so the script re-toggles `open` once the element is defined to
- * put the panel in the top layer.
  */
 ---
 
@@ -31,15 +26,6 @@
     failed on db-primary
   </div>
 </div>
-
-<script>
-  customElements.whenDefined("talos-popover").then(() => {
-    for (const el of document.querySelectorAll<HTMLElement>("[data-sandbox] talos-popover[open]")) {
-      el.removeAttribute("open");
-      el.setAttribute("open", "");
-    }
-  });
-</script>
 
 <style>
   .scene {

@@ -34,6 +34,7 @@ bun run build                # static build → apps/showcase/dist
 # workbench browser check, against the served build (any static server on dist):
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:sandbox
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:workbench  # forms + components pages
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:forms      # form elements: control, stage value reaches the Form value readout
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:marketing  # marketing + Astro wrapper pages
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:pages      # actions, lists, page docs
 ```
