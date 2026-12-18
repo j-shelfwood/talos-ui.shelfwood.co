@@ -18,7 +18,7 @@ export default {
     "talos-stat-chart": { scene: `<talos-stat-chart label="cpu" unit="%" min="0" max="100" warn="60" crit="85" data="40 44 38 46 52 49 58 61"></talos-stat-chart>` },
     "talos-sunburst": { scene: `<talos-sunburst label="traffic" style="width:180px"></talos-sunburst>` },
     "talos-swarm": { scene: `<talos-swarm min="0" max="100" width="260" height="80" data="12 18 22 30 34 36 41 45 47 52 55 58 63 66 70 78 84"></talos-swarm>` },
-    "talos-treemap": { scene: `<talos-treemap warn="60" crit="85" label="storage" style="width:260px;height:140px"></talos-treemap>` },
+    "talos-treemap": { wide: true, sceneWidth: "44rem", scene: `<talos-treemap warn="60" crit="85" label="storage" style="width:260px;height:140px"></talos-treemap>` },
     "talos-waterfall": { scene: `<talos-waterfall warn="60" crit="85" label="budget" style="width:260px"></talos-waterfall>` },
     "talos-histogram": { scene: `<talos-histogram bins="20" min="0" max="100" warn="60" crit="85" label="response time" style="width:260px"></talos-histogram>` },
     "talos-matrix": { scene: `<talos-matrix cols="24" rows="8" warn="70" crit="90" label="racks" style="width:260px"></talos-matrix>` },

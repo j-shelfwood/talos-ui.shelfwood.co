@@ -265,15 +265,15 @@ const description =
       .ires-why { font-size:calc(.5rem * var(--talos-type-scale)); letter-spacing:.14em; text-transform:uppercase; font-weight:400;
         color: var(--talos-text-tertiary); border:1px solid var(--talos-edge-subtle); padding:.1rem .4rem; }
 
-      /* PRIMARY trend with the big load number overlaid top-right. */
-      .rcon-trend-wrap { position:relative; }
+      /* PRIMARY trend with the big load number above it, right-aligned: a
+         line at high load would otherwise run through the figure. */
+      .rcon-trend-wrap { display:flex; flex-direction:column; gap:.35rem; }
       .rcon-trend-wrap talos-trend { width:100%; display:block; }
-      /* The big banded number is the rcon-bignum overlay; suppress the trend's
+      /* The big banded number is the rcon-bignum figure; suppress the trend's
          own built-in readout so the figure isn't shown twice. */
       .rcon-trend-wrap talos-trend::part(readout),
       .rcon-trend-wrap talos-trend::part(caption) { display:none; }
-      .rcon-bignum { position:absolute; top:-.2rem; right:0; display:flex; align-items:baseline; gap:.35rem;
-        pointer-events:none; }
+      .rcon-bignum { order:-1; align-self:flex-end; display:flex; align-items:baseline; gap:.35rem; }
       .rcon-bignum b { font-size:calc(3rem * var(--talos-type-scale)); font-weight:300; line-height:.9; letter-spacing:.01em;
         font-variant-numeric:tabular-nums; color: var(--talos-foreground); }
       .rcon-bignum b[data-band="warn"] { color: var(--talos-warning); }
@@ -341,7 +341,7 @@ const description =
       .radial-rail { display:flex; gap:1.5rem; justify-content:space-around; padding:.5rem 0 .8rem; }
       @media (max-width: 820px) { .ctrl-grid { grid-template-columns:1fr; } }
       /* Scene 04 — orbital + subsystem legend table */
-      .mesh-grid { display:grid; grid-template-columns: minmax(0,440px) 1fr; gap:1.5rem; align-items:center; }
+      .mesh-grid { display:grid; grid-template-columns: minmax(0,440px) 1fr; gap:2.5rem; align-items:center; }
       .mesh-orb { display:flex; justify-content:center; }
       .mesh-legend { border:1px solid var(--talos-edge-subtle); padding:.7rem 1rem;
         background: linear-gradient(180deg, hsl(0 0% 100% / 0.015), transparent); }
@@ -389,7 +389,7 @@ const description =
          telemetry (readouts, coords, ruler) goes, and the nav folds behind one
          MENU control. */
       @media (max-width: 860px) {
-        .readouts, .coords, .ruler, .scroll-cue { display: none; }
+        .readouts, .coords, .ruler, .scroll-cue, .hud-progress { display: none; }
         .scene { width: 92vw; }
       }
       @media (max-width: 560px) {
@@ -1016,8 +1016,12 @@ const description =
         world.style.transform = `rotateX(${leanX.toFixed(2)}deg) rotateY(${leanY.toFixed(2)}deg)`;
         // Accent ghost px for the scenes (consumed via --ghost in CSS filter).
         const ghost = Math.min(fv * FEEL.ghostVelK, FEEL.ghostMax);
+        const active = Math.max(0, Math.min(N - 1, Math.round(current)));
 
         scenes.forEach((s, i) => {
+          // Only the scene the camera is on takes focus: Tab never lands on a
+          // control the reader cannot see.
+          if (s.inert !== (i !== active)) s.inert = i !== active;
           const z = -i * GAP + camZ;        // this scene's Z relative to camera
           const dist = Math.abs(z) / GAP;    // 0 = at camera plane
           // hide far scenes for perf + clarity
@@ -1063,10 +1067,9 @@ const description =
             `translate3d(${st.x}px, ${st.y}px, ${z.toFixed(0)}px) scale3d(1, 1, ${stretch.toFixed(2)})`;
         }
 
-        const active = Math.max(0, Math.min(N - 1, Math.round(current)));
         ticks.forEach((t, i) => t.classList.toggle("active", i === active));
         hudScene.textContent = `SCENE ${String(active).padStart(2, "0")} / ${String(N - 1).padStart(2, "0")}`;
-        cue.style.opacity = current > 0.3 ? "0" : "";
+        cue.style.visibility = current > 0.3 ? "hidden" : "";
 
         // ---- live HUD telemetry (all bound to real scroll state) ----
         const pct = (N > 1 ? current / (N - 1) : 0);

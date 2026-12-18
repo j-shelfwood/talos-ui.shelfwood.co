@@ -10,7 +10,11 @@
  *   the viewport;
  * - no console cell's content spills past the cell (1280, 1920);
  * - scene 2's Flux window panel ends at its last row and its values share one
- *   right edge.
+ *   right edge;
+ * - at 430 the scene-tick rail draws over no panel value; at 1280 the scene-1
+ *   core-load plot stays clear of its % budget readout;
+ * - Tab, with and without motion, only stops in the current, fully opaque
+ *   scene; the scroll cue shows on scene 0 only.
  *
  * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:<port> bun test/landing.ts
  */
@@ -157,6 +161,75 @@ for (const w of [1280, 1920]) {
   });
   check(s2.gap < 20, `${w}: Flux window panel ends at its last row (gap ${s2.gap.toFixed(0)} css px)`);
   check(Math.max(...s2.rights) - Math.min(...s2.rights) <= 1, `${w}: Flux window values share one right edge (${s2.rights.join(",")})`);
+  await ctx.close();
+}
+
+// ---- 430: the scene-tick rail never draws over a panel value ----------------
+{
+  const { page, ctx } = await open(430, 932, "reduce");
+  for (let i = 0; i < 8; i++) {
+    await toScene(page, i);
+    const hits = await page.evaluate(() => {
+      const ticks = [...document.querySelectorAll(".hud-progress, .hud-progress span")]
+        .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      const scene = [...document.querySelectorAll<HTMLElement>("[data-scene]")].find((s) => s.style.opacity === "1.000");
+      const values = scene ? [...scene.querySelectorAll(".mv, .uv, .sv, .rv, .ires-num, .rcon-bignum, .rcon-foot-v, .delta, .mx")] : [];
+      return values.flatMap((v) => {
+        const b = v.getBoundingClientRect();
+        return ticks.some((t) => t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top) ? [`${v.id || v.className} "${v.textContent}"`] : [];
+      });
+    });
+    check(hits.length === 0, `430 scene ${i}: no scene-tick over a panel value (${hits.join("; ")})`);
+  }
+  await ctx.close();
+}
+
+// ---- 1280: the core-load line stays clear of the budget readout ------------
+{
+  const { page, ctx } = await open(1280, 800, "reduce");
+  await toScene(page, 1);
+  const r = await page.evaluate(() => {
+    const svg = document.getElementById("t-frame")!.shadowRoot!.querySelector("svg")!.getBoundingClientRect();
+    const num = document.querySelector(".rcon-bignum")!.getBoundingClientRect();
+    return { svgTop: Math.round(svg.top), numBottom: Math.round(num.bottom), overlap: svg.left < num.right && svg.right > num.left && svg.top < num.bottom && svg.bottom > num.top };
+  });
+  check(!r.overlap, `1280 scene 1: trend plot (top ${r.svgTop}) clear of the % budget readout (bottom ${r.numBottom})`);
+  await ctx.close();
+}
+
+// ---- keyboard: Tab only reaches what the camera shows ----------------------
+for (const motion of ["reduce", "no-preference"] as const) {
+  const { page, ctx } = await open(1280, 800, motion);
+  const bad: string[] = [];
+  for (const start of [0, 3]) {
+    await toScene(page, start);
+    await page.waitForTimeout(motion === "reduce" ? 0 : 1200);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    for (let k = 0; k < 30; k++) {
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(80);
+      const f = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        const scene = el?.closest<HTMLElement>("[data-scene]");
+        if (!el || el === document.body || !scene) return null;
+        const scenes = [...document.querySelectorAll("[data-scene]")];
+        const current = Number(document.getElementById("hud-scene")!.textContent!.match(/SCENE (\d+)/)![1]);
+        return { tag: el.tagName.toLowerCase(), scene: scenes.indexOf(scene), current, opacity: +getComputedStyle(scene).opacity };
+      });
+      if (f && (f.scene !== f.current || f.opacity < 0.99)) bad.push(`from ${start} tab ${k + 1}: ${f.tag} in scene ${f.scene} (current ${f.current}, opacity ${f.opacity})`);
+    }
+  }
+  check(bad.length === 0, `1280 ${motion}: every Tab stop lies in the current, fully opaque scene (${bad.slice(0, 3).join("; ")})`);
+  await ctx.close();
+}
+
+// ---- the scroll cue only shows on the first scene --------------------------
+{
+  const { page, ctx } = await open(1280, 800, "reduce");
+  const first = await page.evaluate(() => getComputedStyle(document.querySelector(".scroll-cue")!).visibility);
+  await toScene(page, 7);
+  const last = await page.evaluate(() => getComputedStyle(document.querySelector(".scroll-cue")!).visibility);
+  check(first === "visible" && last === "hidden", `scroll cue: scene 0 ${first}, scene 7 ${last}`);
   await ctx.close();
 }
 

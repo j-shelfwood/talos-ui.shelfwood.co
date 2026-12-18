@@ -23,7 +23,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
   <header class="sc-intro talos-stack">
     <span class="talos-eyebrow">// Constellation ops · drill-down</span>
     <h1 style="font-size:calc(clamp(2rem,4.5vw,3.4rem) * var(--talos-type-scale));letter-spacing:.005em;line-height:1.06">
-      Drill from 1,584 satellites down to one.
+      Drill from 1,584 satellites down&nbsp;to&nbsp;one.
     </h1>
     <p class="talos-muted" style="max-width:62ch;font-size:calc(1.05rem * var(--talos-type-scale))">
       Seventy-two orbital planes, twenty-two compute satellites each. The five
@@ -199,7 +199,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
   <section class="sc-panel" id="lens-3">
     <div class="talos-console sc-console">
       <div class="console-rail con-rail">
-        <span class="console-rail__brand"><talos-led id="c-led" state="ok" live size="9"></talos-led> SYS://PLANE-<span id="c-plane-id">00</span></span>
+        <span class="console-rail__brand"><talos-led id="c-led" state="ok" live size="9"></talos-led><span>SYS://PLANE-<span id="c-plane-id">00</span></span></span>
         <span class="console-rail__spacer"></span>
         <span class="con-rail-meta"><span>SATS <b>22</b></span><span>ISL <b>laser ×4</b></span></span>
       </div>
@@ -243,7 +243,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
   <section class="sc-panel" id="lens-4">
     <div class="talos-console sc-console">
       <div class="console-rail con-rail">
-        <span class="console-rail__brand"><talos-led id="d-led" state="ok" live size="9"></talos-led> SYS://SAT-<span id="d-name">P00-S00</span></span>
+        <span class="console-rail__brand"><talos-led id="d-led" state="ok" live size="9"></talos-led><span>SYS://SAT-<span id="d-name">P00-S00</span></span></span>
         <span class="console-rail__spacer"></span>
         <span class="con-rail-meta"><span id="d-state">SUNLIT</span></span>
       </div>
@@ -293,7 +293,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
   <section class="sc-panel" id="lens-5">
     <div class="talos-console sc-console">
       <div class="console-rail con-rail">
-        <span class="console-rail__brand"><talos-led id="e-led" state="ok" live size="9"></talos-led> SYS://ANATOMY-<span id="e-name">P00-S00</span></span>
+        <span class="console-rail__brand"><talos-led id="e-led" state="ok" live size="9"></talos-led><span>SYS://ANATOMY-<span id="e-name">P00-S00</span></span></span>
         <span class="console-rail__spacer"></span>
         <span class="con-rail-meta"><span>7 subsystems</span><span id="e-worst">NOMINAL</span></span>
       </div>
@@ -570,7 +570,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
   </style>
 
   <script>
-    import type { TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, OrbitalNode } from "@j_shelfwood/talos-ui/wc";
+    import type { TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosTrend, OrbitalNode } from "@j_shelfwood/talos-ui/wc";
     // Showcase-local 3D anatomy console (CONSOLE 5). Self-registers
     // <talos-spacecraft-3d>; consumes Three.js, so it lives in the site, not the pack.
     import "../components/spacecraft-3d/talos-spacecraft-3d";
@@ -747,7 +747,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       { lon: 121, lat: 31 }, { lon: 139, lat: 35 }, { lon: 151, lat: -34 }, { lon: 174, lat: -37 },
     ];
 
-    let lastMatrix = 0, lastHist = 0;
+    let lastMatrix = 0, lastHist = 0, lastTrend = 0;
     function frame(now: number) {
       const dtMs = now - (frame as any)._last || 16; (frame as any)._last = now;
       if (!(frame as any)._t0) (frame as any)._t0 = now;
@@ -791,7 +791,8 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       set(bSolar, "value", snap.solarPct.toFixed(0));
       set(bBattm, "value", snap.meanBattPct.toFixed(0));
       set(bRad, "value", snap.radMW.toFixed(1));
-      set(bTrend, "value", snap.fleetDrawMW.toFixed(0));
+      const trendTick = now - lastTrend > 250;
+      if (trendTick) { lastTrend = now; (bTrend as TalosTrend | null)?.push(snap.fleetDrawMW); }
       txt(m2Solar, `${snap.solarPct.toFixed(0)}%`); txt(m2Soc, `${snap.meanBattPct.toFixed(0)}%`);
       let pSoc = 0, pTemp = 0;
       for (let s = 0; s < SLOTS; s++) { const i = idxOf(selPlane, s); pSoc += battArr[i]; pTemp += tempArr[i]; }
@@ -826,7 +827,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
         cRing.setAttribute("eclipse-to", ((1 - planePhase + 1) % 1).toFixed(3));
         txt(cNom, `${nom}/22`); txt(cEcl, `${ecl}/22`);
         txt(cDl, `${(dl * 0.4).toFixed(0)} Tbps`); txt(cLinks, `${(22 * 4 - ecl).toFixed(0)}`);
-        set(cTrend, "value", (pmSoc / SLOTS).toFixed(0));
+        if (trendTick) (cTrend as TalosTrend | null)?.push(pmSoc / SLOTS);
         set(cLed, "state", nom < 14 ? "warn" : "ok");
       }
 
