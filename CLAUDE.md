@@ -140,7 +140,7 @@ file under `sandbox/scenarios/` wins over the category scene. Chart data set by
 property lives in `gallery/feeds.ts`.
 
 ```sh
-SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:gallery   # every card mounts, tabs, search, controls, Reset, Pause
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:gallery   # every card mounts, tabs, search, controls, Reset, Pause, stuck bar, readout precision
 SANDBOX_BASE=http://127.0.0.1:<port> bun apps/showcase/test/gallery-perf.ts /gallery/ 4   # LCP / TBT at 4x CPU
 ```
 

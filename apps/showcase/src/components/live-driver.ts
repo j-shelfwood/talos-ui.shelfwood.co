@@ -277,8 +277,8 @@ const SELECTOR = Object.keys(drivers).join(",");
 /** Whether the driver feeds this element tag. */
 export const isDriven = (tag: string) => tag in drivers;
 
-/** Drive every instrument inside `root` while it is in view; returns the stop handle. */
-export function driveLive(root: HTMLElement): () => void {
+/** Drive every instrument inside `root` while it is in view, one tick per `period` ms; returns the stop handle. */
+export function driveLive(root: HTMLElement, period = 1100): () => void {
   const targets = [...root.querySelectorAll<HTMLElement>(SELECTOR)];
   if (!targets.length) return () => {};
   let tick = 0;
@@ -290,7 +290,7 @@ export function driveLive(root: HTMLElement): () => void {
   const run = () => {
     if (timer !== undefined) return;
     step();
-    timer = window.setInterval(step, reduced() ? 3200 : 1100);
+    timer = window.setInterval(step, reduced() ? Math.max(period, 3200) : period);
   };
   const stop = () => {
     window.clearInterval(timer);
