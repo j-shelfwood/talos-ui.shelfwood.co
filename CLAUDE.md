@@ -66,7 +66,11 @@ panel, code pane; `pages/sandbox/[...slug].astro`) and its **technical docs**
 at `/docs/<group>/<page>/` (the MDX body, then the Settings table and element
 API; `ComponentReference.astro`). They stay separate: the docs page carries no
 stage and links to the sandbox; the sandbox links to the docs. Gallery cards
-open the sandbox. Code in `apps/showcase/src/components/sandbox/`.
+open the sandbox. Code in `apps/showcase/src/components/sandbox/`. On desktop
+the sandbox page does not scroll: a scene larger than the stage is scaled down
+to fit it (`sandbox.ts` `fitScene`), and a scene frame's width bound is
+multiplied by `--scene-room` (1.4 on a stage of 70rem and wider; unset, so 1,
+in gallery cards).
 
 - **Controls come from the manifests.** A custom element's controls are typed
   by `custom-elements.json` alone (`schema.ts` `readAttribute`): a union of
