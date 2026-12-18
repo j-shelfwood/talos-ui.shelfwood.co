@@ -70,6 +70,17 @@ s = await state(page);
 assert.equal(s.aimed, "Flow", "a 140px drag turns four rows");
 assert.equal(s.path, "/docs/instruments/gauge/", "a drag does not navigate");
 
+// A drag released outside the dial produces no click; the next real click must still open its row.
+await page.mouse.move(150, 540);
+await page.mouse.down();
+for (let y = 540; y <= 640; y += 10) await page.mouse.move(150 + (y - 540) * 6, y);
+await page.mouse.up();
+const dragged = (await state(page)).aimed;
+await page.waitForTimeout(300);
+await page.mouse.click(200, 540);
+await page.waitForLoadState("networkidle");
+assert.notEqual((await state(page)).path, "/docs/instruments/gauge/", `a click after a drag that ended off the dial opens the aimed row (${dragged})`);
+
 // --- keyboard: arrows move focus and the drum follows; Page keys jump groups ----
 await page.goto(GAUGE, { waitUntil: "networkidle" });
 await page.focus('.dial__link[aria-current="page"]');
@@ -115,8 +126,12 @@ assert.equal(s.aimed, "Gauge");
 assert.equal(await phone.evaluate(() => document.activeElement?.textContent?.trim()), "Gauge", "opening focuses the current page");
 const panel = await phone.locator(".dial__panel").boundingBox();
 assert.ok(panel && panel.width === 430 && panel.y + panel.height === 932, "the open reel covers the screen below the nav");
+await phone.keyboard.press("End");
+for (let i = 0; i < 3; i++) await phone.keyboard.press("Tab");
+assert.equal(await phone.evaluate(() => !!document.activeElement?.closest(".dial__panel")), true, "Tab past the last stop stays inside the open sheet");
+await phone.evaluate(() => (document.activeElement as HTMLElement).blur());
 await phone.keyboard.press("Escape");
-assert.equal(await phone.locator("[data-dial]").getAttribute("data-open"), null, "Escape closes the reel");
+assert.equal(await phone.locator("[data-dial]").getAttribute("data-open"), null, "Escape closes the reel from anywhere");
 assert.equal(await phone.evaluate(() => document.activeElement?.classList.contains("dial__bar")), true, "focus returns to the bar");
 
 // --- without script: a scrolling list of every page ---------------------------------
@@ -129,6 +144,9 @@ const list = await plain.evaluate(() => {
 const pages = await page.evaluate(() => document.querySelectorAll(".dial__link").length);
 assert.equal(list.links, pages, "every page is listed");
 assert.equal(list.scrolls, true, "the list scrolls");
+const plainPhone = await (await browser.newContext({ viewport: { width: 430, height: 932 }, javaScriptEnabled: false })).newPage();
+await plainPhone.goto(GAUGE);
+assert.ok((await plainPhone.locator(".dial__link").filter({ visible: true }).count()) > 0, "a phone without script still shows the page list");
 
 assert.deepEqual(errors, [], "no page errors");
 await browser.close();

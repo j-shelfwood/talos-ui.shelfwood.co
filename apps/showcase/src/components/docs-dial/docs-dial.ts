@@ -21,6 +21,9 @@ const WHEEL_DETENT = 40;
 /** Pointer travel, in pixels, before a press becomes a drag. */
 const DRAG_SLOP = 4;
 
+/** How long after a drag ends, in milliseconds, the click it produces is ignored. */
+const DRAG_CLICK_MS = 250;
+
 /** A damped spring toward a target row; calls `draw` with the drum position each frame until it settles. */
 function spring(draw: (v: number) => void, instant: boolean) {
   let value = 0;
@@ -69,6 +72,7 @@ export function mountDocsDial(root: HTMLElement) {
   const readIndex = root.querySelector<HTMLElement>("[data-dial-index]")!;
   const back = root.querySelector<HTMLButtonElement>("[data-dial-return]")!;
   const opener = root.querySelector<HTMLButtonElement>("[data-dial-open]")!;
+  const panel = root.querySelector<HTMLElement>(".dial__panel")!;
   const current = Math.max(0, links.findIndex((a) => a.getAttribute("aria-current") === "page"));
   const rowOf = links.map((a) => rows.indexOf(a));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -136,6 +140,7 @@ export function mountDocsDial(root: HTMLElement) {
   );
 
   let press: { y: number; from: number; dragged: boolean } | null = null;
+  let dragEnded = -Infinity;
   body.addEventListener("pointerdown", (e) => {
     if (e.button === 0) press = { y: e.clientY, from: aim, dragged: false };
   });
@@ -148,10 +153,19 @@ export function mountDocsDial(root: HTMLElement) {
     const nearest = rowOf.reduce((best, r, i) => (Math.abs(r - target) < Math.abs(rowOf[best] - target) ? i : best), 0);
     if (nearest !== aim) aimAt(nearest);
   });
-  window.addEventListener("pointerup", () => {
-    if (press?.dragged) body.addEventListener("click", (e) => e.preventDefault(), { capture: true, once: true });
+  const release = (e: PointerEvent) => {
+    if (press?.dragged) dragEnded = e.timeStamp;
     press = null;
-  });
+  };
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  body.addEventListener(
+    "click",
+    (e) => {
+      if (e.timeStamp - dragEnded < DRAG_CLICK_MS) e.preventDefault();
+    },
+    { capture: true },
+  );
 
   root.addEventListener("focusin", (e) => {
     const i = links.indexOf(e.target as HTMLAnchorElement);
@@ -166,10 +180,6 @@ export function mountDocsDial(root: HTMLElement) {
       Home: () => 0,
       End: () => links.length - 1,
     };
-    if (e.key === "Escape" && root.hasAttribute("data-open")) {
-      setOpen(false);
-      return;
-    }
     if (!(e.key in move) || !body.contains(document.activeElement)) return;
     e.preventDefault();
     aimAt(move[e.key]());
@@ -187,6 +197,23 @@ export function mountDocsDial(root: HTMLElement) {
     } else opener.focus();
   }
   opener.addEventListener("click", () => setOpen(!root.hasAttribute("data-open")));
+  /** The open sheet covers the page: Escape closes it from anywhere, and Tab cycles inside it. */
+  document.addEventListener("keydown", (e) => {
+    if (!root.hasAttribute("data-open")) return;
+    if (e.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const stops = [...panel.querySelectorAll<HTMLElement>("button, a[href]")].filter((el) => !el.hidden);
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey ? at === first || !panel.contains(at) : at === last || !panel.contains(at)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus({ preventScroll: true });
+    }
+  });
   root.querySelector("[data-dial-close]")!.addEventListener("click", () => setOpen(false));
 
   new ResizeObserver(() => drum.redraw()).observe(body);
