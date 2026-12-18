@@ -151,8 +151,10 @@ const families = cards.length - elements;
     background: var(--talos-background);
     border-bottom: 1px solid var(--talos-edge-subtle);
   }
-  /* A row longer than the bar scrolls, and its thin scrollbar says so. */
+  /* Sixteen tabs: a tighter gap fits the row from about 1900px; a row
+     longer than the bar scrolls, and its thin scrollbar says so. */
   .gallery__tabs {
+    gap: var(--talos-space-3);
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--talos-edge-strong, var(--talos-edge-default)) transparent;
