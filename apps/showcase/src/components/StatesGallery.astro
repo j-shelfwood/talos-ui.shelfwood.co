@@ -163,7 +163,7 @@ const ROWS: Record<string, Row> = {
     bands: range3("value", "34", "72", "93"),
   },
   "talos-groundtrack": {
-    base: { inclination: "53", style: "width:180px" },
+    base: { inclination: "53", style: "width:170px" },
     bands: fed,
     fill: true,
     note: "per-satellite band",
@@ -242,7 +242,7 @@ const ROWS: Record<string, Row> = {
     note: "worst channel",
   },
   "talos-ticker": {
-    base: { cap: "3", static: "", style: "width:180px" },
+    base: { cap: "3", static: "", style: "width:170px" },
     bands: fed,
     fill: true,
     note: "per-event level",
@@ -297,6 +297,19 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
 ---
 
 <div class="states not-content">
+{only ? (
+  <div class="states__tiles" role="region" aria-label={`${only.replace("talos-", "")} states`}>
+    {cells[0].cells.map((c, i) => {
+      const Tag = cells[0].tag;
+      return (
+        <figure class="states__tile" data-col={c.key}>
+          <figcaption>{COLUMNS[i].title}</figcaption>
+          <Tag {...c.attrs}></Tag>
+        </figure>
+      );
+    })}
+  </div>
+) : (
   <div class="states__scroll" tabindex="0" role="region" aria-label="Instrument states gallery">
     <table class="states__table">
       <thead>
@@ -325,6 +338,7 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
       </tbody>
     </table>
   </div>
+)}
 {!only && (
   <p class="states__skipped">
     Not in the gallery (no <code>stale-after</code> attribute in the manifest): {skipped.map((t, i) => <>{i > 0 && ", "}<code>{t}</code></>)}.
@@ -471,18 +485,19 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
   }
   .states__table th,
   .states__table td {
-    padding: 0.75rem 0.9rem;
+    padding: 0.7rem 0.4rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     vertical-align: middle;
     text-align: left;
   }
-  .states__table td {
-    min-width: 150px;
-  }
-  /* Block-level instruments (stat, status, spark) fill their container; cap
-     them so one column does not set the width of all seven. */
+  /* Every sample is at most 170px wide (ROWS), so seven state columns and the
+     row labels fit a 1500px row without scrolling. Block-level instruments
+     (stat, status, spark) fill their container; the cap keeps one column
+     from setting the width of all seven, and lifts the ticker's own 14rem
+     minimum. */
   .states__table td > :global(*) {
-    max-width: 190px;
+    min-width: 0;
+    max-width: 170px;
   }
   .states__table thead th {
     position: sticky;
@@ -509,8 +524,46 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
     z-index: 2;
   }
   .states__row {
-    min-width: 7.5rem;
-    max-width: 9rem;
+    min-width: 7rem;
+    max-width: 8rem;
+  }
+  /* One instrument's states (a component page): tiles that wrap to the row,
+     so no state hides behind a sideways scroll. */
+  .states__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    border-top: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    border-left: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    color: var(--talos-foreground, #e7e9ec);
+  }
+  .states__tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.75rem 0.9rem 0.9rem;
+    min-width: 0;
+    border-right: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    border-bottom: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    background: var(--talos-background, #08090b);
+  }
+  .states__tile > :global(:not(figcaption)) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* The world clock lays out at 232px whatever its zones; scaled to the
+     170px every other sample keeps, so it neither overlaps the next cell
+     nor widens all seven columns. */
+  .states :global(talos-world-clock) {
+    zoom: 0.73;
+  }
+  .states__tile figcaption {
+    font-family: var(--talos-font-display, system-ui);
+    font-size: var(--talos-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud, 0.22em);
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
   }
   .states__row code {
     display: block;

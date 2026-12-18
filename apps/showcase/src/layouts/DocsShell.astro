@@ -110,9 +110,9 @@ const { title, description, slug, sandbox } = Astro.props;
       .docs-flow .docs-pair__text { columns: auto; }
       .docs-flow :is(h2, h3, h4) { break-after: avoid; }
       .docs-flow > .docs-section > * + * { margin-top: 1.15rem; }
-      /* Paragraphs may continue in the next column, so two paragraphs fill
-         three columns instead of leaving the third empty. */
-      .docs-flow .docs-pair__text > :is(p, li, blockquote, dl) { break-inside: auto; orphans: 3; widows: 3; }
+      /* A sub-section may continue in the next column, but a paragraph or
+         list item never does: a column must not open mid-sentence. */
+      .docs-flow--units > .docs-pair { break-inside: avoid; }
       /* Sections whose only artifacts are tables tile across the row; inside
          a tile text and table stack. */
       .docs-tiles {
@@ -137,20 +137,22 @@ const { title, description, slug, sandbox } = Astro.props;
         column-gap: var(--site-gutter);
       }
       .docs-pair__text > :is(h3, h4) { column-span: all; break-after: avoid; }
-      .docs-pair__text > :is(p, li, blockquote, dl) { break-inside: avoid; }
+      .docs-prose :is(.docs-flow, .docs-pair__text) :is(p, li, blockquote, dt, dd) { break-inside: avoid; }
       .docs-pair__text > * + *,
       .docs-pair__media > * + * { margin-top: 1.15rem; }
       .docs-pair__text > :first-child,
       .docs-pair__media > :first-child { margin-top: 0; }
       .docs-section > .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 1rem; }
       @container (min-width: 46rem) {
-        .docs-pair:has(> .docs-pair__text + .docs-pair__media) {
+        .docs-pair:not(.docs-pair--stack):has(> .docs-pair__text + .docs-pair__media) {
           grid-template-columns: minmax(17rem, min(38%, 44rem)) minmax(0, 1fr);
         }
-        .docs-pair:has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
+        .docs-pair:not(.docs-pair--stack):has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
       }
-      /* Every prose line keeps a reading measure, whatever box it lands in. */
-      .docs-prose :is(p, ul, ol, dl, blockquote):not(.not-content *) { max-width: 80ch; }
+      /* Every prose line keeps a reading measure, whatever box it lands in:
+         at most 80 characters. The body face sets narrower than its "0", so
+         80 characters take about 56ch. */
+      .docs-prose :is(p, ul, ol, dl, blockquote):not(.not-content *) { max-width: 56ch; }
       /* A demo block's own outer margin would add to the section gap. */
       .docs-prose :is(.docs-pair__media, .docs-section) > :is(.variants, .states) { margin: 0; }
       /* Scroll boxes hold instruments whose shadow roots carry absolutely
@@ -162,6 +164,20 @@ const { title, description, slug, sandbox } = Astro.props;
       /* The Settings table spans the row; the element API's groups
          (properties, events, slots, parts) tile beside each other. */
       .docs-section--reference > * + * { margin-top: 0; }
+      /* A CSS block's Settings table (no element API) is one more reference
+         tile: on a wide screen it sits beside the table-only sections that
+         end the body (Classes) instead of under them with half the row empty. */
+      @media (min-width: 1500px) {
+        .docs-prose:has(> :is(.docs-tiles, .docs-section--table) + .docs-section--reference.docs-section--table) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: var(--site-gutter);
+        }
+        .docs-prose > * { grid-column: 1 / -1; }
+        .docs-prose > :is(.docs-tiles, .docs-section--table):has(+ .docs-section--reference.docs-section--table),
+        .docs-prose > :is(.docs-tiles, .docs-section--table) + .docs-section--reference.docs-section--table { grid-column: auto; }
+        .docs-prose > :is(.docs-tiles, .docs-section--table):has(+ .docs-section--reference.docs-section--table) { grid-template-columns: minmax(0, 1fr); }
+        .docs-prose > .docs-section--table:has(+ .docs-section--reference.docs-section--table) .docs-pair { grid-template-columns: minmax(0, 1fr) !important; }
+      }
       .element-api {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
@@ -329,7 +345,11 @@ const { title, description, slug, sandbox } = Astro.props;
         color: hsl(var(--talos-foreground-hsl) / 0.86);
       }
       .docs-prose tbody:not(.not-content *) tr:nth-child(even) { background: hsl(var(--talos-foreground-hsl) / 0.02); }
+      /* A name (first column) stays on one line; a value or description wraps
+         only when the table has no room for it, instead of running past the
+         cut edge mid-string. */
       .docs-prose td:not(.not-content *) code { white-space: nowrap; }
+      .docs-prose td:not(.not-content *):not(:first-child) code { white-space: normal; }
 
       .docs-prose ul:not(.not-content *) { padding-left: 1.25rem; }
       .docs-prose li:not(.not-content *) { margin-top: 0.35rem; }

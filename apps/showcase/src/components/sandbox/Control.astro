@@ -111,8 +111,10 @@ const end = (b: Bound) => (typeof b === "number" ? b : b.fallback);
     align-items: center;
     gap: 0.75rem;
   }
-  /* A named value (auto) is set: the slider is not what the element uses. */
-  .sb-row[data-special] .sb-slider {
+  /* A named value (auto) is set, or no value at all (the readout shows —):
+     the slider is not what the element uses, and an unset one parks at its
+     minimum instead of reading as the midpoint. */
+  .sb-row:is([data-special], [data-unset]) .sb-slider {
     opacity: 0.45;
   }
   .sb-out {

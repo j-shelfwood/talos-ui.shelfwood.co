@@ -60,7 +60,12 @@ await gauge.locator('[data-setting="stale-after"]').fill("100");
 await gauge.locator("[data-sandbox-reset]").click();
 assert.deepEqual(await rangeOf(gauge, "warn"), ["0", "100", "1"], "Reset puts warn's bound back");
 assert.equal(await target(gauge).getAttribute("stale-after"), null);
-assert.equal(await gauge.locator('[data-setting="stale-after"]').inputValue(), "1800", "Reset leaves no stale position on an unset slider");
+assert.equal(await gauge.locator('[data-setting="stale-after"]').inputValue(), "0", "Reset parks an unset slider at its minimum, not a stale position");
+assert.equal(
+  await gauge.locator('[data-setting="stale-after"]').evaluate((i) => i.closest(".sb-row")!.hasAttribute("data-unset")),
+  true,
+  "an unset slider is marked unset (dimmed; its readout shows —)",
+);
 
 // --- gauge: change four controls ---------------------------------------------
 await gauge.locator('[data-setting="invert"]').check();

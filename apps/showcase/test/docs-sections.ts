@@ -13,6 +13,7 @@ const h = (tagName: string, text = tagName, className?: string[]): Node => ({
 const demo = (): Node => ({ type: "element", tagName: "div", properties: { className: ["talos-demo"] }, children: [] });
 const table = (): Node => ({ type: "element", tagName: "div", properties: { className: ["docs-table-scroll"] }, children: [h("table")] });
 const style = (): Node => ({ type: "mdxJsxFlowElement", name: "style", children: [] });
+const gallery = (): Node => ({ type: "mdxJsxFlowElement", name: "StatesGallery", children: [] });
 const comment = (): Node => ({ type: "mdxFlowExpression", value: "/* note */" });
 
 /** Runs the plugin and prints the tree as `class[children]`, text as its value. */
@@ -22,7 +23,8 @@ function shape(children: Node[]): string {
   const show = (n: Node): string => {
     const cls = n.properties?.className?.join(".");
     if (n.type === "text") return n.value!;
-    if (cls?.startsWith("docs-")) return `${cls}[${n.children!.map(show).join(" ")}]`;
+    const cols = cls?.startsWith("docs-flow") && n.properties.style ? `(${n.properties.style.match(/\d+/)[0]})` : "";
+    if (cls?.startsWith("docs-")) return `${cls}${cols}[${n.children!.map(show).join(" ")}]`;
     return n.tagName ?? n.name ?? n.type;
   };
   return tree.children.map(show).join(" ");
@@ -40,19 +42,29 @@ const cases: [string, Node[], string][] = [
     "docs-section.docs-section--wide[h2 docs-pair[docs-pair__text[p] docs-pair__media[div]] docs-pair[docs-pair__text[p p] docs-pair__media[div]]]",
   ],
   [
-    "a style after the explanation does not split it from its artifact",
+    "a style after the explanation does not split it from its artifact; a lone table section is not tiled",
     [h("h2", "S"), table(), h("p", "why"), style()],
-    "docs-tiles[docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]] style]]",
+    "docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]] style]",
   ],
   [
     "an empty MDX comment leaves no box and the lead stays text",
     [comment(), h("p", "lead"), h("h2", "S"), h("p", "x")],
-    "docs-flow[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]]]",
+    "docs-flow(1)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]]]",
   ],
   [
-    "text-only pairs inside a wide section share one flow",
+    "short text-only sub-sections of a wide section share one flow, a column each; a heading-only text stacks over its artifact",
     [h("h2", "S"), h("h3", "A"), h("p", "a"), h("h3", "B"), h("p", "b"), h("h3", "C"), demo()],
-    "docs-section.docs-section--wide[h2 docs-flow[docs-pair[docs-pair__text[h3 p]] docs-pair[docs-pair__text[h3 p]]] docs-pair[docs-pair__text[h3] docs-pair__media[div]]]",
+    "docs-section.docs-section--wide[h2 docs-flow.docs-flow--units(2)[docs-pair[docs-pair__text[h3 p]] docs-pair[docs-pair__text[h3 p]]] docs-pair.docs-pair--stack[docs-pair__text[h3] docs-pair__media[div]]]",
+  ],
+  [
+    "one long text-only sub-section flows into the columns its text fills and may continue across them",
+    [h("h2", "S"), h("h3", "A"), h("p", "x".repeat(1000)), h("h3", "B"), demo()],
+    "docs-section.docs-section--wide[h2 docs-flow(2)[docs-pair[docs-pair__text[h3 p]]] docs-pair.docs-pair--stack[docs-pair__text[h3] docs-pair__media[div]]]",
+  ],
+  [
+    "the states gallery never shares a row with the text before it",
+    [h("h2", "S"), h("p", "intro"), gallery(), h("p", "after")],
+    "docs-section.docs-section--wide[h2 docs-pair.docs-pair--stack[docs-pair__text[p] docs-pair__media[StatesGallery]] docs-flow(1)[docs-pair[docs-pair__text[p]]]]",
   ],
   [
     "consecutive table-only sections tile; a demo section breaks the run",
