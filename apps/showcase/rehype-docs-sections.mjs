@@ -15,7 +15,9 @@
  * in a `div.docs-flow` too: DocsShell flows each into reading-width columns
  * across the row, at most as many as its text fills (`--flow-cols`).
  * Consecutive sections whose only artifacts are tables share a
- * `div.docs-tiles` grid. Empty MDX expressions (`{/* comments *\/}`) are dropped.
+ * `div.docs-tiles` grid. Empty MDX expressions (`{/* comments *\/}`) are
+ * dropped. A `<style>` or `<script>` renders nothing, so it takes no part in
+ * pairing: it moves to the end of its section.
  * MDX import/export nodes stay at the root, where MDX expects them.
  */
 const ESM = new Set(["mdxjsEsm"]);
@@ -24,6 +26,9 @@ const TEXT_TAGS = new Set(["p", "ul", "ol", "dl", "blockquote", "h4", "h5", "h6"
 const isBlank = (n) => n.type === "text" && !n.value.trim();
 const isEmptyExpression = (n) =>
   n.type === "mdxFlowExpression" && !n.value.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+const INERT_TAGS = new Set(["style", "script"]);
+const isInert = (n) =>
+  INERT_TAGS.has(n.tagName ?? n.name) || (n.type === "raw" && /^\s*<(style|script)\b/i.test(n.value));
 const isHeading = (n) => n.type === "element" && n.tagName === "h3";
 const isText = (n) => n.type === "comment" || (n.type === "element" && TEXT_TAGS.has(n.tagName));
 const hasClass = (n, c) => n.properties?.className?.includes(c);
@@ -78,7 +83,8 @@ function pairs(nodes) {
 
 /** Fills a section with its pairs; consecutive text-only pairs of a wide section share one flow. */
 function fill(target, nodes) {
-  const list = pairs(nodes);
+  const inert = nodes.filter(isInert);
+  const list = pairs(nodes.filter((n) => !isInert(n)));
   const wide = list.some((p) => p.media.length);
   if (wide) target.properties.className.push("docs-section--wide");
   if (wide && list.every((p) => p.media.every((n) => hasClass(n, "docs-table-scroll")))) {
@@ -98,6 +104,7 @@ function fill(target, nodes) {
     }
   }
   target.children.filter((c) => hasClass(c, "docs-flow")).forEach(capColumns);
+  target.children.push(...inert);
 }
 
 /**
