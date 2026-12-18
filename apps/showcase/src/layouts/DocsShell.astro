@@ -208,6 +208,9 @@ const { title, description, slug, sandbox } = Astro.props;
           grid-template-columns: minmax(17rem, min(38%, 44rem)) minmax(0, 1fr);
         }
         .docs-pair:not(.docs-pair--stack):has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
+        /* Text ending in a colon lead-in: the artifact it introduces sits
+           level with the end of the text, not at the top of a long run. */
+        .docs-pair--leads > .docs-pair__media { align-self: end; }
       }
       /* Beside a text run, a pair splits only where its artifact still keeps
          most of the row; narrower, its text sits above the artifact. */

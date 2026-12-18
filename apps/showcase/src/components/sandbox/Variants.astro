@@ -10,10 +10,12 @@
  * `html` replaces the shared child markup for its instances (the column's
  * first), for states that differ in their children rather than their attributes.
  *
- * A one-row matrix (a States row) becomes a list on a narrow container, each
- * instance under its column label, so no state hides behind a sideways
- * scroll. Form controls shrink to share the row. A matrix that still
- * overflows shows a fade and an arrow on the side that scrolls.
+ * Form controls shrink to share the row. A one-row matrix (a States row)
+ * that would still overflow a box narrower than 40rem (a phone) becomes a
+ * list (`data-list`), each instance beside
+ * its column label and the row label naming the corner's axis, so no state
+ * hides behind a sideways scroll. Any other matrix that overflows shows a
+ * fade and an arrow on the side that scrolls.
  */
 import "@j_shelfwood/talos-ui/talos.css";
 
@@ -69,7 +71,7 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
       <tbody>
         {rows.map((r: Axis) => (
           <tr>
-            <th scope="row">{r.label}</th>
+            <th scope="row" data-corner={corner}>{r.label}</th>
             {cols.map((c: Axis) => (
               <td data-label={c.label}>
                 {(c.html ?? r.html ?? html) ? <Tag {...attrsOf(r, c)} set:html={c.html ?? r.html ?? html} /> : <Tag {...attrsOf(r, c)} />}
@@ -89,15 +91,27 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
   for (const el of document.querySelectorAll<HTMLElement>(".variants [data-props]")) {
     Object.assign(el, JSON.parse(el.dataset.props!));
   }
-  /** Marks each side a matrix can still scroll to, for the cue. */
+  /**
+   * Lists a one-row matrix only while its table overflows a narrow box
+   * (measured as a table), then marks each side a matrix can still scroll
+   * to, for the cue.
+   * Runs a frame after a resize, so the switch never resizes the box inside
+   * its own observer callback.
+   */
+  const LIST_BELOW = 40 * parseFloat(getComputedStyle(document.documentElement).fontSize);
   for (const box of document.querySelectorAll<HTMLElement>(".variants__scroll")) {
     const root = box.parentElement!;
+    const overflows = () => box.scrollWidth > box.clientWidth + 1;
     const mark = () => {
+      if (root.classList.contains("variants--list")) {
+        root.removeAttribute("data-list");
+        root.toggleAttribute("data-list", box.clientWidth < LIST_BELOW && overflows());
+      }
       root.toggleAttribute("data-more-start", box.scrollLeft > 1);
       root.toggleAttribute("data-more-end", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
     };
     box.addEventListener("scroll", mark, { passive: true });
-    new ResizeObserver(mark).observe(box);
+    new ResizeObserver(() => requestAnimationFrame(mark)).observe(box);
   }
   for (const root of document.querySelectorAll<HTMLElement>("[data-variants-live]")) {
     const tags = new Set([...root.querySelectorAll("td > *")].map((el) => el.localName).filter((t) => t.includes("-")));
@@ -108,7 +122,6 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
 <style>
   .variants {
     position: relative;
-    container-type: inline-size;
     margin: 1.25rem 0 1.75rem;
   }
   .variants::before,
@@ -187,41 +200,42 @@ const attrsOf = (r: Axis, c: Axis): Attrs => {
     background: var(--talos-background);
     border-right: 1px solid var(--talos-edge-subtle);
   }
-  @container (max-width: 40rem) {
-    .variants--list :is(.variants__table, tbody, tr) {
-      display: block;
-      width: auto;
-      min-width: 0;
-    }
-    .variants--list thead {
-      display: none;
-    }
-    .variants--list tbody th {
-      display: block;
-      position: static;
-      border-right: 0;
-    }
-    .variants--list td {
-      display: grid;
-      grid-template-columns: 7rem minmax(0, 1fr);
-      align-items: center;
-      gap: 1rem;
-    }
-    .variants--list td::before {
-      content: attr(data-label);
-      font-family: var(--talos-font-display);
-      font-size: var(--talos-text-2xs);
-      text-transform: uppercase;
-      letter-spacing: var(--talos-tracking-hud);
-      color: var(--talos-muted-foreground);
-    }
-    .variants--list td > * {
-      justify-self: start;
-      max-width: 100%;
-    }
-    .variants--list td > :is(input, select, textarea) {
-      justify-self: stretch;
-      min-width: 0;
-    }
+  .variants--list[data-list] :is(.variants__table, tbody, tr) {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+  .variants--list[data-list] thead {
+    display: none;
+  }
+  .variants--list[data-list] tbody th {
+    display: block;
+    position: static;
+    border-right: 0;
+  }
+  .variants--list[data-list] td {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+  .variants--list[data-list] td::before {
+    content: attr(data-label);
+    font-family: var(--talos-font-display);
+    font-size: var(--talos-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud);
+    color: var(--talos-muted-foreground);
+  }
+  .variants--list[data-list] td > * {
+    justify-self: start;
+    max-width: min(100%, 28rem);
+  }
+  .variants--list[data-list] td > :is(input, select, textarea) {
+    justify-self: stretch;
+    min-width: 0;
+  }
+  .variants--list[data-list] tbody th[data-corner]:not([data-corner=""])::after {
+    content: " · " attr(data-corner);
   }
 </style>
