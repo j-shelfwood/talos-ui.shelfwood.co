@@ -35,6 +35,8 @@ const isInert = (n) =>
 const isHeading = (n) => n.type === "element" && n.tagName === "h3";
 const isText = (n) => n.type === "comment" || (n.type === "element" && TEXT_TAGS.has(n.tagName));
 const hasClass = (n, c) => n.properties?.className?.includes(c);
+const isTable = (n) => hasClass(n, "docs-table-scroll");
+const isCode = (n) => n.type === "element" && n.tagName === "pre";
 const el = (tagName, className, children = []) => ({ type: "element", tagName, properties: { className }, children });
 const textLength = (n) => (n.type === "text" ? n.value.trim().length : (n.children ?? []).reduce((sum, c) => sum + textLength(c), 0));
 
@@ -51,11 +53,56 @@ const COLUMN_CHARS = 450;
  */
 const capColumns = (flow, units = 0) => {
   const fill = Math.floor(textLength(flow) / COLUMN_CHARS);
-  const cols = Math.max(1, Math.min(4, Math.max(units, fill)));
+  const cols = Math.max(1, Math.min(4, units > 1 ? units : fill));
   flow.properties.style = `--flow-cols: ${cols}`;
-  if (units > 1 && units >= fill) flow.properties.className.push("docs-flow--units");
+  if (units > 1) flow.properties.className.push("docs-flow--units");
   return flow;
 };
+
+/** The column count capColumns gave a flow, or 0 for any other node. */
+const flowCols = (n) => (hasClass(n, "docs-flow") ? Number(n.properties.style.match(/\d+/)[0]) : 0);
+
+/** A flow of at most this many columns is short: it sits beside an artifact rather than alone in the row. */
+const BESIDE_COLS = 2;
+
+/** Artifacts that need the full row: no text run sits beside a block holding one. */
+const ROW_ARTIFACTS = new Set(["StatesGallery", "Variants"]);
+const holdsRowArtifact = (n) => ROW_ARTIFACTS.has(n.name) || hasClass(n, "docs-pair--stack") || (n.children ?? []).some(holdsRowArtifact);
+
+/**
+ * A block a short text run may sit beside: a pair that holds an artifact, or
+ * a section that does, unless it holds one that needs the full row.
+ */
+const holdsArtifact = (n) =>
+  !!n &&
+  ((hasClass(n, "docs-pair") && n.children.some((c) => hasClass(c, "docs-pair__media"))) || hasClass(n, "docs-section--wide")) &&
+  !holdsRowArtifact(n);
+
+/**
+ * Puts each short flow (one or two columns of text) beside the artifact
+ * block after it, or, with none after it, the one before it, in a
+ * `div.docs-beside`. Alone it would fill a third of a wide row; beside an
+ * artifact the row is full. DocsShell sets them side by side only where the
+ * artifact keeps room (`docs-beside--<cols>`), and stacks them otherwise.
+ */
+function besides(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const n = list[i];
+    const cols = flowCols(n);
+    if (cols && cols <= BESIDE_COLS && holdsArtifact(list[i + 1])) out.push(beside(n, list[++i], cols, false));
+    else if (cols && cols <= BESIDE_COLS && holdsArtifact(out.at(-1))) out.push(beside(n, out.pop(), cols, true));
+    else out.push(n);
+  }
+  return out;
+}
+
+/** One `div.docs-beside`: the flow and the artifact block in source order, the artifact in a query container. */
+function beside(flow, block, cols, after) {
+  const rest = el("div", ["docs-beside__rest"], [block]);
+  const classes = ["docs-beside", `docs-beside--${cols}`, ...(after ? ["docs-beside--after"] : [])];
+  return el("div", classes, after ? [rest, flow] : [flow, rest]);
+}
 
 /** Artifacts too wide to share a row with text, whatever text sits beside them. */
 const WIDE_ARTIFACTS = new Set(["StatesGallery"]);
@@ -110,7 +157,8 @@ function fill(target, nodes) {
   const list = pairs(nodes.filter((n) => !isInert(n)));
   const wide = list.some((p) => p.media.length);
   if (wide) target.properties.className.push("docs-section--wide");
-  if (wide && list.every((p) => p.media.every((n) => hasClass(n, "docs-table-scroll")))) {
+  const media = list.flatMap((p) => p.media);
+  if (media.some(isTable) && media.every((n) => isTable(n) || isCode(n))) {
     target.properties.className.push("docs-section--table");
   }
   let flow = null;
@@ -128,6 +176,7 @@ function fill(target, nodes) {
     }
   }
   target.children.filter((c) => hasClass(c, "docs-flow")).forEach((f) => capColumns(f, f.children.length));
+  target.children = besides(target.children);
   target.children.push(...inert);
 }
 
@@ -149,11 +198,14 @@ function flowSections(sections) {
       group.children.push(s);
     }
   }
-  return out.flatMap((s) => {
-    if (hasClass(s, "docs-flow")) return capColumns(s);
-    if (hasClass(s, "docs-tiles") && s.children.length === 1) return s.children;
-    return s;
-  });
+  return besides(
+    out.flatMap((s) => {
+      if (hasClass(s, "docs-flow")) return capColumns(s, s.children.length);
+      if (hasClass(s, "docs-tiles") && s.children.length === 1) return s.children;
+      if (hasClass(s, "docs-tiles")) s.properties.style = `--tile-cols: ${Math.min(3, s.children.length)}`;
+      return s;
+    }),
+  );
 }
 
 export default function rehypeDocsSections() {

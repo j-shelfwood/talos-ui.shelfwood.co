@@ -83,6 +83,7 @@ const { title, description, slug, sandbox } = Astro.props;
          is wide enough, its column capped at a reading measure. Narrower,
          everything stacks in source order. */
       .docs-prose {
+        container-type: inline-size;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 3.5rem;
@@ -110,17 +111,45 @@ const { title, description, slug, sandbox } = Astro.props;
       .docs-flow .docs-pair__text { columns: auto; }
       .docs-flow :is(h2, h3, h4) { break-after: avoid; }
       .docs-flow > .docs-section > * + * { margin-top: 1.15rem; }
-      /* A sub-section may continue in the next column, but a paragraph or
-         list item never does: a column must not open mid-sentence. */
-      .docs-flow--units > .docs-pair { break-inside: avoid; }
-      /* Sections whose only artifacts are tables tile across the row; inside
-         a tile text and table stack. */
-      .docs-tiles {
+      /* A lone sub-section may continue in the next column, but a paragraph
+         or list item never does: a column must not open mid-sentence. Where
+         a flow holds several sections or sub-sections, none splits, so every
+         column opens on a heading. */
+      .docs-flow--units > * { break-inside: avoid; }
+      /* A short text run beside the artifact block next to it
+         (rehype-docs-sections.mjs `besides`): one reading column, or two,
+         and the artifact takes the rest of the row. Only where the artifact
+         keeps room for its own text and media; narrower, they stack. */
+      .docs-beside {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 3.5rem var(--site-gutter);
         align-items: start;
+        min-width: 0;
       }
+      .docs-beside__rest { container-type: inline-size; min-width: 0; }
+      .docs-beside__rest > .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 0; }
+      @container (min-width: 76rem) {
+        .docs-beside--1 { grid-template-columns: 35rem minmax(0, 1fr); }
+        .docs-beside--1.docs-beside--after { grid-template-columns: minmax(0, 1fr) 35rem; }
+      }
+      @container (min-width: 115rem) {
+        .docs-beside--2 { grid-template-columns: calc(70rem + var(--site-gutter)) minmax(0, 1fr); }
+        .docs-beside--2.docs-beside--after { grid-template-columns: minmax(0, 1fr) calc(70rem + var(--site-gutter)); }
+      }
+      /* Sections whose artifacts are tables (and code beside them) tile
+         across the row as newspaper columns: a short tile sits under the
+         one before it instead of beside a tall one with a hole beneath.
+         Inside a tile text and table stack. */
+      .docs-tiles {
+        columns: 36rem var(--tile-cols, 3);
+        column-gap: var(--site-gutter);
+      }
+      .docs-tiles > .docs-section {
+        break-inside: avoid;
+        margin-bottom: 3.5rem;
+      }
+      .docs-tiles > .docs-section:last-child { margin-bottom: 0; }
       .docs-tiles > .docs-section .docs-pair { grid-template-columns: minmax(0, 1fr) !important; }
       .docs-tiles > .docs-section .docs-pair__text { columns: auto; }
       .docs-pair {
@@ -149,6 +178,13 @@ const { title, description, slug, sandbox } = Astro.props;
         }
         .docs-pair:not(.docs-pair--stack):has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
       }
+      /* Beside a text run, a pair splits only where its artifact still keeps
+         most of the row; narrower, its text sits above the artifact. */
+      @container (max-width: 70rem) {
+        .docs-beside__rest .docs-pair:not(.docs-pair--stack):has(> .docs-pair__text + .docs-pair__media) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
       /* Every prose line keeps a reading measure, whatever box it lands in:
          at most 80 characters. The body face sets narrower than its "0", so
          80 characters take about 56ch. */
@@ -175,18 +211,24 @@ const { title, description, slug, sandbox } = Astro.props;
         .docs-prose > * { grid-column: 1 / -1; }
         .docs-prose > :is(.docs-tiles, .docs-section--table):has(+ .docs-section--reference.docs-section--table),
         .docs-prose > :is(.docs-tiles, .docs-section--table) + .docs-section--reference.docs-section--table { grid-column: auto; }
-        .docs-prose > :is(.docs-tiles, .docs-section--table):has(+ .docs-section--reference.docs-section--table) { grid-template-columns: minmax(0, 1fr); }
+        .docs-prose > .docs-tiles:has(+ .docs-section--reference.docs-section--table) { columns: 1; }
         .docs-prose > .docs-section--table:has(+ .docs-section--reference.docs-section--table) .docs-pair { grid-template-columns: minmax(0, 1fr) !important; }
       }
+      /* Newspaper columns, one per group up to three: a short group (CSS
+         parts, slots) sits under a table in the column beside, not alone in
+         half a row. */
       .element-api {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
-        gap: 2rem var(--site-gutter);
-        align-items: start;
+        columns: 34rem var(--api-cols, 3);
+        column-gap: var(--site-gutter);
       }
-      .element-api__group { min-width: 0; }
+      .element-api__group {
+        min-width: 0;
+        break-inside: avoid;
+        margin-bottom: 2rem;
+      }
+      .element-api__group:last-child { margin-bottom: 0; }
       .element-api__group > * + * { margin-top: 1rem; }
-      .element-api__group--wide { grid-column: 1 / -1; }
+      .element-api__group--wide { column-span: all; }
       .docs-prose p:not(.not-content *),
       .docs-prose li:not(.not-content *) {
         font-family: var(--talos-font-body, var(--talos-font-display));

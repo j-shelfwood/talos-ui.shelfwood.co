@@ -7,7 +7,8 @@
  * sandbox within the docs category. It fills the box its page gives it: stage
  * and code on the left, the panel full height on the right. The code pane
  * keeps the same few rows on every component, so the stage, its bar and the
- * pager sit in one place; a scene taller or wider than the stage is scaled
+ * pager sit in one place; on a short desktop viewport it starts collapsed to
+ * its bar (Show / Hide), so the stage keeps the height a scene needs; a scene taller or wider than the stage is scaled
  * down to fit it (`fitScene`), and a wide stage gives scenes more room
  * (`--scene-room`, read by the scene frames). At phone width the page scrolls
  * and the panel is a sheet behind "Tune" that leaves the stage in view.
@@ -103,9 +104,10 @@ const hasEvery = Astro.slots.has("every-component");
   <div class="talos-code sandbox__code">
     <div class="talos-code__bar">
       <span>{tag ?? block}.html</span>
+      <button type="button" class="talos-code__copy sandbox__code-toggle" data-sandbox-code-toggle aria-expanded="true" aria-controls="sandbox-code-body">Hide</button>
       <talos-copy><button type="button" class="talos-code__copy">Copy</button></talos-copy>
     </div>
-    <pre class="talos-code__body"><code data-sandbox-code></code></pre>
+    <pre class="talos-code__body" id="sandbox-code-body"><code data-sandbox-code></code></pre>
   </div>
 
   <script type="application/json" data-sandbox-config set:html={config} />
@@ -244,6 +246,8 @@ const hasEvery = Astro.slots.has("every-component");
     grid-area: code;
     min-width: 0;
   }
+  .sandbox__code-toggle { margin-left: auto; }
+  .sandbox__code[data-collapsed] pre { display: none; }
   /* Four rows of markup on every component; longer markup scrolls inside. */
   .sandbox__code pre {
     box-sizing: border-box;
