@@ -12,6 +12,8 @@
  * Auto removes it. Ground track: every instance of a `live` Variants
  * matrix is fed by the live-driver. Meter: ticks, a `boolean | "off"` choice, writes the bare
  * attribute for On (code pane, URL and restore agree) and its literal for Off.
+ * At 1280x800 the input and chart scenes keep a zoom of at least 0.8 with no
+ * document scroll: the code pane starts collapsed to its bar there.
  * Screenshots of both pages at desktop
  * and phone width go to SHOTS when set.
  *
@@ -187,6 +189,29 @@ await track.waitForFunction(() =>
 );
 assert.equal(await track.locator("[data-variants-live] talos-groundtrack").count(), 6, "every variant instance is fed");
 
+// --- a short desktop viewport: the scene keeps legible size, the page does not scroll
+for (const path of ["/sandbox/forms/input/", "/sandbox/charts/chart/"]) {
+  const short = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  short.on("pageerror", (e) => errors.push(`${path} 1280x800: ${e.message}`));
+  await short.goto(BASE + path);
+  await short.waitForFunction(() => !!document.querySelector("[data-sandbox-code]")?.textContent);
+  await short.waitForTimeout(500);
+  const fit = () => short.locator("[data-sandbox-scene]").evaluate((s: HTMLElement) => Number(s.style.getPropertyValue("--sandbox-fit")));
+  assert.ok((await fit()) >= 0.8, `${path} at 1280x800: scene zoom ${await fit()} >= 0.8`);
+  assert.equal(await short.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, `${path} at 1280x800: no document scroll`);
+  const toggle = short.locator("[data-sandbox-code-toggle]");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false", "the code pane starts collapsed on a short viewport");
+  await toggle.click();
+  assert.equal(await short.locator("#sandbox-code-body").isVisible(), true, "Show code opens it");
+  await short.close();
+}
+const tall = await open("/sandbox/forms/input/");
+await tall.setViewportSize({ width: 1280, height: 1000 });
+await tall.reload();
+await tall.waitForFunction(() => !!document.querySelector("[data-sandbox-code]")?.textContent);
+assert.equal(await tall.locator("[data-sandbox-code-toggle]").getAttribute("aria-expanded"), "true", "a tall viewport starts with the code pane open");
+await tall.close();
+
 // --- screenshots ----------------------------------------------------------------
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
@@ -203,4 +228,4 @@ if (SHOTS) {
 
 assert.deepEqual(errors, [], "no page errors");
 await browser.close();
-console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier; trend number|auto; live variants; meter bare choice: ok");
+console.log("sandbox: gauge manifest ranges, named bound, union choice, code, URL, restore, reset, feed; button modifier; trend number|auto; live variants; meter bare choice; 1280x800 zoom floor: ok");

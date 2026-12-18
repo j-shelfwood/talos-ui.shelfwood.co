@@ -49,7 +49,42 @@ const cases: [string, Node[], string][] = [
   [
     "an empty MDX comment leaves no box and the lead stays text",
     [comment(), h("p", "lead"), h("h2", "S"), h("p", "x")],
-    "docs-flow(1)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]]]",
+    "docs-flow.docs-flow--units(2)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]]]",
+  ],
+  [
+    "a run of text-only sections never splits one: a column each, up to four, so every column opens on a heading",
+    [h("h2", "A"), h("p", "x".repeat(1500)), h("h2", "B"), h("p", "b"), h("h2", "C"), h("p", "c"), h("h2", "D"), h("p", "d"), h("h2", "E"), h("p", "e")],
+    "docs-flow.docs-flow--units(4)[docs-section[h2 docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]]]",
+  ],
+  [
+    "a short lead sits beside the demo section after it",
+    [h("p", "lead"), h("h2", "S"), demo()],
+    "docs-beside.docs-beside--1[docs-flow(1)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]]] docs-beside__rest[docs-section.docs-section--wide[h2 docs-pair[docs-pair__media[div]]]]]",
+  ],
+  [
+    "a short intro inside a section sits beside the next artifact pair",
+    [h("h2", "S"), h("p", "intro"), h("p", "more"), h("h3", "A"), h("p", "a"), demo()],
+    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--1[docs-flow(1)[docs-pair[docs-pair__text[p p]]] docs-beside__rest[docs-pair[docs-pair__text[h3 p] docs-pair__media[div]]]]]",
+  ],
+  [
+    "a short text run with no artifact after it sits beside the one before it",
+    [h("h2", "S"), h("h3", "A"), h("p", "a"), demo(), h("h3", "B"), h("p", "b"), h("h3", "C"), h("p", "c")],
+    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--2.docs-beside--after[docs-beside__rest[docs-pair[docs-pair__text[h3 p] docs-pair__media[div]]] docs-flow.docs-flow--units(2)[docs-pair[docs-pair__text[h3 p]] docs-pair[docs-pair__text[h3 p]]]]]",
+  ],
+  [
+    "a long text run (three columns or more) fills the row itself and stays alone",
+    [h("p", "x".repeat(1400)), h("h2", "S"), demo()],
+    "docs-flow(3)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__media[div]]]",
+  ],
+  [
+    "no text run sits beside a states gallery or a variants matrix",
+    [h("p", "lead"), h("h2", "S"), { type: "mdxJsxFlowElement", name: "Variants", children: [] }],
+    "docs-flow(1)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__media[Variants]]]",
+  ],
+  [
+    "a section of tables and code tiles with the table sections beside it, newspaper columns sized to the run",
+    [h("h2", "A"), table(), h("h2", "B"), table(), { type: "element", tagName: "pre", properties: {}, children: [] }],
+    "docs-tiles[docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table] pre]]]]",
   ],
   [
     "short text-only sub-sections of a wide section share one flow, a column each; a heading-only text stacks over its artifact",

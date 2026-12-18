@@ -490,6 +490,9 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
     vertical-align: middle;
     text-align: left;
   }
+  /* Samples align on their top edge: a stale sample's age caption hangs
+     below it instead of lifting it above the rest of its row. */
+  .states__table td { vertical-align: top; }
   /* Every sample is at most 170px wide (ROWS), so seven state columns and the
      row labels fit a 1500px row without scrolling. Block-level instruments
      (stat, status, spark) fill their container; the cap keeps one column
@@ -579,6 +582,7 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
     color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
   }
   .states__skipped {
+    max-width: 80ch;
     margin-top: 0.75rem;
     font-size: var(--talos-text-base);
     color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));

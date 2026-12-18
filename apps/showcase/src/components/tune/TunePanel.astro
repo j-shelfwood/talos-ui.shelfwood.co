@@ -245,7 +245,16 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
     font-variant-numeric: tabular-nums;
   }
   .tune .talos-button-group, .tune .talos-chip-list { flex-wrap: wrap; }
-  .tune .talos-chip { cursor: pointer; text-transform: uppercase; }
+  /* Band chips read as the panel's other HUD controls: display face with
+     its tracking, and an unpressed label at secondary text (about 7:1 on
+     the panel), not the package's disabled tone (about 2.5:1). */
+  .tune .talos-chip {
+    cursor: pointer;
+    font-family: var(--talos-font-display);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  .tune .talos-chip[aria-pressed="false"] { color: var(--talos-text-secondary); }
   .tune__swatches { display: flex; flex-wrap: wrap; gap: var(--talos-space-2); }
   .tune__swatch {
     width: 1.5rem;

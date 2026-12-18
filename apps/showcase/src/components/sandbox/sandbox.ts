@@ -401,7 +401,26 @@ export function mountSandbox(root: HTMLElement) {
   for (const [s, v] of fromUrl) binding.write(s, v);
   binding.render();
   fitScene(scene);
+  setupCode(root);
   setupSheet(root);
+}
+
+/**
+ * The code pane's Show / Hide toggle. On a short desktop viewport the pane
+ * starts collapsed to its bar: its four rows would otherwise come out of the
+ * stage, and the scene would be scaled down to small text to fit.
+ */
+function setupCode(root: HTMLElement) {
+  const pane = root.querySelector<HTMLElement>(".sandbox__code");
+  const toggle = root.querySelector<HTMLButtonElement>("[data-sandbox-code-toggle]");
+  if (!pane || !toggle) return;
+  const set = (open: boolean) => {
+    pane.toggleAttribute("data-collapsed", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide" : "Show code";
+  };
+  set(!matchMedia("(min-width: 821px) and (max-height: 900px)").matches);
+  toggle.addEventListener("click", () => set(pane.hasAttribute("data-collapsed")));
 }
 
 /**

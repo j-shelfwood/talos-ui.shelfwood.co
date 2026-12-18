@@ -27,9 +27,10 @@ const parts: Named[] = decl.cssParts ?? [];
 const slots: Named[] = decl.slots ?? [];
 const props: Named[] = cssProperties ? decl.cssProperties ?? [] : [];
 const contractHref = "/docs/instruments/contract/";
+const groups = [members, events, slots, parts, props].filter((g) => g.length).length;
 ---
 
-<div class="element-api">
+<div class="element-api" style={`--api-cols: ${Math.max(1, Math.min(3, groups))}`}>
   {showAttributes && (<section class="element-api__group element-api__group--wide">
   <h2 id="attributes">Attributes</h2>
   <p>
