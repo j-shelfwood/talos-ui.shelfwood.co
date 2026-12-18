@@ -169,30 +169,49 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         .ambient-overlay { --talos-crosshair: transparent; }
       }
 
-      /* --- Section grid (rehype-docs-sections.mjs) ------------------------ */
-      /* No centred text column: text-only sections tile across the row at a
-         readable width, a section with demos, code or tables spans the row,
-         and inside it each run of text sits beside the artifacts it explains
-         once the section is wide enough. Narrower, everything stacks in
-         source order. Long text flows into columns rather than one wide line. */
+      /* --- Section layout (rehype-docs-sections.mjs) ---------------------- */
+      /* No centred text column. Text-only sections, and the text-only runs
+         inside a wide section, flow into reading-width columns across the
+         row (.docs-flow), so a short section fills a column instead of
+         leaving a hole and a long one continues in the next column. A
+         section with demos, code or tables spans the row; inside it each
+         run of text sits beside the artifact it explains once the section
+         is wide enough, its column capped at a reading measure. Narrower,
+         everything stacks in source order. */
       .docs-prose {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-        gap: 3.5rem var(--site-gutter);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3.5rem;
         align-items: start;
       }
-      .docs-prose > :not(.docs-section),
-      .docs-section--wide,
-      .docs-section--lead { grid-column: 1 / -1; }
       .docs-section {
         container-type: inline-size;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
         align-content: start;
         min-width: 0;
       }
+      .docs-section > *,
+      .docs-section--reference > * { min-width: 0; }
+      .docs-flow {
+        columns: 24rem var(--flow-cols, 4);
+        column-gap: var(--site-gutter);
+      }
+      .docs-flow > * {
+        display: block;
+        margin-bottom: 2.5rem;
+      }
+      .docs-flow > :last-child { margin-bottom: 0; }
+      .docs-flow .docs-pair__text { columns: auto; }
+      .docs-flow :is(h2, h3, h4) { break-after: avoid; }
+      .docs-flow > .docs-section > * + * { margin-top: 1.15rem; }
+      /* Paragraphs may continue in the next column, so two paragraphs fill
+         three columns instead of leaving the third empty. */
+      .docs-flow .docs-pair__text > :is(p, li, blockquote, dl) { break-inside: auto; orphans: 3; widows: 3; }
       .docs-pair {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.25rem var(--site-gutter);
         align-items: start;
         min-width: 0;
@@ -206,17 +225,38 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
       .docs-pair__text > :is(h3, h4) { column-span: all; break-after: avoid; }
       .docs-pair__text > :is(p, li, blockquote, dl) { break-inside: avoid; }
       .docs-pair__text > * + *,
-      .docs-pair__media > * + *,
-      .docs-section--reference > * + * { margin-top: 1.15rem; }
+      .docs-pair__media > * + * { margin-top: 1.15rem; }
       .docs-pair__text > :first-child,
       .docs-pair__media > :first-child { margin-top: 0; }
-      .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 1rem; }
-      @container (min-width: 64rem) {
+      .docs-section > .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 1rem; }
+      @container (min-width: 46rem) {
         .docs-pair:has(> .docs-pair__text + .docs-pair__media) {
-          grid-template-columns: minmax(22rem, 0.4fr) minmax(0, 1fr);
+          grid-template-columns: minmax(17rem, min(38%, 44rem)) minmax(0, 1fr);
         }
         .docs-pair:has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
       }
+      /* Every prose line keeps a reading measure, whatever box it lands in. */
+      .docs-prose :is(p, ul, ol, dl, blockquote):not(.not-content *) { max-width: 80ch; }
+      /* A demo block's own outer margin would add to the section gap. */
+      .docs-prose :is(.docs-pair__media, .docs-section) > :is(.variants, .states) { margin: 0; }
+      /* Scroll boxes hold instruments whose shadow roots carry absolutely
+         positioned parts (a seat map's live region); without a positioned
+         box their containing block is outside the clip and widens the page. */
+      .docs-prose :is(.variants__scroll, .states__scroll, .docs-table-scroll) { position: relative; }
+
+      /* --- Reference tail (ComponentReference + ElementApi) --------------- */
+      /* The Settings table spans the row; the element API's groups
+         (properties, events, slots, parts) tile beside each other. */
+      .docs-section--reference > * + * { margin-top: 0; }
+      .element-api {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+        gap: 2rem var(--site-gutter);
+        align-items: start;
+      }
+      .element-api__group { min-width: 0; }
+      .element-api__group > * + * { margin-top: 1rem; }
+      .element-api__group--wide { grid-column: 1 / -1; }
       .docs-prose p:not(.not-content *),
       .docs-prose li:not(.not-content *) {
         font-family: var(--talos-font-body, var(--talos-font-display));
@@ -349,8 +389,12 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         10%, 90% { --docs-fade-start: 2rem; --docs-fade-end: 2rem; }
         100% { --docs-fade-start: 2rem; --docs-fade-end: 0px; }
       }
+      /* A table is as wide as its content needs (at least a readable row),
+         not the full row: on a wide screen a three-column token table would
+         otherwise set its name and role a thousand pixels apart. */
       .docs-prose table:not(.not-content *) {
-        width: 100%;
+        width: auto;
+        min-width: min(100%, 40rem);
         border-collapse: collapse;
         font-size: var(--talos-text-base);
       }
