@@ -40,6 +40,10 @@ export interface Card {
   markup?: string;
   /** Docs page id the category module names for it, when no page is named after it. */
   docs?: string;
+  /** Spans two grid columns (`CardEntry.wide`). */
+  wide: boolean;
+  /** Width the scene lays out at (`CardEntry.sceneWidth`). */
+  sceneWidth?: string;
 }
 
 type Declaration = { tagName?: string; summary?: string; description?: string };
@@ -110,6 +114,8 @@ export function buildCatalog(): { cards: Card[]; picks: Card[]; categories: Cate
       scene: scenario.scene,
       markup: scenario.scene ? undefined : entry.scene,
       docs: entry.docs,
+      wide: entry.wide ?? false,
+      sceneWidth: entry.sceneWidth,
     };
   });
   const order = new Map(cats.map((c, i) => [c.key, i]));

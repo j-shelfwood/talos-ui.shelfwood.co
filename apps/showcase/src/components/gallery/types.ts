@@ -16,6 +16,13 @@ export interface CardEntry {
   purpose?: string;
   /** Docs page id (`utilities`, `nav/stepper`), where no page is named after the card or mentions it. */
   docs?: string;
+  /** The scene needs more than one column's width: the card spans two grid columns where there are two. */
+  wide?: boolean;
+  /**
+   * Width the scene lays out at, as a CSS length, where a narrower card would
+   * squeeze it (a timeline beside its labels); gallery.ts scales it down to fit.
+   */
+  sceneWidth?: string;
 }
 
 export interface Category {

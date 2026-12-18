@@ -1,32 +1,85 @@
 ---
+/**
+ * The not-found page. On a wide screen it splits the viewport: the lost
+ * signal (a giant 404 and the headline) on the left, the explanation and the
+ * ways back in a panel on the right. Narrow screens stack the two.
+ */
 import Landing from "../layouts/Landing.astro";
 import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
 ---
 
 <Landing title="Signal lost">
-  <div class="talos-stack" style="min-height:62vh;justify-content:center;align-items:flex-start;gap:1.5rem">
-    <span class="talos-eyebrow">// ERR — 404 · NO SIGNAL</span>
+  <div class="lost">
+    <div class="lost__signal">
+      <span class="talos-eyebrow">// ERR — 404 · NO SIGNAL</span>
+      <span class="lost__code" aria-hidden="true">404</span>
+      <h1 class="lost__title">SIGNAL LOST</h1>
+    </div>
 
     <GlassPanel>
-      <div class="talos-stack" style="gap:1rem;padding:.5rem">
-        <h1 style="font-size:calc(clamp(2.5rem,6vw,4.5rem) * var(--talos-type-scale));line-height:1;letter-spacing:.01em">
-          SIGNAL LOST
-        </h1>
-        <p class="talos-muted" style="max-width:52ch">
+      <div class="talos-stack lost__body">
+        <p class="talos-muted lost__text">
           The instrument you requested isn't reporting on this channel. The route
           either never existed or has been re-zoned.
         </p>
-        <div class="talos-row" style="gap:1rem;flex-wrap:wrap;margin-top:.5rem">
+        <div class="talos-row lost__actions">
           <a class="talos-button" href="/">Return to console</a>
           <a class="talos-button talos-button--ghost" href="/docs/getting-started/">Read the docs</a>
           <a class="talos-button talos-button--ghost" href="/showcase/">See components</a>
         </div>
+        <div class="talos-status" aria-hidden="true">
+          <span class="talos-status__item talos-status__item--offline">Route offline</span>
+          <span class="talos-status__item talos-status__item--online">Core nominal</span>
+        </div>
       </div>
     </GlassPanel>
-
-    <div class="talos-status" aria-hidden="true">
-      <span class="talos-status__item talos-status__item--offline">Route offline</span>
-      <span class="talos-status__item talos-status__item--online">Core nominal</span>
-    </div>
   </div>
 </Landing>
+
+<style>
+  .lost {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 5rem);
+    align-items: center;
+    min-height: calc(100vh - var(--site-nav-h, 5.5rem) - 8rem);
+  }
+  .lost__signal {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .lost__code {
+    font-size: calc(clamp(6rem, 24vw, 30rem) * var(--talos-type-scale, 1));
+    font-weight: 300;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--talos-accent-hsl) / 0.55);
+    font-variant-numeric: tabular-nums;
+  }
+  .lost__title {
+    margin: 0;
+    font-size: calc(clamp(2.5rem, 6vw, 8rem) * var(--talos-type-scale, 1));
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .lost__body {
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+  .lost__text {
+    max-width: 52ch;
+    margin: 0;
+    font-size: calc(clamp(1rem, 1.2vw, 1.25rem) * var(--talos-type-scale, 1));
+    line-height: 1.6;
+  }
+  .lost__actions {
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  @media (min-width: 1100px) {
+    .lost {
+      grid-template-columns: minmax(0, 1.4fr) minmax(24rem, 1fr);
+    }
+  }
+</style>

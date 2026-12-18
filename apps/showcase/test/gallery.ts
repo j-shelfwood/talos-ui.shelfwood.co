@@ -132,8 +132,12 @@ const ids = await page.evaluate(() => {
   return [...seen].filter(([, n]) => n > 1).map(([id]) => id);
 });
 assert.deepEqual(ids, [], "no scene id repeats once Picks and their category copies are mounted");
-const order = await page.locator('[data-gallery-section="instruments"] [data-gcard]').evaluateAll((cs) => cs.slice(0, 6).map((c) => c.getBoundingClientRect().top));
-assert.ok(order[1] <= order[0] + 1 && order[2] <= order[0] + 1, "the first row reads left to right in DOM order");
+const firstRow = await page.locator('[data-gallery-section="instruments"] .gallery__grid').evaluate((grid) => {
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+  const tops = [...grid.querySelectorAll("[data-gcard]")].slice(0, cols).map((c) => c.getBoundingClientRect().top);
+  return { cols, tops };
+});
+assert.ok(firstRow.cols >= 2 && firstRow.tops.every((t) => t <= firstRow.tops[0] + 1), `the first row reads left to right in DOM order (${JSON.stringify(firstRow)})`);
 
 // --- a tab filters to its count; search narrows --------------------------------
 const tab = page.locator('[data-gallery-tab="charts"]');

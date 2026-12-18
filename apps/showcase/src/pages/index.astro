@@ -56,6 +56,9 @@ const description =
         transform: translate(-50%, -50%); transform-style: preserve-3d;
         will-change: transform, opacity; }
       .scene[data-hidden="1"] { visibility: hidden; }
+      /* fitScenes() caps a scene's height to the frame between the HUD bars; one
+         still taller than that scrolls in place. */
+      .scene--scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--talos-edge-default) transparent; }
       /* Accent ghost on fast scroll — a faint accent-tinted drop-shadow offset,
          our monochrome restyle of the reference's red/cyan RGB-split. Magnitude
          is driven by --ghost (px, set by the camera loop from velocity); at rest
@@ -76,7 +79,13 @@ const description =
       .hud-top { top: 20px; } .hud-bottom { bottom: 20px; }
       .hud-top nav a, .hud-bottom a { color: var(--talos-muted-foreground); text-decoration: none; margin-left: 1.25rem; transition: color .18s; }
       .hud-top nav a:hover, .hud-top nav a:focus-visible { color: var(--talos-foreground); }
-      :where(a, button, summary, input, [tabindex]):focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: var(--talos-focus-ring-offset); }
+      /* Keyboard focus draws the talos ring on plain links and controls. The
+         rule sits in the `base` layer, under the package's `components.talos`,
+         so an element the package styles keeps its own focus treatment: a
+         chamfered button's clip-path would cut an outside outline off. */
+      @layer base {
+        :where(a, button, summary, [tabindex]):focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: var(--talos-focus-ring-offset); }
+      }
       /* Opaque bands behind the top and bottom bars: a scene taller than the
          viewport (phones) slides under the bars instead of through the text. */
       .hud::before, .hud::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 56px; pointer-events: none; }
@@ -162,7 +171,7 @@ const description =
       .strip-cell .sv small { font-size:calc(.5rem * var(--talos-type-scale)); color: var(--talos-text-tertiary); }
 
       .console-wall {
-        display: grid; grid-template-columns: repeat(4, 1fr);
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0; margin-top: 1rem;
         border: 1px solid var(--talos-edge-subtle);
       }
@@ -303,6 +312,7 @@ const description =
       .rcon-foot-note { margin-left:auto; text-transform:none; letter-spacing:.02em; color: var(--talos-text-tertiary); }
 
       .dotmx { display:inline-flex; }
+      .metric .mr > .dotmx { margin-right:auto; }
 
       @media (max-width: 860px) {
         .rcon-body { grid-template-columns:1fr; }
@@ -354,7 +364,12 @@ const description =
       .console-dials .dtag { font-size:calc(.5rem * var(--talos-type-scale)); letter-spacing:.16em; text-transform:uppercase;
         color: var(--talos-text-tertiary); }
       .core-panel { width: 200px; }
-      @media (max-width: 980px) { .console-wall { grid-template-columns: repeat(2,1fr); }
+      /* A wall block's row holds label, bar, value and range from ~1100px of
+         scene; narrower, the range column goes (the bar still shows the level),
+         and below ~760px the wall takes two blocks a row. */
+      .scene { container-type: inline-size; }
+      @container (max-width: 1100px) { .console-wall .metric .mx { display: none; } }
+      @container (max-width: 760px) { .console-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .wall-block:nth-child(4n){border-right:1px solid var(--talos-edge-subtle);}
         .wall-block:nth-child(2n){border-right:0;} }
 
@@ -519,7 +534,7 @@ const description =
         <section class="scene" data-scene>
           <span class="scene-title">03 — Composed into a console</span>
           <p class="lede" style="margin:.5rem 0 0;max-width:58ch">The same instruments compose into a real cockpit — a non-document, zoned, fixed-viewport shell. Rail, instrument cells, telemetry aside, status bar. One reactor, one screen.</p>
-          <div class="talos-console" style="margin-top:1.25rem;min-height:38vh;border:1px solid var(--talos-edge-default)">
+          <div class="talos-console" style="margin-top:1.25rem;border:1px solid var(--talos-edge-default)">
             <header class="console-rail">
               <span class="console-rail__brand"><talos-led state="ok" live size="7"></talos-led>CORE://TALOS-1</span>
               <nav class="console-rail__meta" aria-label="Console sections">
@@ -810,6 +825,49 @@ const description =
       const roScroll = $id("ro-scroll"), roZ = $id("ro-z"), roVel = $id("ro-vel");
       const roSect = $id("ro-sect"), roSig = $id("ro-sig");
       const rulerMarker = $id("ruler-marker"), rulerPct = $id("ruler-pct");
+
+      /**
+       * Fits every scene into the frame between the HUD bars. A scene lays out
+       * at most SCENE_W wide and is zoomed to fill a wider screen, so a 2560px
+       * display gets the same composition larger rather than stretched strips;
+       * its height caps the zoom so it never runs under the bars. On a narrow
+       * screen (no zoom), or where the zoom would drop below FIT_MIN, a scene
+       * taller than the frame scrolls inside it instead, with Lenis leaving
+       * the wheel to that scroll.
+       */
+      const SCENE_W = 1240, HUD_BAND = 56, FIT_PAD = 40, FIT_MIN = 0.75;
+      function fitScenes() {
+        const vw = window.innerWidth;
+        const frameH = window.innerHeight - 2 * (HUD_BAND + FIT_PAD);
+        scenes[0].style.width = "";
+        scenes[0].style.zoom = "1";
+        const room = scenes[0].offsetWidth;
+        const width = Math.min(room, SCENE_W);
+        for (const s of scenes) {
+          s.style.zoom = "1";
+          s.style.width = `${width}px`;
+          s.style.maxHeight = "";
+          const natural = s.offsetHeight;
+          let k = vw > 860 ? Math.min(room / width, frameH / natural) : 1;
+          k = Math.max(k, vw > 860 ? FIT_MIN : 1);
+          const scrolls = natural * k > frameH + 1;
+          s.style.zoom = String(k);
+          s.style.maxHeight = scrolls ? `${frameH / k}px` : "";
+          s.classList.toggle("scene--scroll", scrolls);
+          s.toggleAttribute("data-lenis-prevent", scrolls);
+        }
+      }
+      let fitQueued = false;
+      const queueFit = () => {
+        if (fitQueued) return;
+        fitQueued = true;
+        requestAnimationFrame(() => { fitQueued = false; fitScenes(); });
+      };
+      fitScenes();
+      window.addEventListener("resize", queueFit);
+      document.fonts?.ready.then(queueFit);
+      const sceneSizes = new ResizeObserver(queueFit);
+      scenes.forEach((s) => sceneSizes.observe(s));
 
       const GAP = 900; // px of Z between scenes
       proxy.style.height = `${N * 100}vh`;
