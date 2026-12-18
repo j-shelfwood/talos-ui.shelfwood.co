@@ -79,7 +79,13 @@ const description =
       .hud-top { top: 20px; } .hud-bottom { bottom: 20px; }
       .hud-top nav a, .hud-bottom a { color: var(--talos-muted-foreground); text-decoration: none; margin-left: 1.25rem; transition: color .18s; }
       .hud-top nav a:hover, .hud-top nav a:focus-visible { color: var(--talos-foreground); }
-      :where(a, button, summary, input, [tabindex]):focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: var(--talos-focus-ring-offset); }
+      /* Keyboard focus draws the talos ring on plain links and controls. The
+         rule sits in the `base` layer, under the package's `components.talos`,
+         so an element the package styles keeps its own focus treatment: a
+         chamfered button's clip-path would cut an outside outline off. */
+      @layer base {
+        :where(a, button, summary, [tabindex]):focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: var(--talos-focus-ring-offset); }
+      }
       /* Opaque bands behind the top and bottom bars: a scene taller than the
          viewport (phones) slides under the bars instead of through the text. */
       .hud::before, .hud::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 56px; pointer-events: none; }
