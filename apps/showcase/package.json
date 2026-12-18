@@ -16,7 +16,8 @@
     "test:marketing": "bun test/marketing.ts",
     "test:feedback-data-nav": "bun test/feedback-data-nav.ts",
     "test:pages": "bun test/workbench-pages.ts",
-    "test:docs-sections": "bun test/docs-sections.ts"
+    "test:docs-sections": "bun test/docs-sections.ts",
+    "test:docs-dial": "bun test/docs-dial.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "4.3.3",
