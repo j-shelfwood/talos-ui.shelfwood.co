@@ -151,13 +151,27 @@ const families = cards.length - elements;
     background: var(--talos-background);
     border-bottom: 1px solid var(--talos-edge-subtle);
   }
+  /* Scrolled, the nav collapses to a chip and the strip above the stuck bar
+     would show cards sliding through; the bar paints the page under it. */
+  .gallery__bar[data-stuck]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: var(--site-nav-h, 4.5rem);
+    background: var(--talos-background);
+  }
   /* Sixteen tabs: a tighter gap fits the row from about 1900px; a row
-     longer than the bar scrolls, and its thin scrollbar says so. */
+     longer than the bar scrolls, its thin scrollbar says so, and its right
+     edge fades while tabs lie past it. */
   .gallery__tabs {
     gap: var(--talos-space-3);
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--talos-edge-strong, var(--talos-edge-default)) transparent;
+  }
+  .gallery__tabs[data-more] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent);
   }
   .gallery__tabs .talos-tab {
     white-space: nowrap;

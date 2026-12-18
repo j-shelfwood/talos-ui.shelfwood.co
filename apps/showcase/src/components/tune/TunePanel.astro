@@ -105,7 +105,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
       </div>
     </div>
 
-    <div class="tune__row" role="group" aria-label="Band">
+    <div class="tune__row tune__row--band" role="group" aria-label="Band">
       <span class="talos-label tune__k">Band</span>
       <div class="talos-chip-list">
         {BANDS.map((b) => (
@@ -289,11 +289,11 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
     padding: var(--talos-space-2) var(--talos-space-3);
   }
   .tune--bar .tune__row { grid-template-columns: 4rem minmax(0, 1fr) auto; }
-  .tune--bar .tune__row--presets, .tune--bar .tune__row--data { grid-column: span 2; }
+  .tune--bar .tune__row--presets, .tune--bar .tune__row--data, .tune--bar .tune__row--band { grid-column: span 2; }
   .tune--bar .tune__export, .tune--bar .tune__actions { grid-column: 1 / -1; }
 
   @media (max-width: 560px) {
-    .tune--bar .tune__row--presets, .tune--bar .tune__row--data { grid-column: auto; }
+    .tune--bar .tune__row--presets, .tune--bar .tune__row--data, .tune--bar .tune__row--band { grid-column: auto; }
     .tune__row, .tune--bar .tune__row { grid-template-columns: 4.5rem minmax(0, 1fr) auto; }
   }
 </style>

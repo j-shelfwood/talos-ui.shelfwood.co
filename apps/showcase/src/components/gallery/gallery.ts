@@ -34,6 +34,12 @@ const paused = () => getTune().motion === "off";
 /** Tallest a scene may stand in a card, in CSS pixels. */
 const MAX_SCENE_HEIGHT = 420;
 
+/**
+ * Milliseconds between live ticks. A page of many moving cards ticks calmer
+ * than one docs demo, so a readout's 420 ms decode settles most of the time.
+ */
+const LIVE_PERIOD = 2600;
+
 /** Height of one masonry row, in CSS pixels; a card spans as many as it needs. */
 const ROW = 4;
 
@@ -85,7 +91,7 @@ function prefixIds(scene: DocumentFragment, prefix: string) {
 function setFeed(card: HTMLElement, on: boolean) {
   const m = mounted.get(card);
   if (!m) return;
-  if (on && !m.stop) m.stop = driveLive(card.querySelector<HTMLElement>("[data-gcard-scene]")!);
+  if (on && !m.stop) m.stop = driveLive(card.querySelector<HTMLElement>("[data-gcard-scene]")!, LIVE_PERIOD);
   if (!on && m.stop) {
     m.stop();
     m.stop = null;
@@ -134,6 +140,23 @@ function filter(root: HTMLElement, view: string, query: string): number {
     shown += here;
   }
   return shown;
+}
+
+/**
+ * Marks the bar `data-stuck` while it sits at its sticky offset, so it can
+ * cover the strip the collapsed nav chip leaves above it, and the tab row
+ * `data-more` while tabs lie past its right edge, so the row fades there.
+ */
+function trackBar(bar: HTMLElement, tabs: HTMLElement) {
+  const update = () => {
+    const offset = parseFloat(getComputedStyle(bar).top);
+    bar.toggleAttribute("data-stuck", window.scrollY > 0 && bar.getBoundingClientRect().top <= offset + 0.5);
+    tabs.toggleAttribute("data-more", tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  tabs.addEventListener("scroll", update, { passive: true });
+  update();
 }
 
 export function mountGallery(root: HTMLElement) {
@@ -186,6 +209,7 @@ export function mountGallery(root: HTMLElement) {
     }
   });
   refilter();
+  trackBar(root.querySelector<HTMLElement>(".gallery__bar")!, root.querySelector<HTMLElement>(".gallery__tabs")!);
 
   root.querySelector("[data-gallery-reset]")!.addEventListener("click", () => {
     for (const [card, m] of mounted) {

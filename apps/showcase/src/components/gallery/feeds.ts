@@ -70,6 +70,8 @@ export const FEEDS: Record<string, Feed> = {
     ];
   },
   "talos-journey": (el) => (el.stages = RELEASE_STAGES),
+  /** The live walk lands on 73 one tick and 73.8 the next; a card reads whole numbers. */
+  "talos-readout": (el) => el.hasAttribute("precision") || el.setAttribute("precision", "0"),
 };
 
 /** Applies the feeds to every element under `root` that has one. */

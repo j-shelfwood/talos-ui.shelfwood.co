@@ -10,7 +10,10 @@
  * repeat their component hold it once (a radio as one group of two), and the
  * masonry keeps natural card heights. A category
  * tab shows exactly its count, search narrows the cards, Reset mounts a
- * changed scene afresh, and Pause sets the package's motion switch.
+ * changed scene afresh, and Pause sets the package's motion switch. Scrolled
+ * at 1280 and 1920 px, no card shows between the collapsed nav and the stuck
+ * bar; the spacecraft card's readouts hold one precision and sit mid-decode
+ * under a quarter of the time.
  * Screenshots at 375, 768 and 1440 px go to SHOTS when set.
  *
  * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4882 bun test/gallery.ts
@@ -175,6 +178,56 @@ assert.equal(await motion(), "off", `Pause turns motion off (was ${before})`);
 assert.equal(await page.locator("[data-gallery-pause]").getAttribute("aria-pressed"), "true");
 await page.locator("[data-gallery-pause]").click();
 assert.notEqual(await motion(), "off", "Play turns it back on");
+
+// --- the stuck bar covers the strip the collapsed nav leaves above it ------------
+for (const width of [1280, 1920]) {
+  const p = await open(width);
+  const title = () => p.evaluate(() => {
+    const t = document.querySelector(".gallery__title")!.getBoundingClientRect();
+    return document.elementFromPoint(t.left + 4, t.top + t.height / 2)?.closest(".gallery__title") != null;
+  });
+  assert.ok(await title(), `${width}px: at rest the page title is not covered`);
+  await p.evaluate(() => window.scrollTo(0, 1500));
+  await p.waitForTimeout(700);
+  const strip = await p.evaluate(() => {
+    const top = document.querySelector(".gallery__bar")!.getBoundingClientRect().top;
+    const hits: string[] = [];
+    for (let y = 1; y < top; y += 4)
+      for (let x = 2; x < innerWidth; x += 24)
+        if (document.elementFromPoint(x, y)?.closest("[data-gcard]")) hits.push(`${x},${y}`);
+    return { top, compact: document.querySelector(".talos-navbar")?.getAttribute("data-compact"), hits };
+  });
+  assert.equal(strip.compact, "true", `${width}px: the nav collapsed on scroll`);
+  assert.deepEqual(strip.hits.slice(0, 5), [], `${width}px: no card shows above the stuck bar (top ${strip.top}px, ${strip.hits.length} card points)`);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.waitForTimeout(300);
+  assert.ok(await title(), `${width}px: back at rest the page title is not covered`);
+  await p.close();
+}
+
+// --- the spacecraft card reads at one precision, settled most of the time --------
+{
+  const p = await open(1280);
+  const card = p.locator('[data-gcard][data-id="talos-spacecraft"]').first();
+  await card.scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => document.querySelector('[data-gcard][data-id="talos-spacecraft"][data-mounted] talos-readout'));
+  const texts = () => card.locator("talos-readout").evaluateAll((rs) => rs.map((r) => r.shadowRoot!.querySelector(".out")!.firstChild?.textContent ?? ""));
+  const settled: string[] = [];
+  let polls = 0, scrambled = 0;
+  while (settled.length < 15 && polls < 400) {
+    const t = await texts();
+    polls++;
+    if (t.every((s) => /^-?[\d.,]+$/.test(s))) {
+      if (polls % 10 === 0) settled.push(...t);
+    } else scrambled++;
+    await p.waitForTimeout(100);
+  }
+  assert.equal(settled.length, 15, `5 settled samples of the 3 readouts within ${polls} polls`);
+  const decimals = new Set(settled.map((s) => s.split(".")[1]?.length ?? 0));
+  assert.equal(decimals.size, 1, `spacecraft readouts hold one precision across 5 samples (${settled.join(" ")})`);
+  assert.ok(scrambled / polls < 0.25, `spacecraft readouts are mid-scramble ${scrambled} of ${polls} polls`);
+  await p.close();
+}
 
 // --- screenshots ----------------------------------------------------------------
 if (SHOTS) {

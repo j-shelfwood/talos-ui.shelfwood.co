@@ -310,7 +310,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
                 <span class="ve-focus__name" id="e-fname">SELECT A SUBSYSTEM</span>
                 <span class="ve-focus__band" id="e-fband">—</span>
               </div>
-              <p class="ve-focus__role" id="e-frole">Click a part on the model to lock its live telemetry here.</p>
+              <p class="ve-focus__role" id="e-frole">Pick a part on the model or in the list below to lock its live telemetry here.</p>
               <div class="ve-focus__metric">
                 <span class="ve-focus__val num" id="e-fval">—</span>
                 <span class="ve-focus__unit" id="e-funit"></span>
@@ -319,13 +319,13 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
             </div>
             <span class="con-k" style="margin-top:1.25rem">All subsystems</span>
             <div class="con-detail" id="e-parts">
-              <div class="con-detail__row" data-part="bus"><span>Bus</span><span class="con-detail__v" id="e-bus">—</span></div>
-              <div class="con-detail__row" data-part="gpu"><span>GPU / compute</span><span class="con-detail__v" id="e-gpu">—</span></div>
-              <div class="con-detail__row" data-part="solarL"><span>Solar wing L</span><span class="con-detail__v" id="e-solarL">—</span></div>
-              <div class="con-detail__row" data-part="solarR"><span>Solar wing R</span><span class="con-detail__v" id="e-solarR">—</span></div>
-              <div class="con-detail__row" data-part="radL"><span>Radiator L</span><span class="con-detail__v" id="e-radL">—</span></div>
-              <div class="con-detail__row" data-part="radR"><span>Radiator R</span><span class="con-detail__v" id="e-radR">—</span></div>
-              <div class="con-detail__row" data-part="antenna"><span>Downlink antenna</span><span class="con-detail__v" id="e-antenna">—</span></div>
+              <button type="button" class="con-detail__row" data-part="bus" aria-pressed="false"><span>Bus</span><span class="con-detail__v" id="e-bus">—</span></button>
+              <button type="button" class="con-detail__row" data-part="gpu" aria-pressed="false"><span>GPU / compute</span><span class="con-detail__v" id="e-gpu">—</span></button>
+              <button type="button" class="con-detail__row" data-part="solarL" aria-pressed="false"><span>Solar wing L</span><span class="con-detail__v" id="e-solarL">—</span></button>
+              <button type="button" class="con-detail__row" data-part="solarR" aria-pressed="false"><span>Solar wing R</span><span class="con-detail__v" id="e-solarR">—</span></button>
+              <button type="button" class="con-detail__row" data-part="radL" aria-pressed="false"><span>Radiator L</span><span class="con-detail__v" id="e-radL">—</span></button>
+              <button type="button" class="con-detail__row" data-part="radR" aria-pressed="false"><span>Radiator R</span><span class="con-detail__v" id="e-radR">—</span></button>
+              <button type="button" class="con-detail__row" data-part="antenna" aria-pressed="false"><span>Downlink antenna</span><span class="con-detail__v" id="e-antenna">—</span></button>
             </div>
             <div class="ve-legend">
               <span class="con-k">Band · colour is the state</span>
@@ -419,10 +419,10 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
     .spine-crumb a:hover { color: var(--talos-foreground); }
     .spine-crumb .sep { color: var(--talos-muted-foreground); opacity: 0.5; }
     .spine-crumb b { color: var(--sel-accent); font-weight: 500; font-variant-numeric: tabular-nums; }
-    .spine-lens { font-family: var(--talos-font-display); font-size: calc(0.56rem * var(--talos-type-scale)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--talos-muted-foreground); }
+    .spine-lens { font-family: var(--talos-font-display); font-size: calc(0.7rem * var(--talos-type-scale)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--talos-muted-foreground); }
     .spine-lens b { color: var(--talos-foreground); font-weight: 500; }
     .spine-spacer { flex: 1 1 auto; }
-    .spine-status { display: inline-flex; align-items: center; gap: 1rem; font-family: var(--talos-font-display); font-size: calc(0.58rem * var(--talos-type-scale)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--talos-muted-foreground); }
+    .spine-status { display: inline-flex; align-items: center; gap: 1rem; font-family: var(--talos-font-display); font-size: calc(0.7rem * var(--talos-type-scale)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--talos-muted-foreground); }
     .spine-status b { color: var(--talos-foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
     /* Rail + spine share the row up to 1100px: the temp/batt cluster yields
        first so the spine (and the GROUND STATION rollup) fits the column. */
@@ -505,7 +505,14 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       background: radial-gradient(ellipse at 50% 40%, hsl(0 0% 6%) 0%, hsl(0 0% 0%) 70%);
     }
     .ve-side { display: flex; flex-direction: column; gap: 0.5rem; }
-    .ve-side .con-detail__row[data-part] { transition: color 120ms ease; }
+    .ve-side button.con-detail__row {
+      width: 100%; margin: 0; background: none; border: 0; border-bottom: 1px solid hsl(0 0% 100% / 0.06);
+      font-weight: inherit; text-align: left; cursor: pointer; transition: color 120ms ease;
+    }
+    .ve-side button.con-detail__row:hover,
+    .ve-side button.con-detail__row[aria-pressed="true"] { color: var(--talos-foreground); }
+    .ve-side button.con-detail__row[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--talos-foreground); padding-left: 0.5rem; }
+    .ve-side button.con-detail__row:focus-visible { outline-offset: -2px; }
     .ve-legend { margin-top: 1.5rem; border-top: 1px solid var(--talos-glass-border, hsl(0 0% 100% / 0.12)); padding-top: 1rem; }
     .ve-legend__row {
       display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem;
@@ -690,15 +697,26 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       antenna: { role: "Downlink antenna. Ground/ISL contact — band is link quality.", unit: "%", max: 100, pick: (i) => linkArr[i] * 100, band: (i) => (linkArr[i] <= 0.3 ? 2 : linkArr[i] <= 0.5 ? 1 : 0) },
     };
     let focusedPart: string | null = null;
+    const partButtons = [...document.querySelectorAll<HTMLButtonElement>("#e-parts [data-part]")];
     // Selecting a subsystem LOCKS its live telemetry into the focus panel;
-    // clicking it again (part:null) clears the lock.
-    eCraft?.addEventListener("talos:part", (e) => {
-      const part = (e as CustomEvent).detail.part as string | null;
+    // clicking it again (part:null) clears the lock. A click on the model and
+    // a press of a subsystem button take the same path.
+    eCraft?.addEventListener("talos:part", (e) => focusPart((e as CustomEvent).detail.part as string | null));
+    for (const b of partButtons) {
+      b.addEventListener("click", () => {
+        const part = eCraft?.getAttribute("selected") === b.dataset.part ? null : b.dataset.part!;
+        if (part) eCraft?.setAttribute("selected", part);
+        else eCraft?.removeAttribute("selected");
+        focusPart(part);
+      });
+    }
+    function focusPart(part: string | null) {
       focusedPart = part;
+      for (const b of partButtons) b.setAttribute("aria-pressed", String(b.dataset.part === part));
       if (!part) {
         eFocus?.setAttribute("data-empty", "");
         txt(eFname, "SELECT A SUBSYSTEM");
-        if (eFrole) eFrole.textContent = "Click a part on the model to lock its live telemetry here.";
+        if (eFrole) eFrole.textContent = "Pick a part on the model or in the list below to lock its live telemetry here.";
         txt(eFval, "—"); txt(eFband, "—"); if (eFunit) eFunit.textContent = "";
         if (eFocus) (eFocus as HTMLElement).style.removeProperty("--_fc");
         return;
@@ -709,7 +727,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       if (eFrole) eFrole.textContent = t?.role ?? "";
       if (eFunit) eFunit.textContent = t?.unit ?? "";
       if (eFmeter && t) eFmeter.setAttribute("max", String(t.max));
-    });
+    }
 
     // ── Selection wiring: fleet matrix → plane; plane ring → sat. ─────────────
     function setSelection(plane: number, slot: number) {
