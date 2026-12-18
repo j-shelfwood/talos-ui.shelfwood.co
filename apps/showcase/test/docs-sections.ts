@@ -15,6 +15,7 @@ const table = (): Node => ({ type: "element", tagName: "div", properties: { clas
 const style = (): Node => ({ type: "mdxJsxFlowElement", name: "style", children: [] });
 const gallery = (): Node => ({ type: "mdxJsxFlowElement", name: "StatesGallery", children: [] });
 const comment = (): Node => ({ type: "mdxFlowExpression", value: "/* note */" });
+const pre = (): Node => ({ type: "element", tagName: "pre", properties: {}, children: [] });
 
 /** Runs the plugin and prints the tree as `class[children]`, text as its value. */
 function shape(children: Node[]): string {
@@ -83,7 +84,7 @@ const cases: [string, Node[], string][] = [
   ],
   [
     "a section of tables and code tiles with the table sections beside it, newspaper columns sized to the run",
-    [h("h2", "A"), table(), h("h2", "B"), table(), { type: "element", tagName: "pre", properties: {}, children: [] }],
+    [h("h2", "A"), table(), h("h2", "B"), table(), pre()],
     "docs-tiles[docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table] pre]]]]",
   ],
   [
@@ -105,6 +106,16 @@ const cases: [string, Node[], string][] = [
     "consecutive table-only sections tile; a demo section breaks the run",
     [h("h2", "A"), table(), h("h2", "B"), h("p", "b"), table(), h("h2", "C"), demo()],
     "docs-tiles[docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__media[div]]]",
+  ],
+  [
+    "a long usage section of a table and code spans the row: it neither tiles nor takes a half row beside Settings",
+    [h("h2", "A"), table(), h("h2", "How"), h("p", "x".repeat(1000)), table(), pre()],
+    "docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table] pre]]]",
+  ],
+  [
+    "a table section much taller than the one beside it leaves the tile run and spans the row, no table tile any more",
+    [h("h2", "A"), table(), h("h2", "B"), h("p", "x".repeat(800)), table(), h("h2", "C"), table()],
+    "docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]]",
   ],
 ];
 
