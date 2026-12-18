@@ -8,14 +8,17 @@
  * as `div.docs-pair` > `div.docs-pair__text` + `div.docs-pair__media`. An
  * `h3` opens a pair. Text that follows an artifact explains it and joins the
  * same pair's text column, unless another artifact follows that text, which
- * the text then introduces in a pair of its own. A section holding an
+ * the text then introduces in a pair of its own. A pair whose text is only
+ * a heading, or whose artifact is a wide one (the states gallery), stacks
+ * instead of splitting the row (`docs-pair--stack`). A section holding an
  * artifact is marked `docs-section--wide` (it spans the row; its pairs sit
  * side by side when there is room), and its consecutive text-only pairs are
  * wrapped in one `div.docs-flow`. Consecutive text-only sections are wrapped
  * in a `div.docs-flow` too: DocsShell flows each into reading-width columns
  * across the row, at most as many as its text fills (`--flow-cols`).
- * Consecutive sections whose only artifacts are tables share a
- * `div.docs-tiles` grid. Empty MDX expressions (`{/* comments *\/}`) are
+ * Two or more consecutive sections whose only artifacts are tables share a
+ * `div.docs-tiles` grid; a lone one stays a wide section, its text beside
+ * its table. Empty MDX expressions (`{/* comments *\/}`) are
  * dropped. A `<style>` or `<script>` renders nothing, so it takes no part in
  * pairing: it moves to the end of its section.
  * MDX import/export nodes stay at the root, where MDX expects them.
@@ -38,12 +41,32 @@ const textLength = (n) => (n.type === "text" ? n.value.trim().length : (n.childr
 /** Characters one flow column holds before the next column is worth opening. */
 const COLUMN_CHARS = 450;
 
-/** A `div.docs-flow` capped at as many columns as its text fills (set once its children are in). */
-const capColumns = (flow) => {
-  const cols = Math.max(1, Math.min(4, Math.floor(textLength(flow) / COLUMN_CHARS)));
+/**
+ * A `div.docs-flow` capped at as many columns as its text fills (set once its
+ * children are in). Inside a wide section each sub-section (`h3` and its
+ * text) earns a column of its own, so two short ones sit side by side
+ * instead of stacking in one column beside an empty row; when they are at
+ * least as many as the columns their text fills, none splits across two
+ * (`docs-flow--units`).
+ */
+const capColumns = (flow, units = 0) => {
+  const fill = Math.floor(textLength(flow) / COLUMN_CHARS);
+  const cols = Math.max(1, Math.min(4, Math.max(units, fill)));
   flow.properties.style = `--flow-cols: ${cols}`;
+  if (units > 1 && units >= fill) flow.properties.className.push("docs-flow--units");
   return flow;
 };
+
+/** Artifacts too wide to share a row with text, whatever text sits beside them. */
+const WIDE_ARTIFACTS = new Set(["StatesGallery"]);
+const isWideArtifact = (n) => WIDE_ARTIFACTS.has(n.name);
+
+/**
+ * A pair stacks (text above, artifact across the full row) when its text is
+ * only a heading, which would hold a whole column for one line, or when its
+ * artifact is one of the wide ones.
+ */
+const stacks = (p) => p.text.every(isHeading) || p.media.some(isWideArtifact);
 
 function section(heading) {
   const s = el("section", ["docs-section"], heading ? [heading] : []);
@@ -75,7 +98,7 @@ function pairs(nodes) {
   all.forEach((run, i) => {
     if (run.kind === "heading") open();
     else if (!out.length) open();
-    else if (run.kind === "text" && media.length && all[i + 1]?.kind === "media") open();
+    else if (run.kind === "text" && media.length && (all[i + 1]?.kind === "media" || media.some(isWideArtifact))) open();
     (run.kind === "media" ? media : text).push(...run.nodes);
   });
   return out;
@@ -93,6 +116,7 @@ function fill(target, nodes) {
   let flow = null;
   for (const p of list) {
     const pair = el("div", ["docs-pair"]);
+    if (p.text.length && p.media.length && stacks(p)) pair.properties.className.push("docs-pair--stack");
     if (p.text.length) pair.children.push(el("div", ["docs-pair__text"], p.text));
     if (p.media.length) pair.children.push(el("div", ["docs-pair__media"], p.media));
     if (wide && !p.media.length) {
@@ -103,7 +127,7 @@ function fill(target, nodes) {
       target.children.push(pair);
     }
   }
-  target.children.filter((c) => hasClass(c, "docs-flow")).forEach(capColumns);
+  target.children.filter((c) => hasClass(c, "docs-flow")).forEach((f) => capColumns(f, f.children.length));
   target.children.push(...inert);
 }
 
@@ -125,7 +149,11 @@ function flowSections(sections) {
       group.children.push(s);
     }
   }
-  return out.map((s) => (hasClass(s, "docs-flow") ? capColumns(s) : s));
+  return out.flatMap((s) => {
+    if (hasClass(s, "docs-flow")) return capColumns(s);
+    if (hasClass(s, "docs-tiles") && s.children.length === 1) return s.children;
+    return s;
+  });
 }
 
 export default function rehypeDocsSections() {

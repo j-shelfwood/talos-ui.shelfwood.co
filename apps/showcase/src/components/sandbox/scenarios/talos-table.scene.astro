@@ -18,7 +18,7 @@ const runs = [
 ---
 
 <ChartWindow title="ci · api-gateway · runs" width="34rem">
-  <div class="talos-table-wrap talos-table-wrap--scroll" style="--talos-table-max-h:15rem">
+  <div class="talos-table-wrap talos-table-wrap--scroll runs">
     <table class="talos-table talos-table--sticky" data-sandbox-target>
       <thead>
         <tr>
@@ -41,3 +41,15 @@ const runs = [
     </table>
   </div>
 </ChartWindow>
+
+<style>
+  /* Short enough that the sticky head matters on a wide stage. On a phone
+     the stage is taller than wide: the box takes that height, and tighter
+     cell padding keeps all four columns in view. */
+  .runs { --talos-table-max-h: 15rem; }
+  @media (max-width: 640px) {
+    .runs { --talos-table-max-h: 22rem; }
+    .runs th,
+    .runs td { padding-inline: 0.3rem; }
+  }
+</style>
