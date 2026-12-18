@@ -39,6 +39,7 @@ SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:forms      # for
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:marketing  # marketing + Astro wrapper pages
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:pages      # actions, lists, page sandboxes
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:docs-dial  # docs dial: full height, wheel, drag, keys, phone sheet, no-script list
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:docs-variants  # input States fit at 1280, list at 430, overflow cue
 ```
 
 ## Updating the design system

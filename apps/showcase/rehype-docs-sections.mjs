@@ -97,10 +97,34 @@ function besides(list) {
   return out;
 }
 
-/** One `div.docs-beside`: the flow and the artifact block in source order, the artifact in a query container. */
+/** Characters one line of a reading column holds, to weigh text against code by height. */
+const LINE_CHARS = 75;
+const codeLines = (n) => plainText(n).split("\n").length + 2;
+
+/**
+ * Whether the flow sits beside only the pair's text, with the pair's artifact
+ * spanning the row under both, rather than beside the whole pair: when that
+ * leaves the smaller hole. A demo is taken as tall; code is weighed by its
+ * lines against the text's.
+ */
+function splits(flow, pair) {
+  const [text, media] = pair.children;
+  if (!hasClass(text, "docs-pair__text") || !media) return false;
+  if (!media.children.every(isCode)) return true;
+  const lines = (n) => textLength(n) / LINE_CHARS;
+  const code = media.children.reduce((sum, n) => sum + codeLines(n), 0);
+  return lines(flow) < lines(text) + code / 2;
+}
+
+/**
+ * One `div.docs-beside`: the flow and the artifact block in source order, the
+ * artifact in a query container. A one-column flow before a pair it
+ * `splits` is `docs-beside--split`.
+ */
 function beside(flow, block, cols, after) {
   const rest = el("div", ["docs-beside__rest"], [block]);
-  const classes = ["docs-beside", `docs-beside--${cols}`, ...(after ? ["docs-beside--after"] : [])];
+  const split = cols === 1 && !after && hasClass(block, "docs-pair") && splits(flow, block);
+  const classes = ["docs-beside", `docs-beside--${cols}`, ...(after ? ["docs-beside--after"] : []), ...(split ? ["docs-beside--split"] : [])];
   return el("div", classes, after ? [rest, flow] : [flow, rest]);
 }
 
@@ -133,7 +157,15 @@ function runs(nodes) {
   return out;
 }
 
-/** Splits one section's nodes into text/media pairs and returns them. */
+/** A paragraph ending in a colon introduces the artifact after it, so it opens that artifact's pair. */
+const introduces = (n) => n.type === "element" && n.tagName === "p" && /:\s*$/.test(plainText(n));
+const plainText = (n) => (n.type === "text" ? n.value : (n.children ?? []).map(plainText).join(""));
+
+/**
+ * Splits one section's nodes into text/media pairs and returns them. A pair
+ * whose text leads into its artifact with a colon and then explains it after
+ * the fact is marked `explains`: that lead-in must stay right above the artifact.
+ */
 function pairs(nodes) {
   const out = [];
   let text = null;
@@ -146,7 +178,13 @@ function pairs(nodes) {
     if (run.kind === "heading") open();
     else if (!out.length) open();
     else if (run.kind === "text" && media.length && (all[i + 1]?.kind === "media" || media.some(isWideArtifact))) open();
-    (run.kind === "media" ? media : text).push(...run.nodes);
+    const intro = run.kind === "text" && all[i + 1]?.kind === "media" && run.nodes.length > 1 && introduces(run.nodes.at(-1));
+    if (run.kind === "text" && media.length && text.length && introduces(text.at(-1))) out.at(-1).explains = true;
+    if (intro) {
+      text.push(...run.nodes.slice(0, -1));
+      open();
+      text.push(run.nodes.at(-1));
+    } else (run.kind === "media" ? media : text).push(...run.nodes);
   });
   return out;
 }
@@ -197,6 +235,7 @@ function fill(target, nodes) {
   for (const p of list) {
     const pair = el("div", ["docs-pair"]);
     if (p.text.length && p.media.length && stacks(p)) pair.properties.className.push("docs-pair--stack");
+    if (p.explains) pair.properties.className.push("docs-pair--explains");
     if (p.text.length) pair.children.push(el("div", ["docs-pair__text"], p.text));
     if (p.media.length) pair.children.push(el("div", ["docs-pair__media"], p.media));
     if (wide && !p.media.length) {

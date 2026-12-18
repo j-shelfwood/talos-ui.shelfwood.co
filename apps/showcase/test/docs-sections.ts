@@ -63,9 +63,9 @@ const cases: [string, Node[], string][] = [
     "docs-beside.docs-beside--1[docs-flow(1)[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]]] docs-beside__rest[docs-section.docs-section--wide[h2 docs-pair[docs-pair__media[div]]]]]",
   ],
   [
-    "a short intro inside a section sits beside the next artifact pair",
+    "a short intro inside a section sits beside the next demo pair's text, the demo under both (split)",
     [h("h2", "S"), h("p", "intro"), h("p", "more"), h("h3", "A"), h("p", "a"), demo()],
-    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--1[docs-flow(1)[docs-pair[docs-pair__text[p p]]] docs-beside__rest[docs-pair[docs-pair__text[h3 p] docs-pair__media[div]]]]]",
+    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--1.docs-beside--split[docs-flow(1)[docs-pair[docs-pair__text[p p]]] docs-beside__rest[docs-pair[docs-pair__text[h3 p] docs-pair__media[div]]]]]",
   ],
   [
     "a short text run with no artifact after it sits beside the one before it",
@@ -116,6 +116,26 @@ const cases: [string, Node[], string][] = [
     "a table section much taller than the one beside it leaves the tile run and spans the row, no table tile any more",
     [h("h2", "A"), table(), h("h2", "B"), h("p", "x".repeat(800)), table(), h("h2", "C"), table()],
     "docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]]",
+  ],
+  [
+    "an intro taller than a code pair's text and half its code sits beside the whole pair (no split)",
+    [h("h2", "S"), h("p", "x".repeat(800)), h("h3", "A"), h("p", "a"), pre()],
+    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--1[docs-flow(1)[docs-pair[docs-pair__text[p]]] docs-beside__rest[docs-pair[docs-pair__text[h3 p] docs-pair__media[pre]]]]]",
+  ],
+  [
+    "an intro shorter than a code pair's text sits beside that text, the code under both (split)",
+    [h("h2", "S"), h("p", "intro"), h("h3", "A"), h("p", "x".repeat(600)), pre()],
+    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--1.docs-beside--split[docs-flow(1)[docs-pair[docs-pair__text[p]]] docs-beside__rest[docs-pair[docs-pair__text[h3 p] docs-pair__media[pre]]]]]",
+  ],
+  [
+    "a paragraph ending in a colon opens the pair of the code it introduces",
+    [h("h2", "S"), h("p", "the overrides, in order:"), h("ol"), h("p", "shift the accent:"), pre()],
+    "docs-section.docs-section--wide[h2 docs-beside.docs-beside--1.docs-beside--split[docs-flow(1)[docs-pair[docs-pair__text[p ol]]] docs-beside__rest[docs-pair[docs-pair__text[p] docs-pair__media[pre]]]]]",
+  ],
+  [
+    "a colon lead-in with text explaining the code after it marks the pair explains",
+    [h("h2", "S"), h("h3", "A"), h("p", "seed it, then stream:"), pre(), h("p", "after")],
+    "docs-section.docs-section--wide[h2 docs-pair.docs-pair--explains[docs-pair__text[h3 p p] docs-pair__media[pre]]]",
   ],
 ];
 
