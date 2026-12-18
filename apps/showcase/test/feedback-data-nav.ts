@@ -116,7 +116,7 @@ async function probe(page: Page, settings: Setting[]): Promise<string> {
 const failures: string[] = [];
 const rows: string[] = [];
 for (const name of PAGES) {
-  const path = `/docs/${name}/`;
+  const path = `/sandbox/${name}/`;
   const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("pageerror", (e) => errors.push(e.message));

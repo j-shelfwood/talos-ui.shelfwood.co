@@ -163,7 +163,7 @@ for (const [slug, c] of Object.entries(CASES)) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   try {
-    await page.goto(`${BASE}/docs/${slug}/`);
+    await page.goto(`${BASE}/sandbox/${slug}/`);
     await page.waitForFunction(() => !!customElements.get("talos-toggle") && !!document.querySelector("[data-sandbox-code]")?.textContent, null, {
       timeout: 10000,
     });

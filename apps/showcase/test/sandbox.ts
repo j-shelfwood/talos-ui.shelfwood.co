@@ -44,7 +44,7 @@ const rangeOf = (page: Page, name: string) =>
   page.locator(`input[type="range"][data-setting="${name}"]`).evaluate((i: HTMLInputElement) => [i.min, i.max, i.step]);
 
 // --- gauge: manifest ranges ---------------------------------------------------
-const gauge = await open("/docs/instruments/gauge/");
+const gauge = await open("/sandbox/instruments/gauge/");
 assert.deepEqual(params(gauge), {}, "a fresh page has no settings in its URL");
 assert.equal(await gauge.locator("[data-sandbox-feed]").isChecked(), true, "the live feed starts on");
 assert.deepEqual(await rangeOf(gauge, "sweep"), ["180", "300", "10"], "arc is a slider over the manifest range");
@@ -125,7 +125,7 @@ assert.equal(await target(restored).getAttribute("value"), "88", "the reading ho
 assert.deepEqual(params(restored), { value: "88" });
 
 // --- button: a CSS block -----------------------------------------------------
-const button = await open("/docs/components/button/");
+const button = await open("/sandbox/components/button/");
 await button.locator('[data-setting="style"]').getByText("Ghost", { exact: true }).click();
 await button.locator('[data-setting="label"]').fill("Ship it");
 assert.ok((await target(button).getAttribute("class"))!.split(" ").includes("talos-button--ghost"), "toggle writes the modifier");
@@ -135,7 +135,7 @@ assert.deepEqual(params(button), { label: "Ship it", style: "ghost" });
 assert.ok(!bhtml.includes("data-astro") && !bhtml.includes("data-sandbox"), `button code carries no build attributes: ${bhtml}`);
 
 // --- trend: a `number | "auto"` setting ------------------------------------------
-const trend = await open("/docs/instruments/trend/");
+const trend = await open("/sandbox/instruments/trend/");
 const minMode = trend.locator('[data-setting="min"][data-role="special"]');
 const minSlider = trend.locator('input[type="range"][data-setting="min"]');
 assert.equal(await minMode.getAttribute("value"), "auto", "min starts on its named default");
@@ -154,7 +154,7 @@ assert.equal(await target(trend).getAttribute("min"), null, "Auto, the default, 
 assert.equal(params(trend).min, undefined, "and leaves the URL");
 
 // --- meter: a `boolean | "off"` choice with the bare attribute ---------------------
-const meter = await open("/docs/instruments/meter/");
+const meter = await open("/sandbox/instruments/meter/");
 const ticks = meter.locator('[data-setting="ticks"]');
 assert.equal(await target(meter).getAttribute("ticks"), null, "ticks start absent");
 await ticks.getByText("On", { exact: true }).click();
@@ -173,8 +173,10 @@ assert.equal(await meterRestored.locator('[data-setting="ticks"]').getAttribute(
 await ticks.getByText("Default", { exact: true }).click();
 assert.equal(await target(meter).getAttribute("ticks"), null, "Default removes it");
 
-// --- live variants: property-fed instances get data -----------------------------
-const track = await open("/docs/instruments/groundtrack/");
+// --- live variants: property-fed instances on the docs page get data --------------
+const track = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+track.on("pageerror", (e) => errors.push(`groundtrack docs: ${e.message}`));
+await track.goto(`${BASE}/docs/instruments/groundtrack/`);
 await track.waitForFunction(() =>
   [...document.querySelectorAll<HTMLElement & { sats?: unknown[] }>("[data-variants-live] talos-groundtrack")].every((el) => (el.sats?.length ?? 0) > 0),
 );
@@ -183,7 +185,7 @@ assert.equal(await track.locator("[data-variants-live] talos-groundtrack").count
 // --- screenshots ----------------------------------------------------------------
 if (SHOTS) {
   mkdirSync(SHOTS, { recursive: true });
-  for (const [name, path] of [["gauge", "/docs/instruments/gauge/"], ["button", "/docs/components/button/"]]) {
+  for (const [name, path] of [["gauge", "/sandbox/instruments/gauge/"], ["button", "/sandbox/components/button/"]]) {
     const desk = await open(path, 1280);
     await desk.screenshot({ path: `${SHOTS}/${name}-desktop.png`, fullPage: true });
     const phone = await open(path, 430);

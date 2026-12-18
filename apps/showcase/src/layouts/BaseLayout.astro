@@ -11,7 +11,7 @@
 // Layout authors choose how content sits under the fixed nav:
 //   • default (`bare`)   — raw slot; the layout supplies its own scroll frame
 //                          and reads var(--site-nav-h) to clear the pill.
-//   • `main`             — wraps the slot in a centered <main> already offset
+//   • `main`             — wraps the slot in a full-width <main> already offset
 //                          below the nav. Reach for this for simple pages.
 import "@j_shelfwood/talos-ui/all.css";
 import "@j_shelfwood/talos-ui/talos-marketing.css";
@@ -34,7 +34,7 @@ interface Props {
   description?: string;
   /** Which nav link to mark active. */
   navActive?: string;
-  /** "main" wraps the slot in a centered, nav-offset <main>; "bare" leaves it raw. */
+  /** "main" wraps the slot in a full-width, nav-offset <main>; "bare" leaves it raw. */
   frame?: "main" | "bare";
 }
 const {
@@ -97,6 +97,9 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
            Layouts offset their first content by this instead of guessing a
            magic padding. */
         --site-nav-h: 5.5rem;
+        /* Inline page padding and column gutter. Pages use the full viewport
+           width; this is the only space they keep at the edges. */
+        --site-gutter: clamp(1rem, 2.5vw, 3rem);
       }
       html { background: var(--talos-background); }
       body {
@@ -138,13 +141,11 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
         transform: translateY(-200%);
       }
       .skip-link:focus-visible { transform: none; }
-      /* Default centered content frame, already cleared below the nav. */
+      /* Default content frame: the full viewport width, cleared below the nav. */
       .base-main {
         position: relative;
         z-index: 2;
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: calc(var(--site-nav-h) + 2rem) 1.5rem 6rem;
+        padding: calc(var(--site-nav-h) + 2rem) var(--site-gutter) 6rem;
       }
       .base-main section { margin-block: 5rem; }
     </style>

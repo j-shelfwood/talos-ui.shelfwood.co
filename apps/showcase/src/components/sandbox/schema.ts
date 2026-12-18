@@ -277,6 +277,12 @@ export interface Scenario {
   describe?: Record<string, string>;
   /** Drive the stage with the live-driver feed; on by default for an element the driver knows. */
   live?: boolean;
+  /**
+   * The element reacts to the window scrolling (back-to-top): its sandbox page
+   * gets a scroll runway below the workbench, which otherwise fills one
+   * viewport and does not scroll.
+   */
+  pageScroll?: boolean;
 }
 
 /** A scenario bound to its component: a custom element tag or a CSS block name. */

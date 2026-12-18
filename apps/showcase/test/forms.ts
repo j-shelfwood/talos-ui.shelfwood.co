@@ -181,7 +181,7 @@ for (const [slug, c] of Object.entries(CASES)) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   try {
-    await page.goto(`${BASE}/docs/forms/${slug}/`);
+    await page.goto(`${BASE}/sandbox/forms/${slug}/`);
     await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag, { timeout: 10000 });
     const target = page.locator(`[data-sandbox] [data-sandbox-target]`);
     const readout = page.locator("[data-form-value]");

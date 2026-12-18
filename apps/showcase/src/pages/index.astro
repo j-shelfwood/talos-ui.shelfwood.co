@@ -52,7 +52,7 @@ const description =
         will-change: transform, opacity; backface-visibility: hidden; }
 
       /* Scenes live at increasing -Z; perspective scales them as they approach. */
-      .scene { position: absolute; left: 50%; top: 50%; width: min(1100px, 92vw, calc(100vw - 23rem));
+      .scene { position: absolute; left: 50%; top: 50%; width: min(92vw, calc(100vw - 23rem));
         transform: translate(-50%, -50%); transform-style: preserve-3d;
         will-change: transform, opacity; }
       .scene[data-hidden="1"] { visibility: hidden; }

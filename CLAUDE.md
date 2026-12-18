@@ -36,7 +36,7 @@ SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:sandbox
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:workbench  # forms + components pages
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:forms      # form elements: control, stage value reaches the Form value readout
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:marketing  # marketing + Astro wrapper pages
-SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:pages      # actions, lists, page docs
+SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:pages      # actions, lists, page sandboxes
 ```
 
 ## Updating the design system
@@ -58,11 +58,15 @@ classes or Astro components. Then `bun --filter showcase check` and
 `bun run build`. A new CSS module needs a docs page and a `docs-nav.ts` entry
 to show on the site; `BaseLayout.astro` loads it through `all.css` already.
 
-## Component workbench pages
+## Component sandboxes and docs pages
 
-A component page becomes a workbench (live stage, control panel, code pane,
-Settings table) with one frontmatter key. Code in
-`apps/showcase/src/components/sandbox/`.
+A component page gets two routes from one frontmatter key (`workbench:`): a
+full-screen **sandbox** at `/sandbox/<group>/<page>/` (live stage, control
+panel, code pane; `pages/sandbox/[...slug].astro`) and its **technical docs**
+at `/docs/<group>/<page>/` (the MDX body, then the Settings table and element
+API; `ComponentReference.astro`). They stay separate: the docs page carries no
+stage and links to the sandbox; the sandbox links to the docs. Gallery cards
+open the sandbox. Code in `apps/showcase/src/components/sandbox/`.
 
 - **Controls come from the manifests.** A custom element's controls are typed
   by `custom-elements.json` alone (`schema.ts` `readAttribute`): a union of
@@ -106,16 +110,17 @@ Converting one page (`src/content/docs/docs/<group>/<page>.mdx`):
    A CSS block that shares its name with an element takes a leading dot
    (`workbench: .talos-range`) and its scenario is `<block>.block.ts`.
 2. Delete the page's own `<Sandbox>`, `<SettingsTable>`, `<ElementApi>` and any
-   attribute table, with their imports: `WorkbenchPage.astro` renders the
-   stage on top and `## Settings` plus the element API after the body.
+   attribute table, with their imports: the sandbox route renders the stage,
+   and `ComponentReference.astro` puts `## Settings` plus the element API
+   after the body.
 3. Order the body `## States` (instruments: `<StatesGallery only="<tag>" />`;
    blocks: a `<Variants>` row of states), `## Variants` (`<Variants>`),
    `## How to use it` (the existing prose and demos). A class reference table
    stays as its own `## Classes` section at the end of the body.
 4. Optional, in its own file: `sandbox/scenarios/<tag-or-block>.ts` with a
    scene, the settings to surface first and plain-language labels.
-5. `bun --filter showcase check`, `bun run build`, then open the page at 1280
-   and 430 px.
+5. `bun --filter showcase check`, `bun run build`, then open the sandbox and
+   the docs page at 1280 and 430 px.
 
 ## Card gallery (`/gallery`)
 

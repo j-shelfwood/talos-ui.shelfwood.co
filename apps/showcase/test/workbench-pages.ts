@@ -65,7 +65,7 @@ async function scrolled(p: Page) {
 
 const checks: Check[] = [
   {
-    path: "/docs/actions/action/",
+    path: "/sandbox/actions/action/",
     control: { setting: "done-label", value: "Queued", attr: ["done-label", "Queued"] },
     code: [
       '<talos-action busy-label="Re-running {progress}" done-label="Re-run queued" failed-label="Re-run failed">',
@@ -79,36 +79,36 @@ const checks: Check[] = [
     event: "talos:done",
   },
   {
-    path: "/docs/actions/copy/",
+    path: "/sandbox/actions/copy/",
     control: { setting: "value", value: "tk_test", attr: ["value", "tk_test"] },
     act: (p) => t(p).locator("button").click(),
     event: "talos:done",
   },
   {
-    path: "/docs/actions/download/",
+    path: "/sandbox/actions/download/",
     control: { setting: "filename", value: "runs.csv", attr: ["filename", "runs.csv"] },
     act: (p) => t(p).locator("button").click(),
     event: "talos:done",
   },
   {
-    path: "/docs/actions/delete/",
+    path: "/sandbox/actions/delete/",
     control: { setting: "undo-label", value: "Restore {seconds}", attr: ["undo-label", "Restore {seconds}"] },
     act: (p) => t(p).locator("button").click(),
     event: "talos:delete",
   },
   {
-    path: "/docs/actions/hold/",
+    path: "/sandbox/actions/hold/",
     control: { setting: "hint", value: "Hold it", attr: ["hint", "Hold it"] },
     act: (p) => press(p, "[data-sandbox-target] button", 1800),
     event: "talos:confirm",
   },
   {
-    path: "/docs/actions/button-group/",
+    path: "/sandbox/actions/button-group/",
     act: (p) => t(p).getByRole("button", { name: "Timeline" }).click(),
     event: "click",
   },
   {
-    path: "/docs/actions/split-button/",
+    path: "/sandbox/actions/split-button/",
     act: async (p) => {
       await t(p).locator(".talos-split-button__toggle").click();
       await p.getByRole("menuitem", { name: "Dry run" }).click();
@@ -116,29 +116,29 @@ const checks: Check[] = [
     event: "talos:select",
   },
   {
-    path: "/docs/actions/context-menu/",
+    path: "/sandbox/actions/context-menu/",
     act: (p) => t(p).locator("article").click({ button: "right" }),
     event: "talos:open",
   },
   {
-    path: "/docs/actions/pin/",
+    path: "/sandbox/actions/pin/",
     control: { setting: "pinned", value: true, attr: ["pinned", ""] },
     act: (p) => t(p).click(),
     event: "talos:change",
   },
   {
-    path: "/docs/actions/count/",
+    path: "/sandbox/actions/count/",
     control: { setting: "label", value: "alerts", attr: ["label", "alerts"] },
     act: (p) => p.locator("[data-count-demo='add']").click(),
     event: "click",
   },
   {
-    path: "/docs/actions/private/",
+    path: "/sandbox/actions/private/",
     act: (p) => press(p, "[data-sandbox-target] [data-reveal]", 300),
     event: "talos:change",
   },
   {
-    path: "/docs/actions/highlight/",
+    path: "/sandbox/actions/highlight/",
     control: { setting: "items", value: "[role=tab]", attr: ["items", "[role=tab]"] },
     act: async (p) => {
       await t(p).getByRole("tab", { name: "Logs" }).hover();
@@ -148,7 +148,7 @@ const checks: Check[] = [
     event: "click",
   },
   {
-    path: "/docs/actions/cursor-caption/",
+    path: "/sandbox/actions/cursor-caption/",
     control: { setting: "caption", value: "Pan", attr: ["caption", "Pan"] },
     act: async (p) => {
       await t(p).getByRole("button", { name: /upload/ }).hover();
@@ -158,18 +158,18 @@ const checks: Check[] = [
     event: "click",
   },
   {
-    path: "/docs/lists/list-row/",
+    path: "/sandbox/lists/list-row/",
     control: { setting: "dense", value: true, cls: "talos-list-row--dense" },
     act: (p) => t(p).getByRole("button", { name: "Retry" }).click(),
     event: "click",
   },
   {
-    path: "/docs/lists/task-list/",
+    path: "/sandbox/lists/task-list/",
     act: (p) => t(p).getByRole("checkbox", { name: /Rotate/ }).check(),
     event: "change",
   },
   {
-    path: "/docs/lists/filter-toolbar/",
+    path: "/sandbox/lists/filter-toolbar/",
     control: { setting: "summary", value: "{count} on", attr: ["summary", "{count} on"] },
     act: async (p) => {
       await t(p).getByRole("button", { name: /Running/ }).click();
@@ -179,7 +179,7 @@ const checks: Check[] = [
     event: "talos:change",
   },
   {
-    path: "/docs/lists/bulk-actions/",
+    path: "/sandbox/lists/bulk-actions/",
     control: { setting: "count-label", value: "{count} picked", attr: ["count-label", "{count} picked"] },
     act: async (p) => {
       await p.locator("#bulk-runs [data-select-all]").check();
@@ -188,7 +188,7 @@ const checks: Check[] = [
     event: "talos:select",
   },
   {
-    path: "/docs/lists/load-more/",
+    path: "/sandbox/lists/load-more/",
     control: { setting: "busy-label", value: "Fetching", attr: ["busy-label", "Fetching"] },
     act: async (p) => {
       await t(p).locator("button").click();
@@ -197,7 +197,7 @@ const checks: Check[] = [
     event: "talos:load",
   },
   {
-    path: "/docs/lists/reorder-list/",
+    path: "/sandbox/lists/reorder-list/",
     control: { setting: "instructions", value: "Move with arrows", attr: ["instructions", "Move with arrows"] },
     code: ['<talos-reorder-list label="Failover priority" name="priority">', '  <ol class="talos-list talos-list--divided">', '    <li class="talos-list-row" data-value="eu-west">', '        <span class="talos-list-row__title">eu-west</span>', "</talos-reorder-list>"],
     act: async (p) => {
@@ -208,7 +208,7 @@ const checks: Check[] = [
     event: "talos:change",
   },
   {
-    path: "/docs/page/back-to-top/",
+    path: "/sandbox/page/back-to-top/",
     prepare: scrolled,
     control: { setting: "label", value: "Top", attr: ["label", "Top"] },
     act: async (p) => {
@@ -219,7 +219,7 @@ const checks: Check[] = [
     event: "talos:select",
   },
   {
-    path: "/docs/page/theme-toggle/",
+    path: "/sandbox/page/theme-toggle/",
     control: { setting: "label", value: "Light mode", attr: ["label", "Light mode"] },
     act: async (p) => {
       await t(p).click();
@@ -228,7 +228,7 @@ const checks: Check[] = [
     event: "talos:scheme",
   },
   {
-    path: "/docs/page/motion-switch/",
+    path: "/sandbox/page/motion-switch/",
     control: { setting: "label", value: "Animation", attr: ["label", "Animation"] },
     act: async (p) => {
       await t(p).click();
@@ -237,7 +237,7 @@ const checks: Check[] = [
     event: "talos:motion",
   },
   {
-    path: "/docs/page/sound-toggle/",
+    path: "/sandbox/page/sound-toggle/",
     control: { setting: "label", value: "Sounds", attr: ["label", "Sounds"] },
     act: async (p) => {
       await t(p).click();
@@ -246,21 +246,27 @@ const checks: Check[] = [
     event: "talos:change",
   },
   {
-    path: "/docs/page/cover/",
+    path: "/sandbox/page/cover/",
     control: { setting: "open", value: true, attr: ["open", ""] },
     act: (p) => t(p).click(),
     event: "talos:open",
     code: ['<talos-cover label="Reveal recovery code">', '  <span slot="cover">Reveal recovery code</span>', '  <div class="scene__secret">', "</talos-cover>"],
   },
   {
-    path: "/docs/page/text-reveal/",
+    path: "/sandbox/page/text-reveal/",
     control: { setting: "step", value: "80", attr: ["step", "80"] },
     act: (p) => p.locator("[data-reveal-replay]").click(),
     event: "talos:done",
   },
   {
-    path: "/docs/page/icon/",
+    path: "/sandbox/page/icon/",
     control: { setting: "label", value: "Alerts", attr: ["label", "Alerts"] },
+    act: (p) => p.locator("[data-sandbox-scene] .scene__notice .talos-button").click(),
+    event: "click",
+  },
+  {
+    path: "/docs/page/icon/",
+    workbench: false,
     act: (p) => p.getByRole("button", { name: "Copy download" }).click(),
     event: "talos:done",
     log: ".icon-browser [data-event-log]",
@@ -291,7 +297,7 @@ const checks: Check[] = [
   },
 ];
 
-const SHOT = new Set(["/docs/actions/hold/", "/docs/actions/private/", "/docs/actions/delete/", "/docs/lists/bulk-actions/", "/docs/lists/reorder-list/", "/docs/page/sound-toggle/", "/docs/page/icon/"]);
+const SHOT = new Set(["/sandbox/actions/hold/", "/sandbox/actions/private/", "/sandbox/actions/delete/", "/sandbox/lists/bulk-actions/", "/sandbox/lists/reorder-list/", "/sandbox/page/sound-toggle/", "/sandbox/page/icon/"]);
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 const failures: string[] = [];
@@ -357,7 +363,7 @@ if (SHOTS) {
     for (const width of [1280, 430]) {
       const { page } = await open(path, width);
       await page.waitForTimeout(400);
-      const name = `${path.replace(/^\/docs\/|\/$/g, "").replace(/\//g, "-")}-${width}.png`;
+      const name = `${path.replace(/^\/(docs|sandbox)\/|\/$/g, "").replace(/\//g, "-")}-${width}.png`;
       await page.screenshot({ path: `${SHOTS}/${name}`, fullPage: width === 430 ? false : false });
       await page.close();
     }

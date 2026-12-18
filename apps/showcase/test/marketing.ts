@@ -74,7 +74,7 @@ const applied = (page: Page, block: string) =>
 const failures: string[] = [];
 const rows: string[] = [];
 for (const [name, block] of pages) {
-  const path = `/docs/${name}/`;
+  const path = `/sandbox/${name}/`;
   const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -138,7 +138,7 @@ if (SHOTS) {
   for (const name of SHOT_PAGES) {
     for (const width of [1280, 430]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.goto(`${BASE}/docs/${name}/`);
+      await page.goto(`${BASE}/sandbox/${name}/`);
       await page.waitForTimeout(900);
       await page.locator("[data-sandbox]").scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${SHOTS}/${name.replace("/", "-")}-${width}.png` });

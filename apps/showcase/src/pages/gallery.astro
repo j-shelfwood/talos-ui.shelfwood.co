@@ -5,7 +5,8 @@
  * (`components/gallery/catalog.ts`). It opens on the hand-ordered Picks
  * (`components/gallery/picks.ts`); All and each category tab group the cards
  * under one heading per category. A search, the tune bar, and page-wide Reset
- * and Pause. Every card links to its docs page, where its settings live.
+ * and Pause. A card opens its component's full-screen sandbox, which links on
+ * to the technical docs; a card whose docs page has no sandbox opens the docs.
  */
 import { getCollection } from "astro:content";
 import Landing from "../layouts/Landing.astro";
@@ -14,7 +15,7 @@ import "@j_shelfwood/talos-ui/talos-prose.css";
 import TunePanel from "../components/tune/TunePanel.astro";
 import GalleryCard from "../components/gallery/GalleryCard.astro";
 import { buildCatalog, type Card } from "../components/gallery/catalog";
-import { slugToHref } from "../docs-nav";
+import { sandboxHref, slugToHref } from "../docs-nav";
 import { isElement } from "../components/sandbox/schema";
 import { talosVersion } from "../talos-version";
 
@@ -26,10 +27,10 @@ const docs = await getCollection("docs");
  * `workbench` match, then a page named after it that mentions it, then the
  * page that mentions it most. A card no page covers fails the build.
  */
-function docsHref(card: Card): string {
+function docsPage(card: Card): string {
   if (card.docs) {
     if (!docs.some((d) => d.id === `docs/${card.docs}`)) throw new Error(`gallery: ${card.id} names docs/${card.docs}, which does not exist`);
-    return slugToHref(`docs/${card.docs}`);
+    return `docs/${card.docs}`;
   }
   const short = card.name.replace(/^talos-/, "");
   const mention = card.kind === "element" ? `<${card.name}` : card.name;
@@ -44,9 +45,13 @@ function docsHref(card: Card): string {
     if (score && (!best || score > best.score)) best = { id: d.id, score };
   }
   if (!best) throw new Error(`gallery: no docs page for ${card.id} (name one with \`docs\` in its category module)`);
-  return slugToHref(best.id);
+  return best.id;
 }
-const hrefs = new Map(cards.map((c) => [c.id, docsHref(c)]));
+const benches = new Set(docs.filter((d) => d.data.workbench).map((d) => d.id));
+const hrefs = new Map(cards.map((c) => {
+  const page = docsPage(c);
+  return [c.id, benches.has(page) ? sandboxHref(page) : slugToHref(page)];
+}));
 
 const elements = cards.filter((c) => c.kind === "element").length;
 const families = cards.length - elements;
