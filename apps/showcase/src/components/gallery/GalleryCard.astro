@@ -22,11 +22,11 @@ const config = JSON.stringify({ tag: card.kind === "element" ? card.name : null,
 const search = [card.name, card.purpose, ...card.members].join(" ").toLowerCase();
 ---
 
-<article class="gcard" data-gcard data-id={card.id} data-category={card.category} data-search={search} aria-label={label}>
+<article class:list={["gcard", { "gcard--wide": card.wide }]} data-gcard data-id={card.id} data-category={card.category} data-search={search} aria-label={label}>
   <div class="gcard__body" data-gcard-body>
     <template data-gcard-tpl>
       <div class="gcard__stage">
-        <div class="gcard__scene" data-gcard-scene>
+        <div class="gcard__scene" data-gcard-scene style={card.sceneWidth ? `min-width:${card.sceneWidth}` : undefined}>
           {Scene ? <Scene card /> : card.markup ? <Fragment set:html={card.markup} /> : card.kind === "element" ? <Tag /> : <div class={card.name}>{card.name}</div>}
         </div>
       </div>

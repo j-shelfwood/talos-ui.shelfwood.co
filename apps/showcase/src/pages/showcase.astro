@@ -153,12 +153,12 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
           <div class="vb-col">
             <div class="vb-hist">
               <span class="con-k">Battery state-of-charge · across 1,584 sats</span>
-              <talos-histogram id="b-batt" bins="28" min="0" max="100" warn="45" crit="28" invert style="height:150px"></talos-histogram>
+              <talos-histogram id="b-batt" bins="28" min="0" max="100" warn="45" crit="28" invert></talos-histogram>
               <span class="con-sub">The eclipse cohort sits to the left; the bulk of the fleet holds charge on the right.</span>
             </div>
             <div class="vb-hist">
               <span class="con-k">Core temperature · distribution (°C)</span>
-              <talos-histogram id="b-temp" bins="28" min="0" max="45" warn="29" crit="34" style="height:150px"></talos-histogram>
+              <talos-histogram id="b-temp" bins="28" min="0" max="45" warn="29" crit="34"></talos-histogram>
               <span class="con-sub">A right-shifting bulk signals the constellation warming through the sunlit arc.</span>
             </div>
           </div>
@@ -444,8 +444,8 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
     }
     .sc-console .console-scope { min-height: 0; }
 
-    .con-rail { gap: 1rem; }
-    .con-rail-meta { display: inline-flex; gap: 1rem; align-items: baseline; font-family: var(--talos-font-display); font-size: var(--talos-text-2xs); letter-spacing: var(--talos-tracking-hud); text-transform: uppercase; color: var(--talos-muted-foreground); }
+    .con-rail { gap: 1rem; flex-wrap: wrap; }
+    .con-rail-meta { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 1rem; min-width: 0; align-items: baseline; font-family: var(--talos-font-display); font-size: var(--talos-text-2xs); letter-spacing: var(--talos-tracking-hud); text-transform: uppercase; color: var(--talos-muted-foreground); }
     .con-rail-meta b { color: var(--talos-foreground); font-weight: 500; font-variant-numeric: tabular-nums; display: inline-block; min-width: 3.2ch; text-align: right; }
     .num { font-variant-numeric: tabular-nums; }
 
@@ -472,25 +472,29 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
     .view-b { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 1.75rem; align-items: start; }
     .vb-col { min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-content: start; }
     .vb-col .vb-hist { min-width: 0; }
+    /* The histograms grow with the column, so a wide screen gets taller bars, not a strip. */
+    .vb-hist talos-histogram { display: block; height: clamp(150px, 11vw, 300px); }
     .vb-side { display: flex; flex-direction: column; gap: 1.25rem; }
 
     /* PLANE: ring | per-slot strip | health+trend. */
-    .view-c { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 0.7fr) minmax(220px, 1fr); gap: 1.5rem; align-items: start; }
+    .view-c { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(150px, 1fr) minmax(220px, 1fr); gap: 1.5rem; align-items: start; }
     .vc-ring { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-    .vc-ring talos-plane { width: 100%; max-width: 340px; }
+    .vc-ring talos-plane { width: 100%; max-width: 640px; }
     .vc-side { display: flex; flex-direction: column; gap: 1.25rem; }
-    /* per-slot strip — 22 rows bound from the plane ring[] each frame. */
-    .vc-slots { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .vc-slot {
+    /* per-slot strip — 22 rows bound from the plane ring[] each frame, so its
+       rules are :global (the script-built rows carry no Astro scope hash). A
+       wide column flows the rows into more than one column. */
+    .vc-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1px 0.75rem; min-width: 0; }
+    .vc-slots :global(.vc-slot) {
       display: flex; align-items: center; gap: 0.5rem; padding: 0.16rem 0.4rem;
       font-family: var(--talos-font-display); font-size: calc(0.56rem * var(--talos-type-scale)); letter-spacing: 0.06em;
       color: var(--talos-muted-foreground); border-left: 2px solid transparent; cursor: pointer;
     }
-    .vc-slot:hover { background: hsl(0 0% 100% / 0.03); }
-    .vc-slot[data-sel] { border-left-color: var(--sel-accent); color: var(--talos-foreground); background: hsl(0 0% 100% / 0.04); }
-    .vc-slot__dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: var(--c, var(--talos-success)); }
-    .vc-slot__id { min-width: 3ch; }
-    .vc-slot__b { margin-left: auto; opacity: 0.8; }
+    .vc-slots :global(.vc-slot:hover) { background: hsl(0 0% 100% / 0.03); }
+    .vc-slots :global(.vc-slot[data-sel]) { border-left-color: var(--sel-accent); color: var(--talos-foreground); background: hsl(0 0% 100% / 0.04); }
+    .vc-slots :global(.vc-slot__dot) { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: var(--c, var(--talos-success)); }
+    .vc-slots :global(.vc-slot__id) { min-width: 3ch; }
+    .vc-slots :global(.vc-slot__b) { margin-left: auto; opacity: 0.8; }
 
     .view-d { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); gap: 1.75rem; align-items: start; }
     .view-e { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 1.75rem; align-items: start; }
@@ -549,16 +553,19 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
        as a metric, not body text. */
     #a-kw, #b-rad { font-size: calc(1.5rem * var(--talos-type-scale)); line-height: 1; }
 
-    .con-detail__row { display: flex; justify-content: space-between; font-family: var(--talos-font-display); font-size: calc(0.66rem * var(--talos-type-scale)); letter-spacing: 0.03em; color: var(--talos-muted-foreground); padding: 0.3rem 0; border-bottom: 1px solid hsl(0 0% 100% / 0.06); }
-    .con-detail__v { color: var(--talos-foreground); }
+    .con-detail__row { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--talos-font-display); font-size: calc(0.66rem * var(--talos-type-scale)); letter-spacing: 0.03em; color: var(--talos-muted-foreground); padding: 0.3rem 0; border-bottom: 1px solid hsl(0 0% 100% / 0.06); }
+    .con-detail__v { color: var(--talos-foreground); text-align: right; }
 
-    .sc-note { font-size: var(--talos-text-base); margin: 1.5rem 0 1rem; max-width: 78ch; }
+    .sc-note { font-size: var(--talos-text-base); margin: 1.5rem 0 1rem; max-width: 68ch; }
     .sc-note b { color: var(--talos-foreground); font-weight: 500; }
 
     @media (max-width: 900px) {
       .view-a, .view-b, .view-c, .view-d, .view-e { grid-template-columns: 1fr; }
       .vb-col { grid-template-columns: 1fr; }
       .vd-left { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .vd-side .con-detail { grid-template-columns: 1fr; }
     }
   </style>
 
