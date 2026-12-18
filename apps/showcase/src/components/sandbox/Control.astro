@@ -89,6 +89,7 @@ const end = (b: Bound) => (typeof b === "number" ? b : b.fallback);
 <style>
   .sb-row {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
     min-width: 0;
   }

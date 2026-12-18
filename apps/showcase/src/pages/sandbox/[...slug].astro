@@ -116,4 +116,12 @@ const name = workbench.tag ? `<${workbench.tag}>` : `.${workbench.block}`;
       white-space: normal;
     }
   }
+  @media (max-width: 560px) {
+    .sandbox-page__head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sandbox-page__links {
+      grid-row: 3;
+    }
+  }
 </style>

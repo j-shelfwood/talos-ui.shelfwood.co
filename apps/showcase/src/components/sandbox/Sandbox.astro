@@ -5,8 +5,12 @@
  * from the element's settings schema, Reset, a code pane of the live markup
  * without defaults, the settings in the URL, copy link, and previous / next
  * sandbox within the docs category. It fills the box its page gives it: stage
- * and code on the left, the panel full height on the right. At phone width
- * the panel is a sheet behind "Tune".
+ * and code on the left, the panel full height on the right. The code pane
+ * keeps the same few rows on every component, so the stage, its bar and the
+ * pager sit in one place; a scene taller or wider than the stage is scaled
+ * down to fit it (`fitScene`), and a wide stage gives scenes more room
+ * (`--scene-room`, read by the scene frames). At phone width the page scrolls
+ * and the panel is a sheet behind "Tune" that leaves the stage in view.
  *
  * The panel's "Every component" section is the named slot `every-component`,
  * where a page mounts the site tune panel (`tune/TunePanel.astro`). With
@@ -55,15 +59,15 @@ const hasEvery = Astro.slots.has("every-component");
         })(document.currentScript.previousElementSibling);
       </script>
       <div class="sandbox__bar">
+        <talos-copy data-sandbox-link done-label="Link copied">
+          <button type="button" class="talos-button talos-button--ghost talos-button--xs">Copy link</button>
+        </talos-copy>
         {live && (
           <label class="talos-check-row sandbox__feed">
             <input type="checkbox" class="talos-switch" data-sandbox-feed checked />
             <span>Live data</span>
           </label>
         )}
-        <talos-copy data-sandbox-link done-label="Link copied">
-          <button type="button" class="talos-button talos-button--ghost talos-button--xs">Copy link</button>
-        </talos-copy>
         <button type="button" class="talos-button talos-button--secondary talos-button--xs sandbox__tune" data-sandbox-tune aria-expanded="false" aria-controls="sandbox-panel">Tune</button>
         <nav class="sandbox__pager" aria-label={group ? `${group} components` : "Components"}>
           {prev ? <a class="talos-button talos-button--ghost talos-button--xs" href={prev.href} rel="prev">← {prev.label}</a> : null}
@@ -127,6 +131,8 @@ const hasEvery = Astro.slots.has("every-component");
   }
   .sandbox__stage {
     grid-area: stage;
+    container: sandbox-stage / inline-size;
+    scroll-margin-top: calc(var(--site-nav-h) + 0.5rem);
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -143,8 +149,16 @@ const hasEvery = Astro.slots.has("every-component");
     display: grid;
     place-items: center;
     min-height: 0;
-    padding: clamp(1.5rem, 3vw, 3rem);
+    padding: clamp(1rem, 2vw, 2.5rem);
     overflow: auto;
+  }
+  .sandbox__scene > :global(*) {
+    zoom: var(--sandbox-fit, 1);
+  }
+  @container sandbox-stage (min-width: 70rem) {
+    .sandbox__scene {
+      --scene-room: 1.4;
+    }
   }
   .sandbox__bar {
     display: flex;
@@ -155,7 +169,6 @@ const hasEvery = Astro.slots.has("every-component");
     border-top: 1px solid var(--talos-edge-subtle);
   }
   .sandbox__feed {
-    margin-right: auto;
     font-size: var(--talos-text-xs);
     text-transform: uppercase;
     letter-spacing: var(--talos-tracking-hud-tight);
@@ -189,6 +202,7 @@ const hasEvery = Astro.slots.has("every-component");
   }
   .sandbox__controls {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.85rem;
   }
   .sandbox__more > summary {
@@ -208,16 +222,35 @@ const hasEvery = Astro.slots.has("every-component");
     padding-top: 1rem;
     border-top: 1px solid var(--talos-edge-subtle);
   }
+  /* The site tune panel in a narrow column: one-line head, each label above
+     its control, button groups in two even columns so no button sits alone
+     on a row. */
+  .sandbox__every :global(.tune__head) {
+    white-space: nowrap;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  .sandbox__every :global(.tune__row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sandbox__every :global(.tune__row:not(.talos-check-row) > .tune__k),
+  .sandbox__every :global(.tune__row > :nth-child(2):last-child) {
+    grid-column: 1 / -1;
+  }
+  .sandbox__every :global(.tune__row .talos-button-group) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .sandbox__code {
     grid-area: code;
     min-width: 0;
-    max-height: 32vh;
-    overflow: auto;
   }
+  /* Four rows of markup on every component; longer markup scrolls inside. */
   .sandbox__code pre {
+    box-sizing: border-box;
+    height: calc(4 * 1.6 * var(--talos-text-sm) + 1.5rem);
     margin: 0;
-    padding: 1rem;
-    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    overflow: auto;
     font-family: var(--talos-font-mono);
     font-size: var(--talos-text-sm);
     line-height: 1.6;
@@ -239,17 +272,18 @@ const hasEvery = Astro.slots.has("every-component");
       height: auto;
     }
     .sandbox__scene {
-      min-height: 60svh;
+      min-height: 50svh;
       padding: 1.5rem 1rem;
     }
-    .sandbox__code {
-      max-height: none;
+    .sandbox__code pre {
+      height: auto;
     }
     .sandbox__tune,
     .sandbox__close {
       display: inline-flex;
     }
-    /* Tune stays reachable while the stage is on screen. */
+    /* Tune stays reachable while the stage is on screen; the open sheet
+       takes the lower part of the screen and the stage scrolls above it. */
     .sandbox__bar {
       position: sticky;
       bottom: 0;
@@ -260,13 +294,16 @@ const hasEvery = Astro.slots.has("every-component");
       position: fixed;
       z-index: var(--talos-z-modal, 50);
       inset: auto 0 0 0;
-      max-height: 62vh;
+      max-height: 40svh;
       overflow-y: auto;
       border-width: 1px 0 0;
       box-shadow: 0 -12px 32px hsl(0 0% 0% / 0.5);
       transform: translateY(100%);
       visibility: hidden;
       transition: transform var(--talos-dur-mid, 240ms) var(--talos-ease-out, ease), visibility 0s linear var(--talos-dur-mid, 240ms);
+    }
+    .sandbox:has(> .sandbox__panel[data-open]) {
+      padding-bottom: 50svh;
     }
     .sandbox__panel[data-open] {
       transform: none;

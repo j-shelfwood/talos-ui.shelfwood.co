@@ -6,10 +6,10 @@
  * min/max), so a companion figure outside that range is a static `__figure`.
  */
 .hud-scene {
-  width: min(100%, 36rem);
+  width: min(100%, calc(36rem * var(--scene-room, 1)));
 }
 .hud-scene--wide {
-  width: min(100%, 46rem);
+  width: min(100%, calc(46rem * var(--scene-room, 1)));
 }
 .hud-scene__body {
   display: grid;

@@ -23,7 +23,7 @@ const { title, width = "44rem" } = Astro.props;
 
 <style>
   .chart-window {
-    width: min(100%, var(--_w));
+    width: min(100%, calc(var(--_w) * var(--scene-room, 1)));
   }
   .chart-window__body {
     display: grid;

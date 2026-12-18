@@ -118,11 +118,15 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
         margin: 0;
       }
       a.doclink { color: var(--talos-foreground); }
-      /* Keyboard focus draws the talos ring everywhere on the site; elements
-         the package styles keep their own (equal or more specific) rule. */
-      :where(a, button, summary, [tabindex]):focus-visible {
-        outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
-        outline-offset: var(--talos-focus-ring-offset);
+      /* Keyboard focus draws the talos ring on plain links and controls. The
+         rule sits in the `base` layer, under the package's `components.talos`,
+         so an element the package styles keeps its own focus treatment: a
+         chamfered button's clip-path would cut an outside outline off. */
+      @layer base {
+        :where(a, button, summary, [tabindex]):focus-visible {
+          outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+          outline-offset: var(--talos-focus-ring-offset);
+        }
       }
       /* Skip link: first tab stop, visible only while focused. */
       .skip-link {

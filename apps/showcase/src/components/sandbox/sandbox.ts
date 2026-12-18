@@ -398,19 +398,49 @@ export function mountSandbox(root: HTMLElement) {
   if (fromUrl.some(([s]) => binding.isFed(s))) binding.setFeed(false);
   for (const [s, v] of fromUrl) binding.write(s, v);
   binding.render();
+  fitScene(scene);
   setupSheet(root);
 }
 
-/** Phone width: the panel is a sheet opened by the stage's Tune button. */
+/**
+ * Scale the scene's content down (CSS `zoom`, never up, at least half size)
+ * until it fits the stage without scrolling, and again whenever the stage or
+ * the content changes size (live data, an opened menu, a longer readout).
+ */
+function fitScene(scene: HTMLElement) {
+  const fit = () => {
+    scene.style.setProperty("--sandbox-fit", "1");
+    const cs = getComputedStyle(scene);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const ratio = (avail: number, need: number) => (need > avail ? (avail - 1) / need : 1);
+    // Centred content spills on both sides, which scrollWidth counts once: measure the children.
+    const wide = Math.max(0, ...[...scene.children].map((c) => c.getBoundingClientRect().width));
+    const s = Math.min(ratio(scene.clientHeight - padY, scene.scrollHeight - padY), ratio(scene.clientWidth - padX, wide));
+    scene.style.setProperty("--sandbox-fit", String(Math.max(0.5, Math.floor(s * 100) / 100)));
+  };
+  const watch = new ResizeObserver(fit);
+  watch.observe(scene);
+  for (const child of scene.children) watch.observe(child);
+}
+
+/**
+ * Phone width: the panel is a sheet opened by the stage's Tune button. It
+ * covers the lower part of the screen, so opening it scrolls the stage to the
+ * top: the component stays in view while it is tuned.
+ */
 function setupSheet(root: HTMLElement) {
   const panel = root.querySelector<HTMLElement>("[data-sandbox-panel]");
   const open = root.querySelector<HTMLButtonElement>("[data-sandbox-tune]");
   const close = root.querySelector<HTMLButtonElement>("[data-sandbox-close]");
+  const stage = root.querySelector<HTMLElement>(".sandbox__stage");
   if (!panel || !open || !close) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const set = (on: boolean) => {
     panel.toggleAttribute("data-open", on);
     open.setAttribute("aria-expanded", String(on));
-    if (on) close.focus();
+    if (on) stage?.scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" });
+    if (on) close.focus({ preventScroll: true });
     else if (panel.contains(document.activeElement)) open.focus();
   };
   open.addEventListener("click", () => set(!panel.hasAttribute("data-open")));
