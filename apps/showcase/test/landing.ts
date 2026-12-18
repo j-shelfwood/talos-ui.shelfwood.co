@@ -169,15 +169,23 @@ for (const w of [1280, 1920]) {
   const { page, ctx } = await open(430, 932, "reduce");
   for (let i = 0; i < 8; i++) {
     await toScene(page, i);
-    const hits = await page.evaluate(() => {
-      const ticks = [...document.querySelectorAll(".hud-progress, .hud-progress span")]
+    // A scene taller than the frame scrolls in place: check every stop of it.
+    const hits = await page.evaluate(async () => {
+      const ticks = [...document.querySelectorAll(".hud-progress span")]
         .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
-      const scene = [...document.querySelectorAll<HTMLElement>("[data-scene]")].find((s) => s.style.opacity === "1.000");
-      const values = scene ? [...scene.querySelectorAll(".mv, .uv, .sv, .rv, .ires-num, .rcon-bignum, .rcon-foot-v, .delta, .mx")] : [];
-      return values.flatMap((v) => {
-        const b = v.getBoundingClientRect();
-        return ticks.some((t) => t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top) ? [`${v.id || v.className} "${v.textContent}"`] : [];
-      });
+      const scene = [...document.querySelectorAll<HTMLElement>("[data-scene]")].find((s) => +getComputedStyle(s).opacity >= 0.99)!;
+      const values = [...scene.querySelectorAll(".mv, .uv, .sv, .rv, .ires-num, .rcon-bignum, .rcon-foot-v, .delta, .mx")];
+      const out = new Set<string>();
+      for (let top = 0; top <= scene.scrollHeight; top += 60) {
+        scene.scrollTop = top;
+        await new Promise(requestAnimationFrame);
+        for (const v of values) {
+          const b = v.getBoundingClientRect();
+          if (b.width && ticks.some((t) => t.left < b.right && t.right > b.left && t.top < b.bottom && t.bottom > b.top)) out.add(`${v.id || v.className} "${v.textContent}"`);
+        }
+      }
+      scene.scrollTop = 0;
+      return [...out];
     });
     check(hits.length === 0, `430 scene ${i}: no scene-tick over a panel value (${hits.join("; ")})`);
   }

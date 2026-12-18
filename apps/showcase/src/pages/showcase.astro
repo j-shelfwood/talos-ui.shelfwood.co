@@ -792,7 +792,8 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
       set(bBattm, "value", snap.meanBattPct.toFixed(0));
       set(bRad, "value", snap.radMW.toFixed(1));
       const trendTick = now - lastTrend > 250;
-      if (trendTick) { lastTrend = now; (bTrend as TalosTrend | null)?.push(snap.fleetDrawMW); }
+      // `push?.`: a frame can run before talos-trend has upgraded.
+      if (trendTick) { lastTrend = now; (bTrend as TalosTrend | null)?.push?.(snap.fleetDrawMW); }
       txt(m2Solar, `${snap.solarPct.toFixed(0)}%`); txt(m2Soc, `${snap.meanBattPct.toFixed(0)}%`);
       let pSoc = 0, pTemp = 0;
       for (let s = 0; s < SLOTS; s++) { const i = idxOf(selPlane, s); pSoc += battArr[i]; pTemp += tempArr[i]; }
@@ -827,7 +828,7 @@ import BrandMark from "@j_shelfwood/talos-ui/astro/BrandMark.astro";
         cRing.setAttribute("eclipse-to", ((1 - planePhase + 1) % 1).toFixed(3));
         txt(cNom, `${nom}/22`); txt(cEcl, `${ecl}/22`);
         txt(cDl, `${(dl * 0.4).toFixed(0)} Tbps`); txt(cLinks, `${(22 * 4 - ecl).toFixed(0)}`);
-        if (trendTick) (cTrend as TalosTrend | null)?.push(pmSoc / SLOTS);
+        if (trendTick) (cTrend as TalosTrend | null)?.push?.(pmSoc / SLOTS);
         set(cLed, "state", nom < 14 ? "warn" : "ok");
       }
 
