@@ -538,6 +538,7 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
   }
   .states__tile {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 0.6rem;
     margin: 0;
@@ -548,7 +549,14 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
     background: var(--talos-background, #08090b);
   }
   .states__tile > :global(:not(figcaption)) {
+    min-width: 0;
     max-width: 100%;
+  }
+  /* The world clock lays out at 232px whatever its zones; scaled to the
+     170px every other sample keeps, so it neither overlaps the next cell
+     nor widens all seven columns. */
+  .states :global(talos-world-clock) {
+    zoom: 0.73;
   }
   .states__tile figcaption {
     font-family: var(--talos-font-display, system-ui);
