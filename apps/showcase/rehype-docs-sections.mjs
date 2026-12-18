@@ -13,7 +13,9 @@
  * side by side when there is room), and its consecutive text-only pairs are
  * wrapped in one `div.docs-flow`. Consecutive text-only sections are wrapped
  * in a `div.docs-flow` too: DocsShell flows each into reading-width columns
- * across the row, at most as many as its text fills (`--flow-cols`). Empty MDX expressions (`{/* comments *\/}`) are dropped.
+ * across the row, at most as many as its text fills (`--flow-cols`).
+ * Consecutive sections whose only artifacts are tables share a
+ * `div.docs-tiles` grid. Empty MDX expressions (`{/* comments *\/}`) are dropped.
  * MDX import/export nodes stay at the root, where MDX expects them.
  */
 const ESM = new Set(["mdxjsEsm"]);
@@ -79,6 +81,9 @@ function fill(target, nodes) {
   const list = pairs(nodes);
   const wide = list.some((p) => p.media.length);
   if (wide) target.properties.className.push("docs-section--wide");
+  if (wide && list.every((p) => p.media.every((n) => hasClass(n, "docs-table-scroll")))) {
+    target.properties.className.push("docs-section--table");
+  }
   let flow = null;
   for (const p of list) {
     const pair = el("div", ["docs-pair"]);
@@ -95,17 +100,22 @@ function fill(target, nodes) {
   target.children.filter((c) => hasClass(c, "docs-flow")).forEach(capColumns);
 }
 
-/** Wraps each run of consecutive text-only sections in one `div.docs-flow`. */
+/**
+ * Wraps each run of consecutive text-only sections in one `div.docs-flow`,
+ * and each run of sections whose only artifacts are tables in one
+ * `div.docs-tiles`, so narrow reference tables sit side by side.
+ */
 function flowSections(sections) {
   const out = [];
-  let flow = null;
+  let group = null;
   for (const s of sections) {
-    if (hasClass(s, "docs-section--wide")) {
-      flow = null;
+    const kind = !hasClass(s, "docs-section--wide") ? "docs-flow" : hasClass(s, "docs-section--table") ? "docs-tiles" : null;
+    if (!kind) {
+      group = null;
       out.push(s);
     } else {
-      if (!flow) out.push((flow = el("div", ["docs-flow"])));
-      flow.children.push(s);
+      if (!hasClass(group ?? {}, kind)) out.push((group = el("div", [kind])));
+      group.children.push(s);
     }
   }
   return out.map((s) => (hasClass(s, "docs-flow") ? capColumns(s) : s));

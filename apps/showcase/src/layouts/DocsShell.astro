@@ -209,6 +209,16 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
       /* Paragraphs may continue in the next column, so two paragraphs fill
          three columns instead of leaving the third empty. */
       .docs-flow .docs-pair__text > :is(p, li, blockquote, dl) { break-inside: auto; orphans: 3; widows: 3; }
+      /* Sections whose only artifacts are tables tile across the row; inside
+         a tile text and table stack. */
+      .docs-tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+        gap: 3.5rem var(--site-gutter);
+        align-items: start;
+      }
+      .docs-tiles > .docs-section .docs-pair { grid-template-columns: minmax(0, 1fr) !important; }
+      .docs-tiles > .docs-section .docs-pair__text { columns: auto; }
       .docs-pair {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
