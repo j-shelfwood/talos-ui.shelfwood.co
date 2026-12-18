@@ -105,7 +105,7 @@ const { title, description, slug, sandbox } = Astro.props;
         align-items: start;
       }
       .docs-section {
-        container-type: inline-size;
+        container: docs-section / inline-size;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
@@ -152,6 +152,22 @@ const { title, description, slug, sandbox } = Astro.props;
         .docs-beside--2 { grid-template-columns: calc(70rem + var(--site-gutter)) minmax(0, 1fr); }
         .docs-beside--2.docs-beside--after { grid-template-columns: minmax(0, 1fr) calc(70rem + var(--site-gutter)); }
       }
+      /* A split beside (a flow before a pair with its own text): the pair's
+         text sits beside the flow and its artifact spans the row under both,
+         so neither text has a hole beneath it. The pair's text takes up to
+         two columns, unless a colon lead-in is followed by text explaining
+         the artifact (`docs-pair--explains`): one column keeps the lead-in
+         in reading order before it.
+         Only where the rest is 70rem or narrower, so its pair would stack
+         (the rest is the section less the flow and a 3rem gutter); wider,
+         the pair's text and artifact already sit side by side. */
+      @container docs-section (min-width: 76rem) and (max-width: 108rem) {
+        .docs-beside--split { row-gap: 1.5rem; }
+        .docs-beside--split > .docs-beside__rest,
+        .docs-beside--split > .docs-beside__rest > .docs-pair { display: contents; }
+        .docs-beside--split > .docs-beside__rest > .docs-pair > .docs-pair__media { grid-column: 1 / -1; }
+        .docs-beside--split > .docs-beside__rest > .docs-pair:not(.docs-pair--explains) > .docs-pair__text { columns: 24rem 2; }
+      }
       /* Sections whose artifacts are tables (and code beside them) tile
          across the row as newspaper columns: a short tile sits under the
          one before it instead of beside a tall one with a hole beneath.
@@ -192,6 +208,9 @@ const { title, description, slug, sandbox } = Astro.props;
           grid-template-columns: minmax(17rem, min(38%, 44rem)) minmax(0, 1fr);
         }
         .docs-pair:not(.docs-pair--stack):has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
+        /* Text ending in a colon lead-in: the artifact it introduces sits
+           level with the end of the text, not at the top of a long run. */
+        .docs-pair--leads > .docs-pair__media { align-self: end; }
       }
       /* Beside a text run, a pair splits only where its artifact still keeps
          most of the row; narrower, its text sits above the artifact. */

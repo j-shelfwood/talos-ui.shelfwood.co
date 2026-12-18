@@ -22,7 +22,7 @@ export const eu = { x: HOURS, series: throughput.slice(0, 1) };
 <Variants
   as="talos-chart"
   corner="series"
-  base={{ "x-type": "time", width: "220", height: "120", format: "compact", static: true, style: "width:220px" }}
+  base={{ "x-type": "time", width: "320", height: "170", format: "compact", static: true, style: "width:100%;min-width:300px" }}
   rows={[
     { label: "one region", props: eu },
     { label: "three regions", props: fleet },
@@ -39,7 +39,7 @@ export const eu = { x: HOURS, series: throughput.slice(0, 1) };
 <Variants
   as="talos-chart"
   corner="area series"
-  base={{ "x-type": "time", kind: "area", width: "170", height: "120", format: "compact", static: true, style: "width:170px" }}
+  base={{ "x-type": "time", kind: "area", width: "280", height: "170", format: "compact", static: true, style: "width:100%;min-width:260px" }}
   props={fleet}
   rows={[{ label: "three regions" }]}
   cols={[

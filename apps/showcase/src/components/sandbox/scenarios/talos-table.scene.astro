@@ -47,6 +47,8 @@ const runs = [
      the stage is taller than wide: the box takes that height, and tighter
      cell padding keeps all four columns in view. */
   .runs { --talos-table-max-h: 15rem; }
+  /* The package's head rule (.talos-table thead th) outranks .talos-table__num. */
+  .runs th.talos-table__num { text-align: right; }
   @media (max-width: 640px) {
     .runs { --talos-table-max-h: 22rem; }
     .runs th,
