@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import talosCodeTheme from "./talos-code-theme.mjs";
+import rehypeDocsSections from "./rehype-docs-sections.mjs";
 
 // Wrap every markdown table in a horizontal scroll container, so a wide table
 // (nowrap inline code in cells) scrolls inside the column instead of
@@ -44,7 +45,7 @@ export default defineConfig({
   },
   integrations: [mdx(), sitemap()],
   markdown: {
-    rehypePlugins: [rehypeScrollTables],
+    rehypePlugins: [rehypeScrollTables, rehypeDocsSections],
     // talos theme: every token colour is a var(--talos-code-*) defined in
     // DocsShell, so code tracks the Talos palette. The transformer puts the
     // chamfer engine classes on every fenced <pre>, so code blocks draw their

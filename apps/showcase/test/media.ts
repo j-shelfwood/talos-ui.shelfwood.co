@@ -184,7 +184,7 @@ for (const [slug, c] of Object.entries(CASES)) {
   });
   page.on("response", (r) => r.status() >= 400 && !/pass-0418/.test(r.url()) && errors.push(`${r.status()} ${r.url()}`));
   try {
-    await page.goto(`${BASE}/docs/${c.path}/`);
+    await page.goto(`${BASE}/sandbox/${c.path}/`);
     await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag, { timeout: 10000 });
     const target = page.locator("[data-sandbox] [data-sandbox-target]");
     assert.equal(await target.evaluate((el) => el.localName), tag, "the stage target is the element");

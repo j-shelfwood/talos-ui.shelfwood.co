@@ -9,7 +9,7 @@ const docs = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
-    /** Custom element tag or CSS block name: renders the page in the workbench frame. */
+    /** Custom element tag or CSS block name: the page gets a full-screen sandbox and a Settings reference. */
     workbench: z.string().optional(),
   }),
 });

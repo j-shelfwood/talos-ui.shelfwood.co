@@ -1,8 +1,8 @@
 ---
 /**
  * One gallery card: the live component in its compact scene, then a footer
- * with its name, its purpose and an arrow to its docs page, where its settings
- * live on the workbench. The scene sits in a `<template>` that `gallery.ts`
+ * with its name, its purpose and an arrow to its full-screen sandbox (or its
+ * docs page when it has none). The scene sits in a `<template>` that `gallery.ts`
  * mounts when the card nears the viewport, so the page upgrades only the
  * components a reader scrolls to; the card keeps its natural height, which
  * the masonry grid reads.
@@ -11,7 +11,7 @@ import type { Card } from "./catalog";
 
 interface Props {
   card: Card;
-  /** The card's docs page. */
+  /** The card's sandbox, else its docs page. */
   href: string;
 }
 const { card, href } = Astro.props;

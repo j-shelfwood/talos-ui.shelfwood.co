@@ -300,3 +300,19 @@ export const docsNav: DocsNavGroup[] = [
 
 /** "/docs/getting-started/" from a collection id. */
 export const slugToHref = (slug: string) => `/${slug}/`;
+
+/** "/sandbox/data/table/" from a collection id: the full-screen workbench of a docs page with `workbench:`. */
+export const sandboxHref = (slug: string) => `/sandbox/${slug.replace(/^docs\//, "")}/`;
+
+/** The nav group of a page and its neighbours in it that pass `keep`, for prev / next. */
+export function navNeighbours(slug: string, keep: (slug: string) => boolean = () => true) {
+  const group = docsNav.find((g) => g.items.some((i) => i.slug === slug));
+  const items = group ? group.items.filter((i) => i.slug === slug || keep(i.slug)) : [];
+  const at = items.findIndex((i) => i.slug === slug);
+  return {
+    group,
+    item: items[at],
+    prev: at > 0 ? items[at - 1] : null,
+    next: at >= 0 && at < items.length - 1 ? items[at + 1] : null,
+  };
+}

@@ -7,8 +7,10 @@ interface Props {
   description?: string;
   /** Collection id of the current page, e.g. "docs/tokens", for active state. */
   slug: string;
+  /** The page's full-screen sandbox, for a component page. */
+  sandbox?: string;
 }
-const { title, description, slug } = Astro.props;
+const { title, description, slug, sandbox } = Astro.props;
 const currentGroup = docsNav.find((g) => g.items.some((i) => i.slug === slug));
 const currentItem = currentGroup?.items.find((i) => i.slug === slug);
 ---
@@ -62,6 +64,9 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
           <span class="talos-eyebrow">// {title}</span>
           <h1 class="docs-title">{title}</h1>
           {description && <p class="talos-muted docs-lede">{description}</p>}
+          {sandbox && (
+            <a class="talos-button talos-button--secondary talos-button--sm docs-sandbox" href={sandbox}>Open the sandbox →</a>
+          )}
         </div>
         <article class="docs-prose">
           <slot />
@@ -73,15 +78,14 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
       /* The document shell (:root/html/body, ambient, nav, scripts) lives in
          BaseLayout. Only the docs-specific two-column frame + prose live here. */
 
-      /* --- Two-column frame ---------------------------------------------- */
+      /* --- Two-column frame: nav rail + the rest of the viewport ---------- */
       .docs-frame {
         position: relative;
         z-index: 2;
         display: grid;
-        grid-template-columns: 15rem minmax(0, 1fr);
-        max-width: 1180px;
-        margin: 0 auto;
-        padding-top: calc(var(--site-nav-h) + 1rem); /* clear the fixed SiteNav */
+        grid-template-columns: clamp(13rem, 13vw, 17rem) minmax(0, 1fr);
+        column-gap: var(--site-gutter);
+        padding: calc(var(--site-nav-h) + 1rem) var(--site-gutter) 0; /* clear the fixed SiteNav */
         align-items: start;
       }
       .docs-sidebar {
@@ -91,7 +95,7 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
       }
       .docs-main {
         min-width: 0;
-        padding: 3.5rem 2.5rem 6rem;
+        padding: 3.5rem 0 6rem;
       }
       .docs-head { margin-bottom: 2.5rem; }
       .docs-title {
@@ -103,6 +107,7 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         line-height: 1.05;
       }
       .docs-lede { max-width: 60ch; font-size: var(--talos-text-md); }
+      .docs-sandbox { align-self: flex-start; justify-self: start; margin-top: 0.5rem; }
 
       .docs-nav {
         position: sticky;
@@ -116,7 +121,6 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         .docs-frame { grid-template-columns: minmax(0, 1fr); }
         .docs-nav {
           position: static;
-          margin: 0 1.25rem;
           border: 1px solid var(--talos-edge-subtle);
           background: var(--talos-surface-1);
         }
@@ -159,17 +163,60 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
           border-right: 0;
           border-top: 1px solid var(--talos-edge-subtle);
         }
-        .docs-main { padding: 2rem 1.25rem 4rem; }
+        .docs-main { padding: 2rem 0 4rem; }
         /* The cursor crosshair is decoration; over narrow prose it reads as a
            rule through the text. */
         .ambient-overlay { --talos-crosshair: transparent; }
       }
 
-      /* --- Markdown prose, Talos-styled ---------------------------------- */
-      /* Text keeps a 70ch measure; live demos take the full column so wide
-         components (console, timeline, graph) render at a working width. */
-      .docs-prose > :not(.not-content) { max-width: 70ch; }
-      .docs-prose > * + * { margin-top: 1.15rem; }
+      /* --- Section grid (rehype-docs-sections.mjs) ------------------------ */
+      /* No centred text column: text-only sections tile across the row at a
+         readable width, a section with demos, code or tables spans the row,
+         and inside it each run of text sits beside the artifacts it explains
+         once the section is wide enough. Narrower, everything stacks in
+         source order. Long text flows into columns rather than one wide line. */
+      .docs-prose {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+        gap: 3.5rem var(--site-gutter);
+        align-items: start;
+      }
+      .docs-prose > :not(.docs-section),
+      .docs-section--wide,
+      .docs-section--lead { grid-column: 1 / -1; }
+      .docs-section {
+        container-type: inline-size;
+        display: grid;
+        gap: 1.5rem;
+        align-content: start;
+        min-width: 0;
+      }
+      .docs-pair {
+        display: grid;
+        gap: 1.25rem var(--site-gutter);
+        align-items: start;
+        min-width: 0;
+      }
+      .docs-pair__text,
+      .docs-pair__media { min-width: 0; }
+      .docs-pair__text {
+        columns: 28rem;
+        column-gap: var(--site-gutter);
+      }
+      .docs-pair__text > :is(h3, h4) { column-span: all; break-after: avoid; }
+      .docs-pair__text > :is(p, li, blockquote, dl) { break-inside: avoid; }
+      .docs-pair__text > * + *,
+      .docs-pair__media > * + *,
+      .docs-section--reference > * + * { margin-top: 1.15rem; }
+      .docs-pair__text > :first-child,
+      .docs-pair__media > :first-child { margin-top: 0; }
+      .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 1rem; }
+      @container (min-width: 64rem) {
+        .docs-pair:has(> .docs-pair__text + .docs-pair__media) {
+          grid-template-columns: minmax(22rem, 0.4fr) minmax(0, 1fr);
+        }
+        .docs-pair:has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
+      }
       .docs-prose p:not(.not-content *),
       .docs-prose li:not(.not-content *) {
         font-family: var(--talos-font-body, var(--talos-font-display));
@@ -183,7 +230,7 @@ const currentItem = currentGroup?.items.find((i) => i.slug === slug);
         text-transform: uppercase;
         letter-spacing: var(--talos-tracking-hud-tight);
         color: var(--talos-text-primary);
-        margin-top: 2.75rem;
+        margin-top: 0;
       }
       .docs-prose h2:not(.not-content *) {
         font-size: calc(1.15rem * var(--talos-type-scale));

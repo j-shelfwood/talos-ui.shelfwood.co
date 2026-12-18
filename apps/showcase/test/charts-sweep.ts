@@ -54,7 +54,7 @@ const shapes = (page: Page, selector: string) =>
 const failures: string[] = [];
 const rows: string[] = [];
 for (const name of PAGES) {
-  const path = `/docs/charts/${name}/`;
+  const path = `/sandbox/charts/${name}/`;
   const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -78,7 +78,13 @@ for (const name of PAGES) {
       return Math.round(Math.max(r.right, inner) - box.right);
     });
     assert.ok(spill <= 1, `${path} stage chart spills ${spill}px past its window`);
-    const variants = await shapes(page, `.variants ${tag}`);
+    const docs = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    docs.on("pageerror", (e) => errors.push(e.message));
+    await docs.goto(`${BASE}/docs/charts/${name}/`);
+    await docs.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector(`.variants ${t}`), tag);
+    await docs.waitForTimeout(800);
+    const variants = await shapes(docs, `.variants ${tag}`);
+    await docs.close();
     assert.ok(variants.length > 0, `${path} has no Variants instances`);
     assert.ok(variants.every((n) => n > 0), `${path} a Variants instance draws nothing: ${variants.join(",")}`);
     const controls = await page.locator(".sandbox__panel [data-setting]").count();

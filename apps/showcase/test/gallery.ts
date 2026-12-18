@@ -100,8 +100,8 @@ assert.deepEqual(unupgraded, [], "every element card holds its upgraded element"
 
 // --- a card is a scene, a name, a purpose and a link -----------------------------
 assert.equal(await page.locator(".gcard__controls, [data-gcard] [data-setting]").count(), 0, "no card carries settings controls");
-const unlinked = await page.locator("[data-gcard]").evaluateAll((cs) => cs.filter((c) => !c.querySelector("a.gcard__foot[href^='/docs/']")).map((c) => c.getAttribute("aria-label")));
-assert.deepEqual(unlinked, [], "every card links to a docs page");
+const unlinked = await page.locator("[data-gcard]").evaluateAll((cs) => cs.filter((c) => !c.querySelector("a.gcard__foot[href^='/sandbox/'], a.gcard__foot[href^='/docs/']")).map((c) => c.getAttribute("aria-label")));
+assert.deepEqual(unlinked, [], "every card links to its sandbox or docs page");
 const repeats = await page.locator(shown).evaluateAll((cs, single) =>
   cs.flatMap((c) => {
     const id = (c as HTMLElement).dataset.id!;
