@@ -3,21 +3,47 @@
  * instead of one centred text column.
  *
  * Every `h2` opens a `section.docs-section`; content before the first `h2` is
- * the lead section. Inside a section, runs of text (paragraphs, lists, `h3`)
- * and runs of artifacts (live demos and other MDX components, code blocks,
- * tables) pair up as `div.docs-pair` > `div.docs-pair__text` +
- * `div.docs-pair__media`, in source order: a text node after an artifact, or
- * any `h3`, opens the next pair. A section holding an artifact is marked
- * `docs-section--wide` (it spans the row; its pairs sit side by side when
- * there is room); a text-only section is one tile of the section grid.
+ * the lead section. Inside a section, text (paragraphs, lists, `h3`) and
+ * artifacts (live demos and other MDX components, code blocks, tables) pair up
+ * as `div.docs-pair` > `div.docs-pair__text` + `div.docs-pair__media`. An
+ * `h3` opens a pair. Text that follows an artifact explains it and joins the
+ * same pair's text column, unless another artifact follows that text, which
+ * the text then introduces in a pair of its own. A section holding an
+ * artifact is marked `docs-section--wide` (it spans the row; its pairs sit
+ * side by side when there is room), and its consecutive text-only pairs are
+ * wrapped in one `div.docs-flow`. Consecutive text-only sections are wrapped
+ * in a `div.docs-flow` too: DocsShell flows each into reading-width columns
+ * across the row, at most as many as its text fills (`--flow-cols`).
+ * Consecutive sections whose only artifacts are tables share a
+ * `div.docs-tiles` grid. Empty MDX expressions (`{/* comments *\/}`) are
+ * dropped. A `<style>` or `<script>` renders nothing, so it takes no part in
+ * pairing: it moves to the end of its section.
  * MDX import/export nodes stay at the root, where MDX expects them.
  */
 const ESM = new Set(["mdxjsEsm"]);
-const TEXT_TAGS = new Set(["p", "ul", "ol", "dl", "blockquote", "h3", "h4", "h5", "h6", "hr"]);
+const TEXT_TAGS = new Set(["p", "ul", "ol", "dl", "blockquote", "h4", "h5", "h6", "hr"]);
 
 const isBlank = (n) => n.type === "text" && !n.value.trim();
-const isText = (n) => n.type === "element" && TEXT_TAGS.has(n.tagName);
+const isEmptyExpression = (n) =>
+  n.type === "mdxFlowExpression" && !n.value.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+const INERT_TAGS = new Set(["style", "script"]);
+const isInert = (n) =>
+  INERT_TAGS.has(n.tagName ?? n.name) || (n.type === "raw" && /^\s*<(style|script)\b/i.test(n.value));
+const isHeading = (n) => n.type === "element" && n.tagName === "h3";
+const isText = (n) => n.type === "comment" || (n.type === "element" && TEXT_TAGS.has(n.tagName));
+const hasClass = (n, c) => n.properties?.className?.includes(c);
 const el = (tagName, className, children = []) => ({ type: "element", tagName, properties: { className }, children });
+const textLength = (n) => (n.type === "text" ? n.value.trim().length : (n.children ?? []).reduce((sum, c) => sum + textLength(c), 0));
+
+/** Characters one flow column holds before the next column is worth opening. */
+const COLUMN_CHARS = 450;
+
+/** A `div.docs-flow` capped at as many columns as its text fills (set once its children are in). */
+const capColumns = (flow) => {
+  const cols = Math.max(1, Math.min(4, Math.floor(textLength(flow) / COLUMN_CHARS)));
+  flow.properties.style = `--flow-cols: ${cols}`;
+  return flow;
+};
 
 function section(heading) {
   const s = el("section", ["docs-section"], heading ? [heading] : []);
@@ -25,28 +51,81 @@ function section(heading) {
   return s;
 }
 
-/** Splits one section's nodes into text/media pairs and appends them. */
-function fill(target, nodes) {
-  let pair = null;
+/** Splits nodes into runs of one kind: an `h3` alone, text, or artifacts. */
+function runs(nodes) {
+  const out = [];
+  for (const node of nodes) {
+    const kind = isHeading(node) ? "heading" : isText(node) ? "text" : "media";
+    const last = out.at(-1);
+    if (last && last.kind === kind && kind !== "heading") last.nodes.push(node);
+    else out.push({ kind, nodes: [node] });
+  }
+  return out;
+}
+
+/** Splits one section's nodes into text/media pairs and returns them. */
+function pairs(nodes) {
+  const out = [];
   let text = null;
   let media = null;
-  for (const node of nodes) {
-    const textual = isText(node) || node.type === "comment";
-    const opens = !pair || (textual && media) || (node.type === "element" && node.tagName === "h3");
-    if (opens) {
-      pair = el("div", ["docs-pair"]);
-      text = media = null;
+  const open = () => {
+    out.push({ text: (text = []), media: (media = []) });
+  };
+  const all = runs(nodes);
+  all.forEach((run, i) => {
+    if (run.kind === "heading") open();
+    else if (!out.length) open();
+    else if (run.kind === "text" && media.length && all[i + 1]?.kind === "media") open();
+    (run.kind === "media" ? media : text).push(...run.nodes);
+  });
+  return out;
+}
+
+/** Fills a section with its pairs; consecutive text-only pairs of a wide section share one flow. */
+function fill(target, nodes) {
+  const inert = nodes.filter(isInert);
+  const list = pairs(nodes.filter((n) => !isInert(n)));
+  const wide = list.some((p) => p.media.length);
+  if (wide) target.properties.className.push("docs-section--wide");
+  if (wide && list.every((p) => p.media.every((n) => hasClass(n, "docs-table-scroll")))) {
+    target.properties.className.push("docs-section--table");
+  }
+  let flow = null;
+  for (const p of list) {
+    const pair = el("div", ["docs-pair"]);
+    if (p.text.length) pair.children.push(el("div", ["docs-pair__text"], p.text));
+    if (p.media.length) pair.children.push(el("div", ["docs-pair__media"], p.media));
+    if (wide && !p.media.length) {
+      if (!flow) target.children.push((flow = el("div", ["docs-flow"])));
+      flow.children.push(pair);
+    } else {
+      flow = null;
       target.children.push(pair);
     }
-    if (textual) {
-      if (!text) pair.children.push((text = el("div", ["docs-pair__text"])));
-      text.children.push(node);
+  }
+  target.children.filter((c) => hasClass(c, "docs-flow")).forEach(capColumns);
+  target.children.push(...inert);
+}
+
+/**
+ * Wraps each run of consecutive text-only sections in one `div.docs-flow`,
+ * and each run of sections whose only artifacts are tables in one
+ * `div.docs-tiles`, so narrow reference tables sit side by side.
+ */
+function flowSections(sections) {
+  const out = [];
+  let group = null;
+  for (const s of sections) {
+    const kind = !hasClass(s, "docs-section--wide") ? "docs-flow" : hasClass(s, "docs-section--table") ? "docs-tiles" : null;
+    if (!kind) {
+      group = null;
+      out.push(s);
     } else {
-      if (!media) pair.children.push((media = el("div", ["docs-pair__media"])));
-      media.children.push(node);
-      target.properties.className.includes("docs-section--wide") || target.properties.className.push("docs-section--wide");
+      if (!hasClass(group ?? {}, kind)) out.push((group = el("div", [kind])));
+      group.children.push(s);
     }
   }
+  return out.map((s) => (hasClass(s, "docs-flow") ? capColumns(s) : s));
 }
 
 export default function rehypeDocsSections() {
@@ -64,7 +143,7 @@ export default function rehypeDocsSections() {
     };
     for (const node of tree.children) {
       if (ESM.has(node.type)) esm.push(node);
-      else if (isBlank(node)) continue;
+      else if (isBlank(node) || isEmptyExpression(node)) continue;
       else if (node.type === "element" && node.tagName === "h2") {
         flush();
         current = section(node);
@@ -74,6 +153,6 @@ export default function rehypeDocsSections() {
       }
     }
     flush();
-    tree.children = [...esm, ...sections];
+    tree.children = [...esm, ...flowSections(sections)];
   };
 }

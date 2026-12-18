@@ -31,6 +31,7 @@ bun install
 bun run dev                  # astro dev on :4321
 bun --filter showcase check  # astro check (typecheck — also the CI gate)
 bun run build                # static build → apps/showcase/dist
+bun --filter showcase test:docs-sections  # docs body grouping (pairs, flows, tiles); no browser
 # workbench browser check, against the served build (any static server on dist):
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:sandbox
 SANDBOX_BASE=http://127.0.0.1:<port> bun --filter showcase test:workbench  # forms + components pages

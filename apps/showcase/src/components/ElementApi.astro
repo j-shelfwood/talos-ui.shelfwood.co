@@ -30,7 +30,7 @@ const contractHref = "/docs/instruments/contract/";
 ---
 
 <div class="element-api">
-  {showAttributes && (<>
+  {showAttributes && (<section class="element-api__group element-api__group--wide">
   <h2 id="attributes">Attributes</h2>
   <p>
     Generated from <code>custom-elements.json</code> in the installed package.
@@ -50,10 +50,10 @@ const contractHref = "/docs/instruments/contract/";
       ))}
     </tbody>
   </table></div>
-  </>)}
+  </section>)}
 
   {members.length > 0 && (
-    <>
+    <section class="element-api__group">
       <h3 id="properties">Properties and methods</h3>
       <div class="docs-table-scroll"><table>
         <thead><tr><th>Member</th><th>Type</th><th>Description</th></tr></thead>
@@ -67,11 +67,11 @@ const contractHref = "/docs/instruments/contract/";
           ))}
         </tbody>
       </table></div>
-    </>
+    </section>
   )}
 
   {events.length > 0 && (
-    <>
+    <section class="element-api__group">
       <h3 id="events">Events</h3>
       <div class="docs-table-scroll"><table>
         <thead><tr><th>Event</th><th>Type</th><th>Description</th></tr></thead>
@@ -85,25 +85,25 @@ const contractHref = "/docs/instruments/contract/";
           ))}
         </tbody>
       </table></div>
-    </>
+    </section>
   )}
 
   {slots.length > 0 && (
-    <>
+    <section class="element-api__group">
       <h3 id="slots">Slots</h3>
       <ul>{slots.map((s) => <li><code>{s.name || "(default)"}</code>{s.description ? `: ${s.description}` : ""}</li>)}</ul>
-    </>
+    </section>
   )}
 
   {parts.length > 0 && (
-    <>
+    <section class="element-api__group">
       <h3 id="parts">CSS parts</h3>
       <p>{parts.map((p, i) => <>{i > 0 && ", "}<code>::part({p.name})</code></>)}</p>
-    </>
+    </section>
   )}
 
   {props.length > 0 && (
-    <>
+    <section class="element-api__group">
       <h3 id="css-properties">Custom properties read</h3>
       <div class="docs-table-scroll"><table>
         <thead><tr><th>Property</th><th>Default</th><th>Description</th></tr></thead>
@@ -117,6 +117,6 @@ const contractHref = "/docs/instruments/contract/";
           ))}
         </tbody>
       </table></div>
-    </>
+    </section>
   )}
 </div>

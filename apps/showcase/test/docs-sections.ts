@@ -1,0 +1,74 @@
+/**
+ * Pins how rehype-docs-sections groups a docs body: which nodes pair up,
+ * which flow as text and which tile. Runs on synthetic hast trees, no browser.
+ *   bun test/docs-sections.ts
+ */
+import assert from "node:assert/strict";
+import rehypeDocsSections from "../rehype-docs-sections.mjs";
+
+type Node = { type: string; tagName?: string; name?: string; value?: string; properties?: any; children?: Node[] };
+const h = (tagName: string, text = tagName, className?: string[]): Node => ({
+  type: "element", tagName, properties: className ? { className } : {}, children: [{ type: "text", value: text }],
+});
+const demo = (): Node => ({ type: "element", tagName: "div", properties: { className: ["talos-demo"] }, children: [] });
+const table = (): Node => ({ type: "element", tagName: "div", properties: { className: ["docs-table-scroll"] }, children: [h("table")] });
+const style = (): Node => ({ type: "mdxJsxFlowElement", name: "style", children: [] });
+const comment = (): Node => ({ type: "mdxFlowExpression", value: "/* note */" });
+
+/** Runs the plugin and prints the tree as `class[children]`, text as its value. */
+function shape(children: Node[]): string {
+  const tree = { type: "root", children };
+  rehypeDocsSections()(tree);
+  const show = (n: Node): string => {
+    const cls = n.properties?.className?.join(".");
+    if (n.type === "text") return n.value!;
+    if (cls?.startsWith("docs-")) return `${cls}[${n.children!.map(show).join(" ")}]`;
+    return n.tagName ?? n.name ?? n.type;
+  };
+  return tree.children.map(show).join(" ");
+}
+
+const cases: [string, Node[], string][] = [
+  [
+    "an h3, its demo and the explanation after it share one pair",
+    [h("h2", "S"), h("h3", "H"), demo(), h("p", "why")],
+    "docs-section.docs-section--wide[h2 docs-pair[docs-pair__text[h3 p] docs-pair__media[div]]]",
+  ],
+  [
+    "text followed by another artifact introduces it in a pair of its own",
+    [h("h2", "S"), h("p", "a"), demo(), h("p", "b"), demo(), h("p", "c")],
+    "docs-section.docs-section--wide[h2 docs-pair[docs-pair__text[p] docs-pair__media[div]] docs-pair[docs-pair__text[p p] docs-pair__media[div]]]",
+  ],
+  [
+    "a style after the explanation does not split it from its artifact",
+    [h("h2", "S"), table(), h("p", "why"), style()],
+    "docs-tiles[docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]] style]]",
+  ],
+  [
+    "an empty MDX comment leaves no box and the lead stays text",
+    [comment(), h("p", "lead"), h("h2", "S"), h("p", "x")],
+    "docs-flow[docs-section.docs-section--lead[docs-pair[docs-pair__text[p]]] docs-section[h2 docs-pair[docs-pair__text[p]]]]",
+  ],
+  [
+    "text-only pairs inside a wide section share one flow",
+    [h("h2", "S"), h("h3", "A"), h("p", "a"), h("h3", "B"), h("p", "b"), h("h3", "C"), demo()],
+    "docs-section.docs-section--wide[h2 docs-flow[docs-pair[docs-pair__text[h3 p]] docs-pair[docs-pair__text[h3 p]]] docs-pair[docs-pair__text[h3] docs-pair__media[div]]]",
+  ],
+  [
+    "consecutive table-only sections tile; a demo section breaks the run",
+    [h("h2", "A"), table(), h("h2", "B"), h("p", "b"), table(), h("h2", "C"), demo()],
+    "docs-tiles[docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__media[docs-table-scroll[table]]]] docs-section.docs-section--wide.docs-section--table[h2 docs-pair[docs-pair__text[p] docs-pair__media[docs-table-scroll[table]]]]] docs-section.docs-section--wide[h2 docs-pair[docs-pair__media[div]]]",
+  ],
+];
+
+let failed = 0;
+for (const [name, input, expected] of cases) {
+  try {
+    assert.equal(shape(structuredClone(input)), expected);
+  } catch (e) {
+    failed++;
+    console.error(`FAIL ${name}\n  ${(e as Error).message.split("\n").join("\n  ")}`);
+  }
+}
+console.log(failed ? `docs-sections: ${failed}/${cases.length} failed` : `docs-sections: ${cases.length}/${cases.length} pass`);
+process.exit(failed ? 1 : 0);
