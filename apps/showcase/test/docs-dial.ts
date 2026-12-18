@@ -2,7 +2,8 @@
  * The docs dial against the built site: it runs the full height of the
  * viewport and rests on the current page under the pointer; the wheel, a drag
  * and the keyboard turn it a row (or a group) at a time without leaving the
- * page; a click or Enter opens the aimed page; on a phone the bar opens the
+ * page; the reel is one tab stop, so Tab leaves it for the page content; a
+ * click or Enter opens the aimed page; on a phone the bar opens the
  * reel over the screen and Escape closes it; without script it is a plain
  * scrolling list of every page.
  * Run: bun run build && (serve apps/showcase/dist) && SANDBOX_BASE=http://127.0.0.1:4911 bun test/docs-dial.ts
@@ -14,6 +15,19 @@ const BASE = process.env.SANDBOX_BASE ?? "http://127.0.0.1:4911";
 const GAUGE = `${BASE}/docs/instruments/gauge/`;
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 const errors: string[] = [];
+
+/**
+ * Headless Chromium never reveals the incoming document of a cross-document
+ * view transition (no frame, no requestAnimationFrame, so input is never
+ * acknowledged and the next mouse or key call hangs). The outgoing page skips
+ * its transition, so each navigation swaps instantly as without support.
+ */
+const skipViewTransitions = () =>
+  addEventListener("pageswap", (e) => {
+    const vt = (e as Event & { viewTransition?: ViewTransition }).viewTransition;
+    vt?.ready.catch(() => {});
+    vt?.skipTransition();
+  });
 
 /** The aimed row, its distance from the window's centre line, the readout and the URL. */
 async function state(page: Page) {
@@ -40,6 +54,7 @@ async function state(page: Page) {
 
 // --- desktop: full height, rests on the current page ---------------------------
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+await page.addInitScript(skipViewTransitions);
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(GAUGE, { waitUntil: "networkidle" });
 let s = await state(page);
@@ -81,8 +96,18 @@ await page.mouse.click(200, 540);
 await page.waitForLoadState("networkidle");
 assert.notEqual((await state(page)).path, "/docs/instruments/gauge/", `a click after a drag that ended off the dial opens the aimed row (${dragged})`);
 
-// --- keyboard: arrows move focus and the drum follows; Page keys jump groups ----
+// --- keyboard: the reel is one tab stop; Tab from it reaches the page content ----
 await page.goto(GAUGE, { waitUntil: "networkidle" });
+assert.equal(await page.locator('.dial__link[tabindex="0"]').count(), 1, "one dial link is a tab stop");
+await page.focus('.dial__link[aria-current="page"]');
+let tabs = 0;
+while (tabs < 3 && !(await page.evaluate(() => !!document.activeElement?.closest("#content")))) {
+  await page.keyboard.press("Tab");
+  tabs++;
+}
+assert.equal(await page.evaluate(() => !!document.activeElement?.closest("#content")), true, `Tab from the dial reaches the page content within 3 presses (${tabs})`);
+
+// --- keyboard: arrows move focus and the drum follows; Page keys jump groups ----
 await page.focus('.dial__link[aria-current="page"]');
 await page.keyboard.press("ArrowDown");
 await page.keyboard.press("ArrowDown");
@@ -116,6 +141,7 @@ for (const [width, height] of [[1280, 800], [2560, 1440]]) {
 
 // --- phone: the bar opens the reel over the screen; Escape closes it ----------------
 const phone = await browser.newPage({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true });
+await phone.addInitScript(skipViewTransitions);
 phone.on("pageerror", (e) => errors.push(`430px: ${e.message}`));
 await phone.goto(GAUGE, { waitUntil: "networkidle" });
 assert.equal(await phone.locator(".dial__panel").isVisible(), false, "the reel stays closed behind the bar");

@@ -2,8 +2,9 @@
  * The docs dial's client side. It places every row of the server-rendered
  * page list on a cylinder about the dial's centre line and turns that drum
  * with a spring: the wheel and a drag aim it one detent (one row) at a time,
- * the keyboard moves focus through the links and the drum follows focus,
- * and a click on a link opens its page. The drum rests on the current page;
+ * the arrow, Page, Home and End keys move focus through the links and the
+ * drum follows focus, and a click or Enter on a link opens its page. The
+ * aimed link is the reel's only tab stop, so Tab leaves the dial in one press. The drum rests on the current page;
  * the readout names the aimed row's group and number, and offers a way back
  * when the aim has left the current page. Reduced motion turns without the
  * spring. On a phone the panel opens over the screen from the page bar.
@@ -14,6 +15,9 @@ const RADIUS = 0.46;
 
 /** Perspective distance of the drum, in pixels. */
 const PERSPECTIVE = 900;
+
+/** Squash (cosine of a row's turn) below which a label is hidden, so the edge rows do not overlap. */
+const LEGIBLE = 0.62;
 
 /** Wheel travel, in pixels, that turns the drum one row. */
 const WHEEL_DETENT = 40;
@@ -87,16 +91,16 @@ export function mountDocsDial(root: HTMLElement) {
     const step = (360 / Math.PI) * Math.asin(h / (2 * radius));
     rows.forEach((r, i) => {
       const a = (i - v) * step;
-      const seen = Math.abs(a) < 88;
       const shown = Math.max(-90, Math.min(90, a));
-      const fade = seen ? Math.cos((a * Math.PI) / 180) ** 1.6 + "" : "0";
-      r.style.transform = `perspective(${PERSPECTIVE}px) translateZ(${-radius}px) rotateX(${-shown}deg) translateZ(${radius}px)`;
-      r.style.opacity = fade;
-      r.style.pointerEvents = seen ? "" : "none";
       const t = (shown * Math.PI) / 180;
+      const fade = Math.abs(a) < 88 ? Math.cos(t) ** 1.6 : 0;
+      const legible = Math.min(1, Math.max(0, (Math.cos(t) - LEGIBLE) / 0.18));
+      r.style.transform = `perspective(${PERSPECTIVE}px) translateZ(${-radius}px) rotateX(${-shown}deg) translateZ(${radius}px)`;
+      r.style.opacity = String(fade * legible);
+      r.style.pointerEvents = legible > 0 ? "" : "none";
       const depth = radius * Math.cos(t) - radius;
       ticks[i].style.transform = `translateY(${((radius * Math.sin(t) * PERSPECTIVE) / (PERSPECTIVE - depth)).toFixed(1)}px)`;
-      ticks[i].style.opacity = fade;
+      ticks[i].style.opacity = String(fade);
     });
   }, reduce);
 
@@ -104,7 +108,10 @@ export function mountDocsDial(root: HTMLElement) {
   function aimAt(i: number) {
     aim = Math.max(0, Math.min(links.length - 1, i));
     const a = links[aim];
-    for (const l of links) l.toggleAttribute("data-aimed", l === a);
+    for (const l of links) {
+      l.toggleAttribute("data-aimed", l === a);
+      l.tabIndex = l === a ? 0 : -1;
+    }
     drum.to(rowOf[aim]);
     readGroup.textContent = a.dataset.group ?? "";
     readIndex.textContent = String(a.dataset.n).padStart(3, "0");
@@ -205,7 +212,7 @@ export function mountDocsDial(root: HTMLElement) {
       return;
     }
     if (e.key !== "Tab") return;
-    const stops = [...panel.querySelectorAll<HTMLElement>("button, a[href]")].filter((el) => !el.hidden);
+    const stops = [...panel.querySelectorAll<HTMLElement>("button, a[href]")].filter((el) => !el.hidden && el.tabIndex >= 0);
     const first = stops[0];
     const last = stops[stops.length - 1];
     const at = document.activeElement;

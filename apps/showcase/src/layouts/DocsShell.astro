@@ -38,13 +38,27 @@ const { title, description, slug, sandbox } = Astro.props;
 
       /* --- Two-column frame: nav rail + the rest of the viewport ---------- */
       .docs-frame {
+        --docs-rail: clamp(15rem, 15vw, 19rem);
         position: relative;
         z-index: 2;
         display: grid;
-        grid-template-columns: clamp(15rem, 15vw, 19rem) minmax(0, 1fr);
+        grid-template-columns: var(--docs-rail) minmax(0, 1fr);
         column-gap: var(--site-gutter);
         padding: 0 var(--site-gutter) 0 0; /* the dial runs flush left, top to bottom */
         align-items: start;
+      }
+      /* The fixed nav's band stays clear: scrolled content fades out under it
+         instead of running beneath the compact nav chip. */
+      .docs-frame::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: var(--docs-rail);
+        right: 0;
+        z-index: 5;
+        height: calc(var(--site-nav-h) + 1rem);
+        background: linear-gradient(var(--talos-background) 80%, transparent);
+        pointer-events: none;
       }
       .docs-main {
         min-width: 0;
@@ -67,6 +81,7 @@ const { title, description, slug, sandbox } = Astro.props;
           grid-template-columns: minmax(0, 1fr);
           padding: calc(var(--site-nav-h) + 1rem) var(--site-gutter) 0;
         }
+        .docs-frame::before { left: 0; }
         .docs-main { padding: 2rem 0 4rem; }
         /* The cursor crosshair is decoration; over narrow prose it reads as a
            rule through the text. */
