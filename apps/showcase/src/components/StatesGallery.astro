@@ -531,10 +531,11 @@ const cells = instruments.filter((t) => !only || t === only).map((tag) => {
     max-width: 8rem;
   }
   /* One instrument's states (a component page): tiles that wrap to the row,
-     so no state hides behind a sideways scroll. */
+     so no state hides behind a sideways scroll. Empty tracks collapse, so a
+     row of fewer states than fit still spans the section. */
   .states__tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     border-top: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
     border-left: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
     color: var(--talos-foreground, #e7e9ec);

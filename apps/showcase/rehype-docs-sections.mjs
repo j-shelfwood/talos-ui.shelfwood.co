@@ -16,9 +16,9 @@
  * wrapped in one `div.docs-flow`. Consecutive text-only sections are wrapped
  * in a `div.docs-flow` too: DocsShell flows each into reading-width columns
  * across the row, at most as many as its text fills (`--flow-cols`).
- * Two or more consecutive sections whose only artifacts are tables share a
- * `div.docs-tiles` grid; a lone one stays a wide section, its text beside
- * its table. Empty MDX expressions (`{/* comments *\/}`) are
+ * Two or more consecutive short sections whose only artifacts are tables (and
+ * code) share a `div.docs-tiles` grid, unless one is much taller than the
+ * rest; a lone one stays a wide section, its text beside its table. Empty MDX expressions (`{/* comments *\/}`) are
  * dropped. A `<style>` or `<script>` renders nothing, so it takes no part in
  * pairing: it moves to the end of its section.
  * MDX import/export nodes stay at the root, where MDX expects them.
@@ -151,6 +151,38 @@ function pairs(nodes) {
   return out;
 }
 
+/**
+ * Characters (headings, text, table cells and code) a table section holds at
+ * most to tile, or to sit in half a row beside the reference Settings table.
+ * A longer one (a usage guide with code beside its table) spans the row.
+ */
+const TILE_CHARS = 2 * COLUMN_CHARS;
+
+/** A tile outweighing its share of a newspaper column by more than this spans the row instead. */
+const TILE_RATIO = 1.5;
+
+/**
+ * Splits a run of table sections where one is much taller than the others:
+ * beside it the shorter tiles would leave half the row empty. That section
+ * spans the row, and is no table tile any more (DocsShell would set it in
+ * half a row beside a short Settings table); the runs before and after it
+ * tile on their own.
+ */
+function tileRuns(run) {
+  if (run.length < 2) return run;
+  const weights = run.map(textLength);
+  const tallest = weights.indexOf(Math.max(...weights));
+  const share = (weights.reduce((a, b) => a + b, 0) - weights[tallest]) / (Math.min(3, run.length) - 1);
+  if (weights[tallest] <= TILE_RATIO * share) {
+    const tiles = el("div", ["docs-tiles"], run);
+    tiles.properties.style = `--tile-cols: ${Math.min(3, run.length)}`;
+    return [tiles];
+  }
+  const tall = run[tallest];
+  tall.properties.className = tall.properties.className.filter((c) => c !== "docs-section--table");
+  return [...tileRuns(run.slice(0, tallest)), tall, ...tileRuns(run.slice(tallest + 1))];
+}
+
 /** Fills a section with its pairs; consecutive text-only pairs of a wide section share one flow. */
 function fill(target, nodes) {
   const inert = nodes.filter(isInert);
@@ -158,7 +190,7 @@ function fill(target, nodes) {
   const wide = list.some((p) => p.media.length);
   if (wide) target.properties.className.push("docs-section--wide");
   const media = list.flatMap((p) => p.media);
-  if (media.some(isTable) && media.every((n) => isTable(n) || isCode(n))) {
+  if (media.some(isTable) && media.every((n) => isTable(n) || isCode(n)) && textLength({ children: nodes }) <= TILE_CHARS) {
     target.properties.className.push("docs-section--table");
   }
   let flow = null;
@@ -201,8 +233,7 @@ function flowSections(sections) {
   return besides(
     out.flatMap((s) => {
       if (hasClass(s, "docs-flow")) return capColumns(s, s.children.length);
-      if (hasClass(s, "docs-tiles") && s.children.length === 1) return s.children;
-      if (hasClass(s, "docs-tiles")) s.properties.style = `--tile-cols: ${Math.min(3, s.children.length)}`;
+      if (hasClass(s, "docs-tiles")) return tileRuns(s.children);
       return s;
     }),
   );
