@@ -135,12 +135,12 @@ function childMarkup(html: string): string {
   return lines.join("\n");
 }
 
-/** Puts each child element of a CSS block on its own indented line. */
+/** Lays a CSS block's markup out one element per line, indented by nesting (childMarkup). */
 function pretty(html: string): string {
   const m = html.match(/^(<[^>]+>)([\s\S]*)(<\/[a-z0-9-]+>)$/i);
   if (!m) return html;
-  const inner = m[2].trim().replace(/>\s+</g, "><");
-  return inner ? `${m[1]}\n  ${inner}\n${m[3]}` : html;
+  const inner = childMarkup(m[2]);
+  return inner ? `${m[1]}\n${inner}\n${m[3]}` : html;
 }
 
 /** Light syntax colouring with the talos code tokens: tags, attribute names, strings. */
@@ -183,8 +183,10 @@ function setControl(c: HTMLElement, s: Setting, v: Value) {
     if (c.type === "checkbox") c.checked = v !== null;
     else if (c.type === "range") {
       const special = isSpecial(s, shownValue);
+      const unset = !special && shownValue == null;
       c.closest(".sb-row")?.toggleAttribute("data-special", special);
-      if (!special && document.activeElement !== c) c.value = shownValue ?? "";
+      c.closest(".sb-row")?.toggleAttribute("data-unset", unset);
+      if (!special && document.activeElement !== c) c.value = shownValue ?? c.min;
       const out = c.parentElement?.querySelector<HTMLOutputElement>("output");
       if (out) out.textContent = special ? "—" : shownValue ?? "—";
       const pct = ((Number(c.value) - Number(c.min)) / (Number(c.max) - Number(c.min) || 1)) * 100;

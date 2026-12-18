@@ -20,7 +20,7 @@ const workbench = workbenchFor(Astro.props.name);
 
 <slot />
 
-<section class="docs-section docs-section--wide docs-section--reference">
+<section class:list={["docs-section docs-section--wide docs-section--reference", !workbench.tag && "docs-section--table"]}>
   <h2 id="settings">Settings</h2>
   <SettingsTable {...workbench} />
   {workbench.tag && <ElementApi tag={workbench.tag} attributes={false} />}
