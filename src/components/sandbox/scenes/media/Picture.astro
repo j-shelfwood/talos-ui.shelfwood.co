@@ -1,0 +1,64 @@
+---
+/**
+ * Picture scenario: the pass report of a NOAA-19 downlink, its frame held at
+ * 16/10 before a byte arrives. "Next frame" swaps the image (talos:load),
+ * "Lost frame" points it at a frame that never arrived (talos:error, the
+ * fallback names it). The picture is the workbench target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+import { PASSES, LOST_FRAME } from "@lib/sandbox/data/passes";
+const first = PASSES[1];
+---
+
+<ChartWindow title="pass report · NOAA-19 · 17 dec" width="34rem">
+  <div class="pass-report" data-pass-report data-frames={JSON.stringify([...PASSES, { ...LOST_FRAME, caption: "04:18 UTC · not received" }])}>
+    <talos-picture data-sandbox-target ratio="16/10">
+      <img src={first.src} width="640" height="400" alt={first.alt} />
+    </talos-picture>
+    <div class="pass-report__bar">
+      <span class="talos-muted" data-pass-caption>{first.caption}</span>
+      <span class="pass-report__actions">
+        <button type="button" class="talos-button talos-button--secondary talos-button--xs" data-pass-next>Next frame</button>
+        <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-pass-lost>Lost frame</button>
+      </span>
+    </div>
+  </div>
+  {!Astro.props.card && <EventLog target="talos-picture[data-sandbox-target]" events={["talos:load", "talos:error"]} />}
+</ChartWindow>
+
+<script>
+  /** Delegated, so the scene also works where it mounts later (a gallery card). */
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as Element).closest?.("[data-pass-next], [data-pass-lost]");
+    const report = btn?.closest<HTMLElement>("[data-pass-report]");
+    if (!btn || !report) return;
+    const frames: { src: string; alt: string; caption: string }[] = JSON.parse(report.dataset.frames!);
+    const img = report.querySelector("img")!;
+    const at = frames.findIndex((f) => img.getAttribute("src") === f.src);
+    const lost = frames.length - 1;
+    const next = btn.hasAttribute("data-pass-lost") ? lost : (at + 1) % lost;
+    img.alt = frames[next].alt;
+    img.src = frames[next].src;
+    report.querySelector("[data-pass-caption]")!.textContent = frames[next].caption;
+  });
+</script>
+
+<style>
+  .pass-report {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .pass-report__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: var(--talos-text-xs);
+  }
+  .pass-report__actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>

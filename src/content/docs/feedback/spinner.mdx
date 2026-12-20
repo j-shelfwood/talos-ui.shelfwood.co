@@ -1,0 +1,69 @@
+---
+title: Spinner
+workbench: talos-spinner
+description: A faint HUD ring with a bright accent arc that sweeps to read as motion.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="span"
+  corner="state"
+  base={{ class: "talos-spinner", role: "status", "aria-label": "Loading" }}
+  rows={[{ label: "spinning", attrs: {} }]}
+  cols={[{ label: "default", attrs: {} }]}
+/>
+
+Under `prefers-reduced-motion: reduce` the ring stops and holds its arc in
+place, so the busy state stays visible without movement.
+
+## Variants
+
+<Variants
+  as="span"
+  corner="size"
+  base={{ class: "talos-spinner", role: "status", "aria-label": "Loading" }}
+  rows={[{ label: "ring", attrs: {} }]}
+  cols={[
+    { label: "sm · 14px", attrs: { class: "talos-spinner--sm" } },
+    { label: "md · 20px", attrs: {} },
+    { label: "lg · 32px", attrs: { class: "talos-spinner--lg" } },
+    { label: "48px", attrs: { style: "--talos-spinner-size:48px" } },
+  ]}
+/>
+
+## How to use it
+
+`.talos-spinner` says "working, no idea how long": a faint full ring with a
+bright accent arc across its top and right edges, turning once every 0.9 s.
+Put it next to the words that say what is being waited for. When the length of
+the wait is known, show a [progress bar](/docs/feedback/progress/) instead;
+when a page region is loading its content, a [skeleton](/docs/feedback/skeleton/)
+holds the layout better.
+
+```html
+<span class="talos-spinner" role="status" aria-label="Reconnecting"></span>
+<span class="talos-spinner talos-spinner--sm"></span>
+<span class="talos-spinner talos-spinner--lg"></span>
+```
+
+Size rides one custom property, `--talos-spinner-size`: `--sm` is 14px, the
+default (and `--md`) 20px, `--lg` 32px. Set the property directly for any
+other diameter. The 2px border stays, so a larger ring reads thinner.
+
+The spinner is decoration to assistive tech unless you name it: give it
+`role="status"` and an `aria-label` when it is the only sign of the wait, or
+leave it unnamed beside a text that already says so. Inside a button, use the
+button's own `talos-button--loading` state.
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-spinner` | arc-ring loader, 20px, spinning 0.9s linear |
+| `.talos-spinner--sm` | 14px ring (`--talos-spinner-size`) |
+| `.talos-spinner--md` | 20px ring (the default size, spelled out) |
+| `.talos-spinner--lg` | 32px ring |
+| `--talos-spinner-size` | any diameter |

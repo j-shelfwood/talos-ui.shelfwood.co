@@ -1,0 +1,71 @@
+---
+title: Range
+workbench: .talos-range
+description: A hairline-track slider with a square HUD thumb, styled identically across the WebKit and Mozilla pseudo-elements.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="input"
+  corner="state"
+  base={{ type: "range", class: "talos-range", min: "0", max: "50", step: "5", value: "10", style: "--_pct: 20; width: 12rem", "aria-label": "Traffic to canary" }}
+  rows={[{ label: "range", attrs: {} }]}
+  cols={[
+    { label: "enabled", attrs: {} },
+    { label: "unfilled", attrs: { style: "width: 12rem" } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+`.talos-range` has no modifiers in `talos-classes.json`. Its look changes with
+the states above and with `--_pct`, the filled share of the track.
+
+## How to use it
+
+`.talos-range` is a native `<input type="range">` stripped to a 2px hairline
+track and a square thumb, no round handle. The styling is declared once for
+`::-webkit-slider-*` and once for `::-moz-range-*`, so the same mechanical
+shape reads in every engine. It needs `type="range"`; `min`, `max`, `step` and
+`value` are the native attributes, and the form submits the value as a number
+string (`canary_percent=10` above).
+
+```html
+<input class="talos-range" type="range" name="canary_percent" min="0" max="50" step="5" value="10"
+  style="--_pct: 20"
+  oninput="this.style.setProperty('--_pct', (this.value - this.min) / (this.max - this.min) * 100)" />
+```
+
+### The filled track
+
+WebKit and Blink paint the part of the track left of the thumb from `--_pct`
+(0 to 100); the class cannot compute it, so set it from the value as in the
+snippet, or the track stays unfilled. Firefox fills natively through
+`::-moz-range-progress` and ignores `--_pct`. The stage script also writes the
+value into the `<output>` beside the track: a range alone does not show its
+number.
+
+`:hover` and `:active` brighten the thumb; `:focus-visible` draws the house
+focus ring, so arrow-key stepping stays visible. `:disabled` dims the control.
+
+This is the plain native slider. For a low and a high value on one track use
+the [range slider](/docs/forms/range-slider/), for a dial the
+[arc picker](/docs/forms/arc-picker/). The [`<talos-range>`](/docs/instruments/range/)
+element of the same name is a read-only tolerance-band instrument, not an input.
+
+## Attributes
+
+| Attribute | Effect |
+| --- | --- |
+| `type="range"` | required — the class only styles native range inputs |
+| `min` / `max` / `step` | native range bounds; honoured as-is |
+| `value` | initial thumb position |
+| `--_pct` | filled share of the track, 0 to 100 (WebKit and Blink) |
+| `:focus-visible` | renders the `--talos-focus-ring` outline |
+| `:disabled` | dims the track and thumb |
+
+Wrap in a [`.talos-field`](/docs/forms/field/) to pair with a label.

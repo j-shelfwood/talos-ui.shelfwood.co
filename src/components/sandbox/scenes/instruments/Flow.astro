@@ -1,0 +1,27 @@
+---
+/**
+ * Flow scenario: the link from the edge into ingest of an event pipeline, a
+ * flow whose dash speed is its throughput, between the two stages' figures.
+ * The flow is the workbench target; the live feed walks its rate.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="events · pipeline · prod" footer={["kafka · 24 partitions", "consumer lag 1.2 s"]} stacked>
+  <div class="flow-scene">
+    <InstrumentMetric label="edge" value="62" unit="k/s" />
+    <talos-flow data-sandbox-target rate="62" max="100" warn="75" crit="90" width="180" height="40" label="edge to ingest"></talos-flow>
+    <InstrumentMetric label="ingest" value="61" unit="k/s" />
+  </div>
+  <talos-meter value="38" warn="75" crit="90" label="ingest buffer" unit="%" width="320"></talos-meter>
+</InstrumentWindow>
+
+<style>
+  .flow-scene {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+</style>

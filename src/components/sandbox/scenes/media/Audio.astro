@@ -1,0 +1,23 @@
+---
+/**
+ * Audio scenario: the beacon recorded during the 04:12 pass, attached to the
+ * pass log entry, played from a HUD strip. The recording is a 4 s, 8 kHz WAV
+ * in public/media. The player is the workbench target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+---
+
+<ChartWindow title="pass log · NOAA-19 · 04:12 beacon" width="32rem">
+  <p class="audio-scene__entry">Beacon at 137.1 MHz, three bursts, the last one high: the downlink switched to the backup transmitter.</p>
+  <talos-audio data-sandbox-target src="/demos/media/downlink-beacon.wav" label="Beacon recording, pass 04:12"></talos-audio>
+  {!Astro.props.card && <EventLog target="talos-audio[data-sandbox-target]" events={["talos:change"]} />}
+</ChartWindow>
+
+<style>
+  .audio-scene__entry {
+    margin: 0;
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-secondary);
+  }
+</style>

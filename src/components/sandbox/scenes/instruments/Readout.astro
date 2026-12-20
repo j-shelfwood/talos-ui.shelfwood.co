@@ -1,0 +1,17 @@
+---
+/**
+ * Readout scenario: the CPU of a database primary as the big number of its
+ * host panel, with the host facts and the connection pool beside it. The
+ * readout is the workbench target; the live feed walks its value.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="db-primary · pg 17" footer={["replicas 2 · lag 0.3 s", "wal 41 MB/s"]} stacked>
+  <div class="hud-scene__row">
+    <talos-readout data-sandbox-target value="42" warn="70" crit="90" label="cpu" unit="%"></talos-readout>
+    <InstrumentMetric label="host" value="atlas-01" />
+  </div>
+  <talos-meter value="46" warn="80" crit="95" label="connections" unit="%" width="320"></talos-meter>
+</InstrumentWindow>

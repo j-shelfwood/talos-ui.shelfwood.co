@@ -1,0 +1,20 @@
+---
+/**
+ * Stat scenario: the CPU of a production cluster as the lead figure of its
+ * overview, the stat with its own spark, then the node and zone facts. The
+ * stat is the workbench target.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="prod-eu · cluster overview" footer={["k8s 1.31", "slo window 28 d"]} stacked>
+  <talos-stat data-sandbox-target value="42" warn="60" crit="85" label="cpu" unit="%">
+    <talos-spark min="0" max="100" warn="60" crit="85" data="36,40,38,44,41,45,43,42"></talos-spark>
+  </talos-stat>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="nodes" value="38" />
+    <InstrumentMetric label="pods" value="1,206" />
+    <div class="hud-scene__cell"><span class="talos-eyebrow">zones</span><span class="talos-badge talos-badge--dot talos-badge--nominal">3 healthy</span></div>
+  </div>
+</InstrumentWindow>

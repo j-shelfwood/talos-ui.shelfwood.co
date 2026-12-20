@@ -1,0 +1,76 @@
+---
+/**
+ * Tabs scenario: the sections of one host's page in a fleet console, each tab
+ * with a panel. The tab row is the workbench target; a click or the arrow
+ * keys move aria-selected and show that tab's panel (the scene's own script,
+ * as every page using the CSS tabs writes it), and the event log under the
+ * stage prints the clicks the script handles.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+
+const tabs = [
+  ["overview", "Overview", "edge-03 · eu-west-3 · online for 41 d. Load 0.62, agent 2.14.1."],
+  ["metrics", "Metrics", "CPU 38% · memory 6.1 of 16 GB · network 118 Mb/s in, 42 Mb/s out."],
+  ["logs", "Logs", "12:04:21 edge-07 unreachable, retry in 30 s · 12:04:24 rollout paused."],
+] as const;
+---
+
+<div class="tabs-scene">
+  <ChartWindow title="edge-03 · host" width="30rem">
+    <div class="talos-tabs" role="tablist" aria-label="Host sections" data-sandbox-target>
+      {tabs.map(([id, label], i) => (
+        <button
+          type="button"
+          class="talos-tab"
+          role="tab"
+          id={`tab-${id}`}
+          aria-controls={`panel-${id}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+        >{label}</button>
+      ))}
+    </div>
+    {tabs.map(([id, , text], i) => (
+      <div class="talos-tabpanel tabs-scene__panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={i !== 0}>{text}</div>
+    ))}
+  </ChartWindow>
+  {!Astro.props.card && <EventLog target=".talos-tab" events={["click"]} />}
+</div>
+
+<script>
+  const list = document.querySelector<HTMLElement>(".tabs-scene [role=tablist]")!;
+  const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+  const select = (tab: HTMLButtonElement) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+    }
+    tab.focus();
+  };
+  list.addEventListener("click", (e) => {
+    const tab = (e.target as Element).closest<HTMLButtonElement>("[role=tab]");
+    if (tab) select(tab);
+  });
+  list.addEventListener("keydown", (e) => {
+    const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (at < 0 || to === undefined) return;
+    e.preventDefault();
+    select(tabs[(to + tabs.length) % tabs.length]);
+  });
+</script>
+
+<style>
+  .tabs-scene {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 30rem);
+  }
+  .tabs-scene__panel {
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-secondary);
+  }
+</style>

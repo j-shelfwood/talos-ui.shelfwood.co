@@ -16,6 +16,10 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
       - name: Typecheck (astro check)
-        run: bun --filter showcase check
+        run: bun run check
       - name: Build site
         run: bun run build
+      - name: Install Chromium
+        run: bun x playwright-core install --with-deps chromium
+      - name: Functional tests
+        run: bun run test

@@ -1,0 +1,60 @@
+---
+title: Ground track
+workbench: talos-groundtrack
+description: "An equirectangular world strip: sub-satellite points, the sinusoidal tracks an inclined orbit traces, and gateways that light when a satellite is overhead."
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-groundtrack" />
+
+## Variants
+
+<Variants
+  as="talos-groundtrack"
+  corner="inclination"
+  live
+  base={{ style: "display:block;width:260px" }}
+  rows={[
+    { label: "30°", attrs: { inclination: "30" } },
+    { label: "53°", attrs: { inclination: "53" } },
+    { label: "85°", attrs: { inclination: "85" } },
+  ]}
+  cols={[
+    { label: "no tracks", attrs: { tracks: "0" } },
+    { label: "6 tracks", attrs: { tracks: "6" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-groundtrack>` shows where a constellation **is**: the point beneath each
+satellite, the reference tracks an inclined orbit traces, and ground-station
+gateways that brighten while a satellite is in view. On an equirectangular map
+an orbit of inclination *i* traces `lat = i · sin(phase)`, so `inclination` sets
+how far north and south the tracks reach and `tracks` how many reference curves
+are drawn. It is the widest view of the constellation drill-down: from here to a
+[matrix](/docs/instruments/matrix/) of the shell, a [plane](/docs/instruments/plane/)
+and one [spacecraft](/docs/instruments/spacecraft/).
+
+### Data wiring
+
+Positions are properties, set from your propagator on each step:
+
+```js
+const el = document.querySelector("talos-groundtrack");
+el.sats = [{ lon: -40, lat: 22, band: 0 }, { lon: 95, lat: -48, band: 2 }];
+el.gateways = [{ lon: -3, lat: 51, active: true }, { lon: 139, lat: 35, active: false }];
+```
+
+| Property | Shape | Effect |
+| --- | --- | --- |
+| `sats` | `[{ lon, lat, band }]` | sub-satellite points; `band` `0` / `1` / `2` = nominal / warning / critical |
+| `gateways` | `[{ lon, lat, active }]` | fixed ground stations; `active` brightens one |
+
+Coordinates are degrees: `lon` in `-180..180`, `lat` in `-90..90`. Motion lives
+in the data you push; each re-assignment redraws, so the dots march west to east
+at your update rate.

@@ -1,0 +1,21 @@
+---
+/**
+ * Orbital scenario: the service mesh of a production cluster, services on
+ * rings by tier, beside the posture strip and the request rate. The orbital is
+ * the workbench target; the live feed re-assigns its nodes every tick, with
+ * services joining and leaving.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+---
+
+<InstrumentWindow title="service mesh · prod-eu" footer={["ring 1 data · ring 2 services · ring 3 edge", "envoy 1.32"]} wide>
+  <talos-orbital data-sandbox-target rings="3" warn="70" crit="90" size="300" label="MESH" core-sub="PROD-EU"></talos-orbital>
+  <div class="hud-scene__side">
+    <talos-status channels="ok,ok,warn,ok,ok" label="mesh"></talos-status>
+    <talos-readout label="mtls coverage" value="98" warn="95" crit="90" invert unit="%"></talos-readout>
+    <div class="hud-scene__cell">
+      <span class="talos-eyebrow">requests · 1 min</span>
+      <talos-spark min="0" max="100" warn="80" crit="95" data="50,54,52,58,61,57,63,60"></talos-spark>
+    </div>
+  </div>
+</InstrumentWindow>

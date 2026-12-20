@@ -1,0 +1,56 @@
+---
+title: Spark
+workbench: talos-spark
+description: A compact inline sparkline whose stroke colour is the band of the current value — colour is the state.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-spark" />
+
+## Variants
+
+<Variants
+  as="talos-spark"
+  corner="area"
+  base={{ warn: "60", crit: "80", style: "width:120px" }}
+  rows={[
+    { label: "line", attrs: {} },
+    { label: "fill", attrs: { fill: true } },
+  ]}
+  cols={[
+    { label: "nominal", attrs: { data: "20 28 24 40 38 44 36 42" } },
+    { label: "warning", attrs: { data: "10 18 22 30 44 58 72" } },
+    { label: "critical", attrs: { data: "10 18 30 50 72 86 92" } },
+    { label: "low is bad", attrs: { data: "90 84 70 55 40 28 18", warn: "40", crit: "20", invert: true } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-spark>` is the compact inline sibling of
+[`<talos-trend>`](/docs/instruments/trend/): no caption, no readout, just the
+shape. Position and slope carry the history; the stroke takes the band colour
+of the **current (last)** value, so a glance down a table column reads which
+rows are in trouble without a legend. Use it in table cells and stat cards;
+when the line is the main subject, use the trend.
+
+The band crosses to warning at `warn` and critical at `crit`; `invert` trips as
+the value falls. Values scale to `min`–`max` (default `0`–`100`). `fill` shades
+the area under the line at 0.1 opacity. The host is `inline-block`; size it with
+`--talos-spark-w` / `--talos-spark-h` (default `100%` × `16px`). It needs at
+least two samples to draw.
+
+### Data wiring
+
+Seed `data` with a comma- or space-separated series, then stream:
+
+```js
+spark.push(74); // appends a sample; the oldest drops once past `cap` (default 32)
+```
+
+`push()` re-renders on the next frame and recomputes the band from the new last
+value. A frozen frame still shows the shape: there is no animation to lose.

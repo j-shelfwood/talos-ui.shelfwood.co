@@ -1,0 +1,45 @@
+---
+/**
+ * BackButton scenario: the card variant at the top of a Beacon runbook,
+ * leading back to the runbook index, beside the page it heads. BackButton
+ * hands extra attributes to its link, the target.
+ */
+import BackButton from "@j_shelfwood/talos-ui/astro/BackButton.astro";
+import MarketingScene from "@components/sandbox/frames/MarketingScene.astro";
+---
+
+<MarketingScene width="30rem">
+  <div class="mk-back">
+    <BackButton href="#runbooks" text="Back to runbooks" subtitle="Storage · 14 runbooks" data-sandbox-target />
+    <div class="mk-back__page">
+      <p class="talos-eyebrow">Runbook</p>
+      <p class="mk-back__title">Rotate a backup volume</p>
+    </div>
+  </div>
+</MarketingScene>
+
+<style>
+  .mk-back {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+  .mk-back__page {
+    display: grid;
+    align-content: center;
+    gap: 0.35rem;
+  }
+  .mk-back__title {
+    margin: 0;
+    font-family: var(--talos-font-display);
+    font-size: var(--talos-text-lg);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  @media (max-width: 30rem) {
+    .mk-back {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+/**
+ * Bulk actions scenario: the runs table, with a checkbox and a pin per row.
+ * Checking rows raises the bar (the workbench target) with the count and the
+ * actions; one row starts checked so the bar is on the stage.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+
+const runs = [
+  { id: "4131", job: "index-rebuild", status: "running", pinned: false },
+  { id: "4129", job: "replica-sync", status: "failed", pinned: true },
+  { id: "4128", job: "log-rotate", status: "ok", pinned: false },
+  { id: "4127", job: "nightly-backup", status: "failed", pinned: false },
+];
+---
+
+<Scene card={Astro.props.card} title="runs · eu-west" events={["talos:select", "talos:change"]} log="talos-bulk-actions, talos-pin" width="40rem">
+  <div class="scene__table">
+    <table id="bulk-runs" class="talos-table">
+      <thead>
+        <tr>
+          <th><input type="checkbox" class="talos-checkbox" data-select-all aria-label="Select all runs" /></th>
+          <th>Run</th>
+          <th>Job</th>
+          <th>Status</th>
+          <th aria-label="Pin"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {runs.map((r, i) => (
+          <tr>
+            <td><input type="checkbox" class="talos-checkbox" value={r.id} aria-label={`Select run ${r.id}`} checked={i === 1} /></td>
+            <td class="scene__mono">{r.id}</td>
+            <td>{r.job}</td>
+            <td>{r.status}</td>
+            <td><talos-pin pinned={r.pinned || undefined} value={r.id} label={`Pin run ${r.id}`}></talos-pin></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <talos-bulk-actions data-sandbox-target for="bulk-runs">
+    <button type="button" class="talos-button talos-button--sm">Re-run</button>
+    <button type="button" class="talos-button talos-button--secondary talos-button--sm">Archive</button>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm" data-clear>Clear selection</button>
+  </talos-bulk-actions>
+</Scene>
+
+<style>
+  .scene__table {
+    overflow-x: auto;
+  }
+</style>

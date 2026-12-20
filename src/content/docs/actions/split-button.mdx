@@ -1,0 +1,87 @@
+---
+title: Split button
+workbench: talos-split-button
+description: A main action joined to a menu of its alternatives behind a narrow toggle.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="div"
+  corner="toggle"
+  base={{ class: "talos-button-group talos-split-button", role: "group", "aria-label": "Deploy" }}
+  html='<button type="button" class="talos-button">Deploy</button><button type="button" class="talos-button talos-split-button__toggle" aria-label="More deploy options" aria-expanded="false">▾</button>'
+  rows={[{ label: "primary", attrs: {} }]}
+  cols={[{ label: "closed", attrs: {} }]}
+/>
+
+<Variants
+  as="div"
+  corner="toggle"
+  base={{ class: "talos-button-group talos-split-button", role: "group", "aria-label": "Deploy" }}
+  html='<button type="button" class="talos-button">Deploy</button><button type="button" class="talos-button talos-split-button__toggle" aria-label="More deploy options" aria-expanded="true">▾</button>'
+  rows={[{ label: "primary", attrs: {} }]}
+  cols={[{ label: "open (aria-expanded)", attrs: {} }]}
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="button"
+  base={{ class: "talos-button-group talos-split-button", role: "group", "aria-label": "Export" }}
+  html='<button type="button" class="talos-button talos-button--secondary talos-button--sm">Export CSV</button><button type="button" class="talos-button talos-button--secondary talos-button--sm talos-split-button__toggle" aria-label="Other formats">▾</button>'
+  rows={[{ label: "secondary, sm", attrs: {} }]}
+  cols={[{ label: "export", attrs: {} }]}
+/>
+
+## How to use it
+
+Use a split button when one action is the usual choice and a few variants of
+it are the exception: deploy (or deploy as canary), export CSV (or JSON),
+merge (or squash). The main button does the usual thing in one press; the
+toggle opens the alternatives. When no option is the default, use a plain
+menu button instead.
+
+It is a [button group](/docs/actions/button-group/) with the
+`.talos-split-button` class, holding the main button and a
+`<talos-menu-button>` whose trigger is the narrow
+`.talos-split-button__toggle`:
+
+```html
+<div class="talos-button-group talos-split-button" role="group" aria-label="Deploy">
+  <button class="talos-button">Deploy</button>
+  <talos-menu-button placement="bottom-end">
+    <button slot="trigger" class="talos-button talos-split-button__toggle" aria-label="More deploy options">▾</button>
+    <div class="talos-menu">
+      <button class="talos-menu__item" data-value="canary">Deploy as canary (5%)</button>
+      <button class="talos-menu__item" data-value="dry-run">Dry run</button>
+    </div>
+  </talos-menu-button>
+</div>
+```
+
+The toggle has no visible text, so give it an `aria-label`. While its menu is
+open (`aria-expanded="true"`, set by the menu button) its edge lights.
+
+### Keyboard
+
+The main button and the toggle are two tab stops. On the toggle Enter, Space
+and ArrowDown open the menu on the first item, ArrowUp on the last; in the menu
+the arrows move, Home and End go to the ends, typing jumps to a matching item,
+Enter activates and Esc closes and returns focus to the toggle.
+
+### Events
+
+The menu button fires `talos:select` `{ value, item }` on an activated item,
+plus `talos:open` and `talos:close`; all bubble and are composed. The main
+button fires its native `click`.
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-split-button` | block | on the `.talos-button-group` that holds the pair |
+| `.talos-split-button__toggle` | element | the narrow menu trigger; lit while `aria-expanded="true"` |

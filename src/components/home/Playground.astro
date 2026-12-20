@@ -1,0 +1,48 @@
+---
+import {sections} from "@lib/home/knot";
+const params = [["Lobes",3,2,7],["Radius",49,18,72],["Angle",25,0,360]] as const;
+---
+<form id="sculpture" aria-label="Parametric playground">
+  <svg viewBox="-300 -275 600 550" role="img" aria-label="A sculptural loop made of overlapping circular sections">
+    {sections().map(({transform,rx,ry})=><ellipse transform={transform} rx={rx} ry={ry}/>)}
+  </svg>
+  <div class="strip">
+    {params.map(([name,value,min,max])=>
+      <label>{name} <output>{value}</output>
+        <input aria-label={name} class="talos-range" type="range" min={min} max={max} value={value}/>
+      </label>)}
+    <button class="talos-button talos-button--ghost talos-button--sm" type="reset">Reset</button>
+  </div>
+</form>
+<script>
+  import {sections} from "@lib/home/knot";
+  const form=document.querySelector<HTMLFormElement>("#sculpture")!;
+  const sliders=Array.from(form.querySelectorAll("input"));
+  const ellipses=form.querySelectorAll("ellipse");
+  let frame=0;
+  function draw(){
+    frame=0;
+    const values=sliders.map(input=>{
+      input.parentElement!.querySelector("output")!.value=input.value;
+      return input.valueAsNumber;
+    });
+    sections(...values).forEach(({transform,rx,ry},i)=>{
+      const ellipse=ellipses[i];
+      ellipse.setAttribute("transform",transform);
+      ellipse.setAttribute("rx",String(rx));
+      ellipse.setAttribute("ry",String(ry));
+    });
+  }
+  function schedule(){ if(!frame) frame=requestAnimationFrame(draw); }
+  form.addEventListener("input",schedule);
+  form.addEventListener("reset",schedule);
+</script>
+<style>
+  form {min-width:0}
+  svg {display:block;width:100%;max-height:68svh;fill:var(--talos-background);stroke:currentColor;stroke-width:1.35}
+  .strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:1.3rem;align-items:center;padding:1.4rem 0;border-block:1px solid var(--talos-edge-strong)}
+  label {font:12px monospace;text-transform:uppercase}
+  output {float:right}
+  input {display:block;width:100%;margin:.65rem 0 0}
+  @media(max-width:600px){.strip{grid-template-columns:1fr 1fr;gap:1rem}}
+</style>

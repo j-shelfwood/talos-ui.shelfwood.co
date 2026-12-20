@@ -1,0 +1,319 @@
+---
+/**
+ * The component workbench: the live element in a scenario (the default slot,
+ * which marks its element `data-sandbox-target`), a control panel generated
+ * from the element's settings schema, Reset, a code pane of the live markup
+ * without defaults, the settings in the URL, copy link, and previous / next
+ * sandbox within the docs category. It fills the box its page gives it: stage
+ * and code on the left, the panel full height on the right. The code pane
+ * keeps the same few rows on every component, so the stage, its bar and the
+ * pager sit in one place; on a short desktop viewport it starts collapsed to
+ * its bar (Show / Hide), so the stage keeps the height a scene needs; a scene taller or wider than the stage is scaled
+ * down to fit it (`fitScene`), and a wide stage gives scenes more room
+ * (`--scene-room`, read by the scene frames). At phone width the page scrolls
+ * and the panel is a sheet behind "Tune" that leaves the stage in view.
+ *
+ * The panel's "Every component" section is the named slot `every-component`,
+ * where a page mounts the site tune panel (`tune/TunePanel.astro`). With
+ * `live` (default: the live driver knows the element) the stage runs the
+ * live-driver feed behind a "Live data" switch. `pages/sandbox/[...slug].astro`
+ * is its one page.
+ */
+import "@j_shelfwood/talos-ui/talos.css";
+import { workbenchSettings } from "@lib/sandbox/schema";
+import type { Setting, Workbench } from "@lib/sandbox/types";
+import Control from "./Control.astro";
+import { isDriven } from "@lib/shared/live-driver";
+
+interface PagerLink {
+  label: string;
+  href: string;
+}
+type Props = Workbench & {
+  /** The group the pager walks, for its label. */
+  group?: string;
+  prev?: PagerLink | null;
+  next?: PagerLink | null;
+};
+const { tag, block, surface = [], group, prev, next } = Astro.props;
+const live = Astro.props.live ?? (!!tag && isDriven(tag));
+const all: Setting[] = workbenchSettings(Astro.props);
+const first = surface.map((n) => all.find((s) => s.name === n)).filter((s): s is Setting => !!s);
+const rest = all.filter((s) => !surface.includes(s.name));
+const primary = first.length ? first : all;
+const more = first.length ? rest : [];
+
+const name = tag ?? `.${block}`;
+const config = JSON.stringify({ tag: tag ?? null, settings: all, live });
+const hasEvery = Astro.slots.has("every-component");
+---
+
+<section class="sandbox" data-sandbox aria-label={`${name} workbench`}>
+  <div class="sandbox__stage">
+      <div class="sandbox__scene" data-sandbox-scene>
+        <slot />
+      </div>
+      {/* The target's server-rendered children, kept for the code pane before the elements upgrade and add their own nodes. */}
+      <script is:inline>
+        (function (scene) {
+          var target = scene.querySelector("[data-sandbox-target]");
+          if (target) scene.dataset.markup = target.innerHTML;
+        })(document.currentScript.previousElementSibling);
+      </script>
+      <div class="sandbox__bar">
+        <talos-copy data-sandbox-link done-label="Link copied">
+          <button type="button" class="talos-button talos-button--ghost talos-button--xs">Copy link</button>
+        </talos-copy>
+        {live && (
+          <label class="talos-check-row sandbox__feed">
+            <input type="checkbox" class="talos-switch" data-sandbox-feed checked />
+            <span>Live data</span>
+          </label>
+        )}
+        <button type="button" class="talos-button talos-button--secondary talos-button--xs sandbox__tune" data-sandbox-tune aria-expanded="false" aria-controls="sandbox-panel">Tune</button>
+        <nav class="sandbox__pager" aria-label={group ? `${group} components` : "Components"}>
+          {prev ? <a class="talos-button talos-button--ghost talos-button--xs" href={prev.href} rel="prev">← {prev.label}</a> : null}
+          {next ? <a class="talos-button talos-button--ghost talos-button--xs" href={next.href} rel="next">{next.label} →</a> : null}
+        </nav>
+      </div>
+  </div>
+
+  <aside class="sandbox__panel" id="sandbox-panel" data-sandbox-panel aria-label="Settings">
+    <div class="sandbox__panel-head">
+      <span class="talos-eyebrow">This component</span>
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-sandbox-reset>Reset</button>
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs sandbox__close" data-sandbox-close aria-label="Close settings">Close</button>
+    </div>
+    <div class="sandbox__controls">
+      {primary.map((s) => <Control setting={s} />)}
+    </div>
+    {more.length > 0 && (
+      <details class="sandbox__more">
+        <summary>More settings <span class="talos-muted">({more.length})</span></summary>
+        <div class="sandbox__controls">
+          {more.map((s) => <Control setting={s} />)}
+        </div>
+      </details>
+    )}
+    {hasEvery && (
+      <div class="sandbox__every" data-sandbox-every>
+        <slot name="every-component" />
+      </div>
+    )}
+  </aside>
+
+  <div class="talos-code sandbox__code">
+    <div class="talos-code__bar">
+      <span>{tag ?? block}.html</span>
+      <button type="button" class="talos-code__copy sandbox__code-toggle" data-sandbox-code-toggle aria-expanded="true" aria-controls="sandbox-code-body">Hide</button>
+      <talos-copy><button type="button" class="talos-code__copy">Copy</button></talos-copy>
+    </div>
+    <pre class="talos-code__body" id="sandbox-code-body"><code data-sandbox-code></code></pre>
+  </div>
+
+  <script is:inline type="application/json" data-sandbox-config set:html={config} />
+</section>
+
+<script>
+  import "@j_shelfwood/talos-ui/wc";
+  import { mountSandbox } from "@lib/sandbox/sandbox";
+  for (const root of document.querySelectorAll<HTMLElement>("[data-sandbox]")) mountSandbox(root);
+</script>
+
+<style>
+  .sandbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 22vw, 26rem);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "stage panel"
+      "code panel";
+    gap: 1rem;
+    height: 100%;
+    min-height: 0;
+  }
+  .sandbox__stage {
+    grid-area: stage;
+    container: sandbox-stage / inline-size;
+    scroll-margin-top: calc(var(--site-nav-h) + 0.5rem);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--talos-edge-default);
+    background: var(--talos-background);
+    background-image:
+      linear-gradient(hsl(var(--talos-foreground-hsl) / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--talos-foreground-hsl) / 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .sandbox__scene {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: clamp(1rem, 2vw, 2.5rem);
+    overflow: auto;
+  }
+  .sandbox__scene > :global(*) {
+    zoom: var(--sandbox-fit, 1);
+  }
+  @container sandbox-stage (min-width: 70rem) {
+    .sandbox__scene {
+      --scene-room: 1.4;
+    }
+  }
+  .sandbox__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-top: 1px solid var(--talos-edge-subtle);
+  }
+  .sandbox__feed {
+    font-size: var(--talos-text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  .sandbox__pager {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  .sandbox__tune,
+  .sandbox__close {
+    display: none;
+  }
+  .sandbox__panel {
+    grid-area: panel;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--talos-edge-default);
+    background: var(--talos-surface-1);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .sandbox__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .sandbox__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+  .sandbox__more > summary {
+    cursor: pointer;
+    font-size: var(--talos-text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+    color: var(--talos-text-secondary);
+    padding: 0.25rem 0;
+  }
+  .sandbox__more[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+  .sandbox__every {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--talos-edge-subtle);
+  }
+  /* The site tune panel in a narrow column: one-line head, each label above
+     its control, button groups in two even columns so no button sits alone
+     on a row. */
+  .sandbox__every :global(.tune__head) {
+    white-space: nowrap;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  .sandbox__every :global(.tune__row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sandbox__every :global(.tune__row:not(.talos-check-row) > .tune__k),
+  .sandbox__every :global(.tune__row > :nth-child(2):last-child) {
+    grid-column: 1 / -1;
+  }
+  .sandbox__every :global(.tune__row .talos-button-group) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sandbox__code {
+    grid-area: code;
+    min-width: 0;
+  }
+  .sandbox__code-toggle { margin-left: auto; }
+  .sandbox__code[data-collapsed] pre { display: none; }
+  /* Four rows of markup on every component; longer markup scrolls inside. */
+  .sandbox__code pre {
+    box-sizing: border-box;
+    height: calc(4 * 1.6 * var(--talos-text-sm) + 1.5rem);
+    margin: 0;
+    padding: 0.75rem 1rem;
+    overflow: auto;
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+    line-height: 1.6;
+    color: var(--talos-code-fg);
+    white-space: pre;
+  }
+  .sandbox__code :global(.tok-tag) { color: var(--talos-code-tag); }
+  .sandbox__code :global(.tok-attr) { color: var(--talos-code-attribute); }
+  .sandbox__code :global(.tok-str) { color: var(--talos-code-string); }
+  .sandbox__code :global(.tok-punct) { color: var(--talos-code-punctuation); }
+
+  @media (max-width: 820px) {
+    .sandbox {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "stage"
+        "code";
+      height: auto;
+    }
+    .sandbox__scene {
+      min-height: 50svh;
+      padding: 1.5rem 1rem;
+    }
+    .sandbox__code pre {
+      height: auto;
+    }
+    .sandbox__tune,
+    .sandbox__close {
+      display: inline-flex;
+    }
+    /* Tune stays reachable while the stage is on screen; the open sheet
+       takes the lower part of the screen and the stage scrolls above it. */
+    .sandbox__bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      background: var(--talos-background);
+    }
+    .sandbox__panel {
+      position: fixed;
+      z-index: var(--talos-z-modal, 50);
+      inset: auto 0 0 0;
+      max-height: 40svh;
+      overflow-y: auto;
+      border-width: 1px 0 0;
+      box-shadow: 0 -12px 32px hsl(0 0% 0% / 0.5);
+      transform: translateY(100%);
+      visibility: hidden;
+      transition: transform var(--talos-dur-mid, 240ms) var(--talos-ease-out, ease), visibility 0s linear var(--talos-dur-mid, 240ms);
+    }
+    .sandbox:has(> .sandbox__panel[data-open]) {
+      padding-bottom: 50svh;
+    }
+    .sandbox__panel[data-open] {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--talos-dur-mid, 240ms) var(--talos-ease-out, ease);
+    }
+  }
+</style>

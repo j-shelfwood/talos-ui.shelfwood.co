@@ -1,0 +1,15 @@
+---
+/**
+ * Field scenario: the port of a health check, with its label, control and help
+ * line stacked in one field. The field wrapper is the workbench target.
+ */
+import FormScene from "@components/sandbox/frames/FormScene.astro";
+---
+
+<FormScene card={Astro.props.card} title="health check · billing-api" submit="Save check">
+  <div class="talos-field" data-sandbox-target>
+    <label class="talos-label talos-label--required" for="fi-port">Port</label>
+    <input class="talos-input" id="fi-port" name="port" value="8443" inputmode="numeric" required />
+    <span class="talos-field__help">The port the probe connects to, 1 to 65535.</span>
+  </div>
+</FormScene>

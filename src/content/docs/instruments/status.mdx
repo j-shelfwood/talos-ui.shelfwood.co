@@ -1,0 +1,62 @@
+---
+navLabel: "Status rollup"
+title: Status
+workbench: talos-status
+description: "The system-mood rollup: many channel states folded into one posture, NOMINAL, DEGRADED or ALARMED, with the counts that explain it."
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-status" />
+
+## Variants
+
+<Variants
+  as="talos-status"
+  corner="sweep"
+  base={{ style: "display:block;width:240px" }}
+  rows={[
+    { label: "plain", attrs: {} },
+    { label: "scan", attrs: { scan: true } },
+  ]}
+  cols={[
+    { label: "nominal", attrs: { channels: "ok,ok,ok,ok", label: "edge" } },
+    { label: "degraded", attrs: { channels: "ok,warn,ok,warn", label: "storage" } },
+    { label: "alarmed", attrs: { channels: "ok,crit,warn,ok", label: "database" } },
+    { label: "no data", attrs: { channels: "idle,idle", label: "batch" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-status>` is the answer an operator reads first: **is the system OK
+right now?** Each check reports its own channel; the strip rolls them up into
+one posture, worst-of, and shows the per-band counts so the verdict is
+auditable: you see why it is degraded, not only that it is. Put it at the top
+of a console, above the instruments it summarises.
+
+| Worst channel | Posture |
+| --- | --- |
+| `ok` / `nominal` | NOMINAL |
+| `warn` / `warning` | DEGRADED |
+| `crit` / `critical` | ALARMED |
+
+One critical channel is enough for ALARMED; the others still show in the
+counts. `idle` channels have nothing to report and never raise the mood; with
+no reporting channel at all the strip reads **NO DATA** in the muted colour and
+sets `data-state="unknown"`, rather than claiming NOMINAL for a system it has
+not heard from.
+
+`scan` adds a sweep across the strip: its presence means the system is actively
+monitored, and its speed is the severity (slow at NOMINAL, fastest at ALARMED).
+Under `prefers-reduced-motion` or `static` the sweep drops; colour, word and
+counts stay.
+
+### Data wiring
+
+Set `channels` to a comma-separated list of channel states, one per check, in
+any order. The host carries `data-band` for styling and is `role="status"` with
+an `aria-label` that spells out the posture and counts.

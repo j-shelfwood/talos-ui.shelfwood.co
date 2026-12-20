@@ -1,0 +1,113 @@
+---
+title: Command palette
+workbench: talos-command
+description: A search field and listbox inside a native dialog, opened by a hotkey.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+Each palette below opens on its button: the first with the full list, the
+second already filtered to "edge" (its `query` property), the third on a query
+that matches nothing.
+
+<Variants
+  as="span"
+  corner="query"
+  rows={[
+    { label: "full list", html: '<button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-open="state-full">Open</button><dialog id="state-full" class="talos-dialog talos-dialog--lg" closedby="any" aria-label="Search"><talos-command placeholder="Search…"><option value="edge-03">edge-03</option><option value="edge-07">edge-07</option><option value="db-02">db-02</option></talos-command></dialog>' },
+    { label: "filtered", html: '<button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-open="state-filtered">Open</button><dialog id="state-filtered" class="talos-dialog talos-dialog--lg" closedby="any" aria-label="Search"><talos-command placeholder="Search…" data-props="{&quot;query&quot;:&quot;edge&quot;}"><option value="edge-03">edge-03</option><option value="edge-07">edge-07</option><option value="db-02">db-02</option></talos-command></dialog>' },
+    { label: "no match", html: '<button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-open="state-empty">Open</button><dialog id="state-empty" class="talos-dialog talos-dialog--lg" closedby="any" aria-label="Search"><talos-command placeholder="Search…" empty-label="No host matches" data-props="{&quot;query&quot;:&quot;zzz&quot;}"><option value="edge-03">edge-03</option><option value="db-02">db-02</option></talos-command></dialog>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## Variants
+
+The palette has one mode switch, where the filtering happens:
+
+| Mode | Markup | Filtering |
+| --- | --- | --- |
+| client (default) | `<talos-command>` | in the browser, on every keystroke |
+| server | `<talos-command server>` | none in the browser: each keystroke fires `input`, the server renders the items |
+
+## How to use it
+
+`<talos-command>` is the command palette: one search over everything a reader
+can jump to or run (hosts, runs, pages, actions), opened from anywhere by a
+hotkey. It is a WAI-ARIA APG Combobox inside a light-DOM
+`<dialog class="talos-dialog">`, so the browser keeps the top layer, the focus
+trap and Esc, and the [dialog opener](/docs/components/dialog/)
+(`data-talos-dialog-open`, `commandfor`) opens it like any dialog. Items are
+light-DOM `<option value>` and `<a href>` children, so a server-rendered list
+(and a Livewire morph of it) is the source of truth.
+
+```html
+<button type="button" class="talos-button" data-talos-dialog-open="search">Search ⌘K</button>
+
+<dialog id="search" class="talos-dialog talos-dialog--lg" closedby="any" aria-label="Search">
+  <talos-command hotkey="mod+k" placeholder="Search runs, hosts, actions…" empty-label="No results">
+    <optgroup label="Hosts">
+      <option value="edge-03" data-hint="eu-west-3">edge-03</option>
+    </optgroup>
+    <div data-group="Pages">
+      <a href="/docs/keyboard/">Keyboard reference</a>
+    </div>
+    <optgroup label="Actions">
+      <option value="new-run" data-hint="N">New run</option>
+    </optgroup>
+  </talos-command>
+</dialog>
+```
+
+```js
+import "@j_shelfwood/talos-ui/wc";
+import { installDialogOpener } from "@j_shelfwood/talos-ui/dialog";
+installDialogOpener();
+```
+
+`hotkey` takes `mod`, `ctrl`, `alt`, `shift` and `meta` joined with `+`; `mod`
+is ⌘ on Apple platforms and Ctrl elsewhere; a hotkey without mod, ctrl or alt
+is ignored while typing in a text field. Groups come from `<optgroup label>`
+or a wrapper with `data-group`; `data-hint` is the trailing hint text. An `<a>`
+item's value is its `data-value`, else its `href`; `label` overrides an item's
+text; `disabled` (or `aria-disabled="true"` on a link) skips it. `open()` and
+`close()` open and close the palette from script; closing clears the query, so
+a reopen starts from the full list.
+
+### Filtering
+
+Client-side, typing filters the items: every word of the query in the label,
+or its letters in order, accents ignored ("nb" finds "nightly backup"). The
+`query` property (also `value`, so `wire:model` binds it) is the search text;
+setting it filters without an event. With `server`, nothing is filtered in the
+browser: each keystroke fires a native `input` whose `.value` is the query,
+for `wire:model.live`, and the server renders the items. A re-render that
+still lists the active item keeps it active. The
+[Livewire](/docs/livewire/#command-palette-with-server-search) page has the
+Blade.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| the `hotkey` | opens the palette from anywhere and focuses the search |
+| ArrowDown / ArrowUp | next / previous item |
+| Home / End | first / last item |
+| PageDown / PageUp | ten items down / up |
+| Enter | activates the item: `talos:select`, then closes; a link navigates |
+| Esc | closes; focus returns to where it was before |
+
+### Events
+
+`talos:select` `{ value, item }` fires on Enter or a click and is cancelable:
+`preventDefault()` keeps the palette open and stops a link from navigating.
+Handle an `<option>` item there; the palette closes itself. The log under the
+stage prints each one.
+
+```js
+document.addEventListener("talos:select", (e) => {
+  if (e.detail.value === "new-run") createRun();
+});
+```

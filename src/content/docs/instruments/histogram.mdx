@@ -1,0 +1,54 @@
+---
+title: Histogram
+workbench: talos-histogram
+description: "The distribution of one value across many units: bar height is the count per bucket, bar colour is that bucket's band."
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-histogram" />
+
+## Variants
+
+<Variants
+  as="talos-histogram"
+  corner="bands"
+  live
+  base={{ min: "0", max: "100", style: "display:block;width:200px;height:90px" }}
+  rows={[
+    { label: "warn 70 · crit 88", attrs: { warn: "70", crit: "88" } },
+    { label: "low is bad", attrs: { warn: "45", crit: "25", invert: true } },
+  ]}
+  cols={[
+    { label: "12 bins", attrs: { bins: "12" } },
+    { label: "24 bins", attrs: { bins: "24" } },
+    { label: "48 bins", attrs: { bins: "48" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-histogram>` shows the **shape of a population**: how CPU is spread
+across a fleet, how battery charge is distributed over devices, where the mass
+sits and where the tail is. Bar height is how many units fall in a bucket; bar
+colour is the band of that bucket's centre against `warn`/`crit` (`invert` makes
+the low buckets the red ones). A cohort sliding toward trouble reads as a bump
+migrating toward the red end, which a single average hides.
+
+`bins` sets the bucket count over `min`–`max` (default 24 over `0`–`100`). Fewer
+bins smooth a small population; more show the detail of a large one. Give the
+host a height.
+
+### Data wiring
+
+```js
+const el = document.querySelector("talos-histogram");
+el.values = nodes.map((n) => n.cpu); // the raw population, any ArrayLike<number>
+```
+
+Pass the raw values, not counts: the element buckets them itself and re-renders
+on every assignment. Colour and bar position carry the meaning in a static
+frame; there is no motion-only information.

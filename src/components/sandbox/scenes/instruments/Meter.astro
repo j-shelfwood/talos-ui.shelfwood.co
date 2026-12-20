@@ -1,0 +1,18 @@
+---
+/**
+ * Meter scenario: the data volume of one storage host against its warn and
+ * crit marks, with the write rate and the pool's health beside it. The meter
+ * is the workbench target; the live feed moves it.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="stor-ams-01 · /data" footer={["zfs · raidz2 · 12 × 16 TB", "scrub ok · 3 d ago"]} stacked>
+  <talos-meter data-sandbox-target value="64" warn="75" crit="90" label="/data" unit="%" width="320"></talos-meter>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="used" value="122" unit="of 192 TB" />
+    <InstrumentMetric label="writes" value="412" unit="MB/s" />
+    <div class="hud-scene__cell"><span class="talos-eyebrow">pool</span><span class="talos-badge talos-badge--dot talos-badge--nominal">online</span></div>
+  </div>
+</InstrumentWindow>

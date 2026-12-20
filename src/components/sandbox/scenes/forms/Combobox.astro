@@ -1,0 +1,28 @@
+---
+/**
+ * Combobox scenario: the region an incident is filed against, from regions
+ * grouped by continent. The combobox is the workbench target.
+ */
+import FormScene from "@components/sandbox/frames/FormScene.astro";
+---
+
+<FormScene card={Astro.props.card} title="incidents · new · INC-2042" submit="File incident">
+  <div class="talos-field">
+    <label class="talos-label" for="cb-title">Title</label>
+    <input class="talos-input" id="cb-title" name="title" value="Elevated 5xx on checkout" />
+  </div>
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">Affected region</span>
+    <talos-combobox data-sandbox-target name="region" label="Affected region" placeholder="Pick a region" value="eu-west-3" required>
+      <optgroup label="Europe">
+        <option value="eu-west-1">eu-west-1 · Ireland</option>
+        <option value="eu-west-3">eu-west-3 · Paris</option>
+        <option value="eu-central-1">eu-central-1 · Frankfurt</option>
+      </optgroup>
+      <optgroup label="Americas">
+        <option value="us-east-1">us-east-1 · N. Virginia</option>
+        <option value="sa-east-1">sa-east-1 · São Paulo</option>
+      </optgroup>
+    </talos-combobox>
+  </div>
+</FormScene>

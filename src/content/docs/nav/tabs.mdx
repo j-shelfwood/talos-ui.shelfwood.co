@@ -1,0 +1,86 @@
+---
+title: Tabs
+workbench: talos-tabs
+description: HUD section switcher — an underline tick rides the shared bottom border, or a boxed segmented control with a filled active edge.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="div"
+  corner="tab"
+  base={{ class: "talos-tabs" }}
+  rows={[{ label: "tablist", attrs: { role: "tablist" } }]}
+  cols={[{ label: "", attrs: {} }]}
+  html='<button type="button" class="talos-tab" role="tab" aria-selected="true">Selected</button><button type="button" class="talos-tab" role="tab" aria-selected="false">Not selected</button><button type="button" class="talos-tab" role="tab" aria-selected="false">With count <span class="talos-tab__count">12</span></button>'
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="style"
+  base={{ role: "tablist" }}
+  html='<button type="button" class="talos-tab" role="tab" aria-selected="true">Day</button><button type="button" class="talos-tab" role="tab" aria-selected="false">Week</button><button type="button" class="talos-tab" role="tab" aria-selected="false">Month</button>'
+  rows={[
+    { label: "underline", attrs: { class: "talos-tabs" } },
+    { label: "segmented", attrs: { class: "talos-tabs talos-tabs--segmented" } },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-tabs` switches between sections of one thing (a host's overview,
+metrics and logs) without leaving the page. The selected tab carries an accent
+underline that rides the row's bottom hairline; `--segmented` boxes the tabs
+into one control and fills the selected segment instead, for a compact switch
+such as a time range.
+
+```html
+<div class="talos-tabs" role="tablist" aria-label="Host sections">
+  <button type="button" class="talos-tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+  <button type="button" class="talos-tab" role="tab" id="tab-metrics" aria-controls="panel-metrics" aria-selected="false" tabindex="-1">Metrics</button>
+</div>
+<div class="talos-tabpanel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">…</div>
+<div class="talos-tabpanel" role="tabpanel" id="panel-metrics" aria-labelledby="tab-metrics" hidden>…</div>
+```
+
+The state lives on ARIA: `aria-selected="true"` marks the tab, and the
+underline (or the filled segment) follows it. The package ships the look, not
+the behaviour: your script moves `aria-selected`, the roving `tabindex` and the
+panels' `hidden`. On the stage that script is a dozen lines; the log under it
+prints the clicks it handles.
+
+### Keyboard
+
+The [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/),
+as the stage implements it:
+
+| Key | Action |
+| --- | --- |
+| Tab | into the tab row, onto the selected tab; Tab again leaves for the panel |
+| ArrowRight / ArrowLeft | next / previous tab, wrapping, and shows its panel |
+| Home / End | first / last tab |
+
+### Link tabs
+
+For navigation between pages, render `<a class="talos-tab">` in a `<nav
+class="talos-tabs">` and mark the current one `aria-current="page"`; it looks
+exactly like `aria-selected` and needs no script. `.talos-tab__count` adds a
+trailing tabular count, kept tight to its label. `.talos-tabpanel` pads the
+content below the row.
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-tabs` | tab row; flex with a shared bottom hairline |
+| `.talos-tabs--segmented` | boxed inline-flex control with hairline dividers, filled selected segment, no underline |
+| `.talos-tab` | a single tab (display font, uppercase, light) |
+| `.talos-tab__count` | trailing count inside a tab — tabular, dimmed |
+| `.talos-tabpanel` | padded content region below the tab row |
+| `[aria-selected="true"]` | the selected tab in a tablist — underline (or fill), label to primary |
+| `[aria-current]` | the current link tab (anything but `"false"`); same look |

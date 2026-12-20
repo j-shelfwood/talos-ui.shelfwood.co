@@ -3,17 +3,48 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "apps/*"
-  ],
   "scripts": {
-    "dev": "bun --filter showcase dev",
-    "build": "bun --filter showcase build"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "bun scripts/test.mjs",
+    "test:docs": "bun scripts/test.mjs docs",
+    "test:gallery": "bun scripts/test.mjs gallery",
+    "test:home": "bun scripts/test.mjs home",
+    "test:sandbox": "bun scripts/test.mjs sandbox",
+    "test:appearance": "bun tests/home/appearance.ts",
+    "test:charts": "bun tests/sandbox/charts-sweep.ts",
+    "test:docs-nav": "bun tests/docs/docs-nav.ts",
+    "test:docs-sections": "bun tests/docs/docs-sections.ts",
+    "test:docs-variants": "bun tests/docs/docs-variants.ts",
+    "test:feedback-data-nav": "bun tests/sandbox/feedback-data-nav.ts",
+    "test:forms": "bun tests/sandbox/forms.ts",
+    "test:landing": "bun tests/home/landing.ts",
+    "test:marketing": "bun tests/sandbox/marketing.ts",
+    "test:media": "bun tests/sandbox/media.ts",
+    "test:pages": "bun tests/sandbox/workbench-pages.ts",
+    "test:sandbox-page": "bun tests/sandbox/sandbox.ts",
+    "test:showcase": "bun tests/home/showcase.ts",
+    "test:workbench": "bun tests/sandbox/workbench.ts"
   },
-  "engines": {
-    "bun": ">=1.2.0"
+  "dependencies": {
+    "@astrojs/mdx": "4.3.3",
+    "@j_shelfwood/talos-ui": "0.19.2",
+    "@xyflow/system": "^1",
+    "astro": "^5.3.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/sitemap": "^3.7.3",
+    "playwright-core": "1.57.0",
+    "typescript": "^5.7.0"
   },
   "trustedDependencies": [
     "@j_shelfwood/talos-ui"
-  ]
+  ],
+  "engines": {
+    "bun": ">=1.2.0"
+  }
 }

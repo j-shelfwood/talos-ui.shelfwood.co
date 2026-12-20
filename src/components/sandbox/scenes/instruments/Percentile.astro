@@ -1,0 +1,19 @@
+---
+/**
+ * Percentile scenario: the latency spread of an API over the last five
+ * minutes, the tail banded against the SLO, with the request volume beside it.
+ * The percentile rail is the workbench target; the live feed re-assigns its
+ * `.stats` every tick.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="api · latency · last 5 min" footer={["histogram buckets · prometheus", "scrape 15 s"]} stacked>
+  <talos-percentile data-sandbox-target p05="24" p25="45" p50="60" p75="78" p90="150" p99="380" warn="400" crit="700" label="request latency" unit="ms" width="320"></talos-percentile>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="requests" value="412k" />
+    <InstrumentMetric label="slo p99" value="700" unit="ms" />
+    <InstrumentMetric label="errors" value="0.4" unit="%" />
+  </div>
+</InstrumentWindow>

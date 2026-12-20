@@ -1,0 +1,83 @@
+---
+title: Avatar
+workbench: talos-avatar
+description: Chamfered identity tile carrying initials or an image, with an optional corner status dot.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="span"
+  corner="presence"
+  base={{ class: "talos-avatar" }}
+  rows={[{ label: "dot", attrs: {} }]}
+  cols={[
+    { label: "none", html: "MK" },
+    { label: "unset", html: 'MK<span class="talos-avatar__status"></span>' },
+    { label: "online", html: 'MK<span class="talos-avatar__status talos-avatar__status--online"></span>' },
+    { label: "warning", html: 'MK<span class="talos-avatar__status talos-avatar__status--warning"></span>' },
+    { label: "offline", html: 'MK<span class="talos-avatar__status talos-avatar__status--offline"></span>' },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="span"
+  corner="edge"
+  base={{ class: "talos-avatar" }}
+  html="MK"
+  rows={[
+    { label: "default", attrs: {} },
+    { label: "ring", attrs: { class: "talos-avatar--ring" } },
+  ]}
+  cols={[
+    { label: "sm", attrs: { class: "talos-avatar--sm" } },
+    { label: "md", attrs: {} },
+    { label: "lg", attrs: { class: "talos-avatar--lg" } },
+  ]}
+/>
+
+## How to use it
+
+`.talos-avatar` is a square identity tile with one top-right cut, the HUD's
+house silhouette, carrying initials or an image. Use it beside a name: an
+owner on a run, a responder on an incident, the person behind an audit entry.
+
+```html
+<span class="talos-avatar">MK</span>
+<span class="talos-avatar"><img src="/people/maya.jpg" alt="Maya Kovač" /></span>
+<span class="talos-avatar talos-avatar--lg talos-avatar--ring">
+  MK<span class="talos-avatar__status talos-avatar__status--online"></span>
+</span>
+```
+
+It rides the [chamfer engine](/docs/components/chamfer/), so the hairline
+follows the cut. Initials are uppercase display type; an `<img>` fills the
+tile. Size is `--talos-avatar-size`: `--sm` 1.75rem, default 2.5rem, `--lg`
+3.5rem, and the initials scale with it. `--ring` brightens the edge to mark the
+current user or the one that matters in the view.
+
+`__status` is a dot in the uncut bottom-right corner: muted with no
+modifier, then `--online`, `--warning` and `--offline` in the success, warning
+and danger colours (`--nominal` and `--critical` are the severity names). The
+dot is colour only: say the presence in the tile's `title` or next to it.
+
+`.talos-avatar-group` spaces a row of tiles apart rather than overlapping
+them, so each cut reads on its own.
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-avatar` | chamfered identity tile (initials or `<img>`), 2.5rem |
+| `.talos-avatar--sm` | 1.75rem tile |
+| `.talos-avatar--lg` | 3.5rem tile |
+| `.talos-avatar--ring` | brighter edge (`--edge-strong`) |
+| `.talos-avatar__status` | corner presence dot (default `--muted-foreground`) |
+| `.talos-avatar__status--online` / `--nominal` | dot in `--talos-success` |
+| `.talos-avatar__status--warning` | dot in `--talos-warning` |
+| `.talos-avatar__status--offline` / `--critical` | dot in `--talos-danger` |
+| `.talos-avatar-group` | spaced inline row of avatars |

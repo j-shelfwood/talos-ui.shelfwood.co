@@ -1,0 +1,102 @@
+---
+title: Calendar
+workbench: talos-calendar
+description: An inline month grid that picks one date, form-associated and valued as Y-m-d.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-calendar"
+  corner="state"
+  base={{ label: "Freeze starts", locale: "en-GB", value: "2027-01-11", min: "2027-01-04", max: "2027-01-29" }}
+  rows={[{ label: "january", attrs: {} }]}
+  cols={[
+    { label: "selected", attrs: {} },
+    { label: "weekdays only", attrs: { "weekdays-only": true } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-calendar"
+  corner="mode"
+  base={{ label: "Change freeze" }}
+  rows={[
+    { label: "single", attrs: { value: "2027-01-11" } },
+    { label: "range", attrs: { range: true, value: "2027-01-11/2027-01-15", "span-unit": "days" } },
+  ]}
+  cols={[
+    { label: "en-GB", attrs: { locale: "en-GB" } },
+    { label: "en-US", attrs: { locale: "en-US" } },
+    { label: "nl", attrs: { locale: "nl" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-calendar>` is the WAI-ARIA APG Date Picker grid as an inline month:
+one roving tab stop, arrow keys by day and week, and a form value in `Y-m-d`.
+Use it where the date is the whole question and there is room for a month,
+like the freeze start in the stage. For a field that opens a calendar on
+demand use the [date picker](/docs/forms/date-picker/), which wraps this
+element.
+
+```html
+<talos-calendar name="freeze_start" label="Freeze starts" value="2027-01-11"
+  min="2027-01-04" max="2027-03-31" locale="en-GB" weekdays-only required></talos-calendar>
+```
+
+Month and weekday names come from `Intl` for the `locale`; the first day of
+the week from `Intl.Locale#getWeekInfo`, else Sunday for a US region and Monday
+elsewhere, which is why the en-US column above starts on Sunday. `min` and
+`max` (both `Y-m-d`) bound the days you can pick and the months you can reach;
+focus stays inside them. `weekdays-only` disables Saturday and Sunday: they
+stay focusable but cannot be picked. Disabled days are struck through.
+`prev-label` and `next-label` name the month buttons, for a page in another
+language.
+
+### Range
+
+With `range` the calendar picks a start and an end. The first pick sets the
+start (the value does not change yet), the days up to the pointer or the
+focused day preview the range, and the second pick sets the end in either
+order and commits. Drag a committed end to move it, or press on another day
+and drag to select a range in one stroke; Escape drops a pending start. The
+value is an ISO 8601 interval, `2027-01-11/2027-01-15`, and a caption under the
+grid states the range and its length in nights, or in days with
+`span-unit="days"`.
+
+### Form value
+
+The form submits `name=value` when the value is a valid date (or interval), as
+the Form value readout shows after you pick a day on the stage. A form reset
+returns to the first `value`; a disabled `<fieldset>` disables it. Validity
+follows a native control: `valueMissing` (empty and `required`), `badInput`
+(not a `Y-m-d`), `rangeUnderflow` / `rangeOverflow` (outside `min` / `max`) and
+`patternMismatch` (a weekend under `weekdays-only`).
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| ArrowLeft / ArrowRight | previous / next day (mirrored under RTL) |
+| ArrowUp / ArrowDown | same day, previous / next week |
+| PageUp / PageDown | same day, previous / next month |
+| Shift+PageUp / Shift+PageDown | same day, previous / next year (a missing day lands on the month's last) |
+| Home / End | first / last day of the week |
+| Enter / Space | selects the focused day |
+
+The caption announces the month through `aria-live`. Today carries
+`aria-current="date"`, the selected day `aria-selected`.
+
+### Events
+
+A user selection that changes the value fires native `input` and `change`,
+then `talos:change` with `detail = { value }` (range: `{ value, start, end }`).
+`talos:select` fires on every pick, also of the day already selected, and in
+range mode for each end as it is picked. A value set from code fires nothing.

@@ -1,0 +1,37 @@
+---
+/**
+ * List row scenario: the recent runs of one job, each row a title over a meta
+ * line with a status mark and a trailing action. The first row is the
+ * workbench target; its title is a stretched link, so the whole row opens the
+ * run while Retry stays its own target.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="nightly-backup · recent runs" events={["click"]} log=".talos-list-row">
+  <ul class="talos-list talos-list--divided">
+    <li class="talos-list-row" data-sandbox-target>
+      <span class="talos-list-row__media"><talos-led state="critical" label="failed"></talos-led></span>
+      <span class="talos-list-row__body">
+        <a class="talos-list-row__title talos-list-row__link" href="#run-4127">run 4127 · failed at step 3</a>
+        <span class="talos-list-row__meta">16 Dec 02:00 · 4m 12s · 1.2 GB</span>
+      </span>
+      <span class="talos-list-row__actions"><button type="button" class="talos-button talos-button--ghost talos-button--xs">Retry</button></span>
+    </li>
+    <li class="talos-list-row" aria-current="true">
+      <span class="talos-list-row__media"><talos-led state="nominal" label="ok"></talos-led></span>
+      <span class="talos-list-row__body">
+        <a class="talos-list-row__title talos-list-row__link" href="#run-4126">run 4126 · ok</a>
+        <span class="talos-list-row__meta">15 Dec 02:00 · 3m 48s · 11.8 GB</span>
+      </span>
+      <span class="talos-list-row__trail scene__mono">viewing</span>
+    </li>
+    <li class="talos-list-row">
+      <span class="talos-list-row__media"><talos-led state="nominal" label="ok"></talos-led></span>
+      <span class="talos-list-row__body">
+        <a class="talos-list-row__title talos-list-row__link" href="#run-4125">run 4125 · ok</a>
+        <span class="talos-list-row__meta">14 Dec 02:00 · 3m 51s · 11.7 GB</span>
+      </span>
+    </li>
+  </ul>
+</Scene>

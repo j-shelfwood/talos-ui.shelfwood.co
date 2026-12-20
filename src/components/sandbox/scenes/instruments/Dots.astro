@@ -1,0 +1,38 @@
+---
+/**
+ * Dots scenario: the runner pool of a CI build farm, busy runners out of the
+ * pool as countable dots, with the queue and the autoscaler beside it. The
+ * dots are the workbench target; the live feed walks the count.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="ci · runner pool · linux-arm64" footer={["build #4182 · main", "autoscale max 12"]} stacked>
+  <div class="hud-scene__cell dots-scene__pool">
+    <span class="talos-eyebrow">busy runners · 9 of 12</span>
+    <talos-dots data-sandbox-target value="9" total="12" warn="9" crit="11" label="busy runners"></talos-dots>
+  </div>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="queued jobs" value="7" />
+    <InstrumentMetric label="queue wait" value="42" unit="s" />
+    <div class="hud-scene__cell">
+      <span class="talos-eyebrow">autoscaler</span>
+      <span class="dots-scene__led"><talos-led state="warn" label="autoscaler near its cap"></talos-led> near cap</span>
+    </div>
+  </div>
+</InstrumentWindow>
+
+<style>
+  .dots-scene__pool {
+    --talos-dots-size: 14px;
+    --talos-dots-gap: 6px;
+  }
+  .dots-scene__led {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-xs);
+  }
+</style>

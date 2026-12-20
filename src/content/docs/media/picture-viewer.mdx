@@ -1,0 +1,79 @@
+---
+title: Picture viewer
+workbench: talos-picture-viewer
+description: A lightbox on a native modal dialog with zoom, pan and previous / next through a set of pictures.
+---
+
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+<Demo label="STATES">
+  <div class="talos-row" style="gap:.75rem;flex-wrap:wrap" data-pass-strip>
+    <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-viewer-open="0">One picture</button>
+    <talos-picture-viewer src="/demos/media/pass-0416.svg" alt="Coast at 04:16 UTC" caption="04:16 UTC · loss of signal"></talos-picture-viewer>
+  </div>
+  <div class="talos-row" style="gap:.75rem;flex-wrap:wrap" data-pass-strip data-items='[{"src":"/demos/media/pass-0410.svg","alt":"Coast at 04:10 UTC","caption":"04:10 UTC · acquisition"},{"src":"/demos/media/pass-0412.svg","alt":"Coast at 04:12 UTC","caption":"04:12 UTC · highest point"},{"src":"/demos/media/pass-0418.svg","alt":"Frame 04:18 lost in downlink","caption":"04:18 UTC · not received"}]'>
+    <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-viewer-open="1">A set, at its second picture</button>
+    <button type="button" class="talos-button talos-button--ghost talos-button--sm" data-viewer-open="2">A picture that failed</button>
+    <talos-picture-viewer></talos-picture-viewer>
+  </div>
+</Demo>
+
+Closed, the viewer renders nothing. Open, it is a modal in the top layer: the
+caption and a counter ("2 / 3") in the bar, the picture fitted to the screen,
+previous / next when it holds a set, and zoom buttons.
+
+## Variants
+
+| Setting | Effect |
+| --- | --- |
+| a single `src` | one picture, no previous / next and no counter |
+| `.items` | a set; `index` (or `show(i)`) picks the one shown |
+| `max-zoom` | the zoom ceiling, 1 to 10 (default 4) |
+| `static` | zoom and pan jump instead of easing (also under reduced motion) |
+
+## How to use it
+
+`<talos-picture-viewer>` is for looking at a picture closely: a satellite
+frame, a scan, a screenshot attached to an incident. Open it from a
+thumbnail or a button; the [gallery](/docs/media/gallery/) wires a grid of
+thumbnails to one viewer for you.
+
+```html
+<talos-picture-viewer id="viewer"></talos-picture-viewer>
+<script>
+  viewer.items = [
+    { src: "/pass-0410.jpg", alt: "Coast at 04:10 UTC", caption: "04:10 UTC · acquisition" },
+    { src: "/pass-0412.jpg", alt: "Coast at 04:12 UTC", caption: "04:12 UTC · highest point" },
+  ];
+  document.querySelector("#open").addEventListener("click", () => viewer.show(1));
+</script>
+```
+
+Methods: `show(index?)`, `close()`, `zoomTo(level)`, `next()`, `prev()`.
+`.open` and `.zoom` read the current state.
+
+### Keyboard
+
+The dialog traps focus while open and returns it to the opener on close.
+
+| Key | Does |
+| --- | --- |
+| + / = , - , 0 | zoom in, zoom out, fit |
+| Left / Right | previous / next picture; pan while zoomed |
+| Up / Down | pan while zoomed |
+| Home / End | first / last picture |
+| Esc | close |
+
+The wheel zooms about the pointer, a drag pans a zoomed picture and a double
+click toggles 2×.
+
+### Events
+
+`talos:open { index }`, `talos:close`, `talos:select { index }` when the
+picture changes, `talos:zoom { zoom }`. All bubble and are composed.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc/talos-picture-viewer`, or the `wc` barrel.

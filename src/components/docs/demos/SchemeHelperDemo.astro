@@ -1,0 +1,55 @@
+---
+/**
+ * The scheme helper on a live page: buttons that call `setScheme` with each
+ * preference, a readout of `getSchemePreference()` and `getScheme()`, and the
+ * talos:scheme events <html> receives.
+ */
+import Demo from "@components/docs/demos/Demo.astro";
+import EventLog from "@components/shared/EventLog.astro";
+---
+
+<Demo label="LIVE">
+  <div class="helper-demo" data-scheme-helper>
+    <div class="helper-demo__row" role="group" aria-label="Scheme preference">
+      <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-pref="dark">setScheme("dark")</button>
+      <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-pref="light">setScheme("light")</button>
+      <button type="button" class="talos-button talos-button--ghost talos-button--sm" data-pref="system">setScheme("system")</button>
+    </div>
+    <code class="helper-demo__out" data-out>…</code>
+    <EventLog target="html" events={["talos:scheme"]} />
+  </div>
+</Demo>
+
+<script>
+  import { getScheme, getSchemePreference, setScheme, type SchemePreference } from "@j_shelfwood/talos-ui/scheme";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-scheme-helper]")) {
+    const out = root.querySelector<HTMLElement>("[data-out]")!;
+    const show = () => (out.textContent = `preference: ${getSchemePreference()} · shown: ${getScheme()}`);
+    root.querySelectorAll<HTMLButtonElement>("[data-pref]").forEach((b) =>
+      b.addEventListener("click", () => {
+        setScheme(b.dataset.pref as SchemePreference);
+        show();
+      }),
+    );
+    show();
+  }
+</script>
+
+<style>
+  .helper-demo {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 34rem);
+  }
+  .helper-demo__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .helper-demo__out {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-secondary);
+  }
+</style>

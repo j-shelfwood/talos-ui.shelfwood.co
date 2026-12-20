@@ -1,0 +1,30 @@
+---
+/**
+ * Spark scenario: the p95 latency of one API over ten minutes, a spark in the
+ * service's row of a status board beside its current figure and its SLO.
+ * The spark is the workbench target.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="api · p95 latency · 10 min" footer={["sampled every 30 s", "eu-west · 3 zones"]} stacked>
+  <div class="spark-scene">
+    <InstrumentMetric label="p95" value="50" unit="ms" />
+    <talos-spark data-sandbox-target data="32 36 34 41 39 45 48 44 52 50" warn="70" crit="85" fill="" label="api p95"></talos-spark>
+  </div>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="slo" value="85" unit="ms" />
+    <InstrumentMetric label="budget left" value="71" unit="%" />
+    <div class="hud-scene__cell"><span class="talos-eyebrow">status</span><span class="talos-badge talos-badge--dot talos-badge--nominal">within slo</span></div>
+  </div>
+</InstrumentWindow>
+
+<style>
+  .spark-scene {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+</style>

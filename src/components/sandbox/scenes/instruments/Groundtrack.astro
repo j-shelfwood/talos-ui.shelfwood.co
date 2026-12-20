@@ -1,0 +1,19 @@
+---
+/**
+ * Ground track scenario: the first shell of a broadband constellation over a
+ * world strip, with the posture of its gateways beside it. The ground track is
+ * the workbench target; the live feed advances twelve satellites a tick and
+ * lights a gateway while one is overhead.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="constellation · shell 1 · 550 km" footer={["gateways: sfo · lhr · nrt · syd · gru", "epoch 2026-12-17"]} wide stacked>
+  <talos-groundtrack data-sandbox-target inclination="53" tracks="6" label="shell 1" style="width:100%"></talos-groundtrack>
+  <div class="hud-scene__row">
+    <talos-status channels="ok,ok,ok,ok,warn" label="gateways"></talos-status>
+    <InstrumentMetric label="in view" value="12" unit="sats" />
+    <InstrumentMetric label="period" value="95.6" unit="min" />
+  </div>
+</InstrumentWindow>

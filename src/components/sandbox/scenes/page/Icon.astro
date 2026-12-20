@@ -1,0 +1,37 @@
+---
+/**
+ * Icon scenario: the alert inbox of a log viewer, the bell at the head of the
+ * notice with the count and the action beside it. The bell is the workbench
+ * target; an icon is 1em by default, so in a button or a heading it takes the
+ * text's size and colour.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="logs · api-gateway · live" events={["click"]} log=".scene__notice">
+  <div class="scene__notice">
+    <talos-icon data-sandbox-target name="bell" size="40" label="Alerts"></talos-icon>
+    <div class="scene__copy">
+      <strong class="scene__head">3 new alerts</strong>
+      <span class="scene__text">5xx rate above 2% on /checkout since 12:41.</span>
+    </div>
+    <button type="button" class="talos-button talos-button--secondary talos-button--sm"><span class="talos-button__label">Open</span></button>
+  </div>
+</Scene>
+
+<style>
+  .scene__notice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+  .scene__copy {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .scene__head {
+    font-size: var(--talos-text-sm);
+    color: var(--talos-text-primary);
+  }
+</style>

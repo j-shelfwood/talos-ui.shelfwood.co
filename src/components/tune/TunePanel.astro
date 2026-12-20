@@ -1,0 +1,321 @@
+---
+/**
+ * The tune panel ("Every component"): presets and controls that restyle every
+ * talos component on the page at once through the package's own tokens and
+ * switches, a data scenario every instrument follows, Reset, and an export of
+ * the changed tokens as CSS. Any number of panels may sit on one page; they
+ * share the one state in tune.ts. `variant="bar"` is the compact hero strip,
+ * `variant="panel"` the stacked section. A disclosure: open on wide screens,
+ * folded behind its title at phone width unless `open` is set.
+ */
+import { ACCENTS, BANDS, DATA_STATES, DEFAULTS, PRESETS, RANGES, SCHEMES } from "@lib/tune/tune-state";
+
+interface Props {
+  /** Heading of the disclosure. */
+  title?: string;
+  /** "panel" stacks the controls; "bar" lays them in one compact strip. */
+  variant?: "panel" | "bar";
+  /** Force it open at every width (otherwise folded at phone width). */
+  open?: boolean;
+}
+
+const { title = "Every component", variant = "panel", open = false } = Astro.props;
+const uid = `tune-${Math.random().toString(36).slice(2, 8)}`;
+const sliders = [
+  { key: "density", label: "Density", token: "--talos-density-scale" },
+  { key: "type", label: "Type", token: "--talos-type-scale" },
+  { key: "chamfer", label: "Chamfer", token: "--talos-chamfer", unit: "px" },
+] as const;
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+
+<details class:list={["tune", `tune--${variant}`]} data-tune data-tune-open={open ? "always" : undefined} open>
+  <summary class="tune__head">
+    <span class="tune__title">{title}</span>
+    <span class="tune__look" data-tune-look>Console</span>
+  </summary>
+
+  <div class="tune__body">
+    <div class="tune__row tune__row--presets" role="group" aria-label="Preset">
+      <span class="talos-label tune__k">Preset</span>
+      <div class="talos-button-group">
+        {PRESETS.map((p) => (
+          <button type="button" class="talos-button talos-button--xs" data-tune-preset={p.key} aria-pressed="false">{p.name}</button>
+        ))}
+      </div>
+    </div>
+
+    {sliders.map((s) => {
+      const r = RANGES[s.key];
+      return (
+        <label class="tune__row tune__slider">
+          <span class="talos-label tune__k">{s.label}</span>
+          <input
+            class="talos-range"
+            type="range"
+            min={r.min}
+            max={r.max}
+            step={r.step}
+            value={DEFAULTS[s.key]}
+            data-tune-key={s.key}
+            title={s.token}
+          />
+          <output class="tune__v" data-tune-out={s.key}>{DEFAULTS[s.key]}{"unit" in s ? s.unit : ""}</output>
+        </label>
+      );
+    })}
+
+    <div class="tune__row" role="group" aria-label="Accent">
+      <span class="talos-label tune__k">Accent</span>
+      <div class="tune__swatches">
+        {ACCENTS.map((a) => (
+          <button
+            type="button"
+            class:list={["tune__swatch", { "tune__swatch--talos": a.hex === "" }]}
+            data-tune-accent={a.hex}
+            aria-pressed="false"
+            aria-label={a.hex ? `${a.name} ${a.hex}` : `${a.name} (no brand)`}
+            title={a.name}
+            style={a.hex ? `--swatch:${a.hex}` : undefined}
+          ></button>
+        ))}
+      </div>
+    </div>
+
+    <div class="tune__row" role="group" aria-label="Scheme">
+      <span class="talos-label tune__k">Scheme</span>
+      <div class="talos-button-group">
+        {SCHEMES.map((s) => (
+          <button type="button" class="talos-button talos-button--xs" data-tune-set="scheme" data-tune-value={s} aria-pressed="false">{cap(s)}</button>
+        ))}
+      </div>
+    </div>
+
+    <label class="tune__row talos-check-row">
+      <span class="talos-label tune__k">Motion</span>
+      <input class="talos-switch" type="checkbox" data-tune-motion checked />
+    </label>
+
+    <div class="tune__row tune__row--data" role="group" aria-label="Data state">
+      <span class="talos-label tune__k">Data</span>
+      <div class="talos-button-group">
+        {DATA_STATES.map((d) => (
+          <button type="button" class="talos-button talos-button--xs" data-tune-set="data" data-tune-value={d} aria-pressed="false">{cap(d)}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="tune__row tune__row--band" role="group" aria-label="Band">
+      <span class="talos-label tune__k">Band</span>
+      <div class="talos-chip-list">
+        {BANDS.map((b) => (
+          <button type="button" class={`talos-chip talos-chip--sm talos-chip--${b}`} data-tune-set="band" data-tune-value={b} aria-pressed="false">{b}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="tune__row tune__actions">
+      <button type="button" class="talos-button talos-button--xs talos-button--ghost" data-tune-reset>Reset</button>
+      <button type="button" class="talos-button talos-button--xs" data-tune-export aria-expanded="false" aria-controls={`${uid}-export`}>Export theme</button>
+    </div>
+
+    <div class="tune__export" id={`${uid}-export`} hidden>
+      <pre class="tune__css"><code id={`${uid}-css`} data-tune-css></code></pre>
+      <talos-copy for={`${uid}-css`}><button type="button" class="talos-button talos-button--xs">Copy</button></talos-copy>
+    </div>
+  </div>
+</details>
+
+<script>
+  import { initTune, getTune, resetTune, setTune, TUNE_EVENT } from "@lib/tune/tune";
+  import { PRESETS, activePreset, exportCss, type TuneState } from "@lib/tune/tune-state";
+
+  const phone = window.matchMedia("(max-width: 560px)");
+
+  function render(root: HTMLElement, s: TuneState) {
+    const preset = activePreset(s);
+    root.querySelector("[data-tune-look]")!.textContent = PRESETS.find((p) => p.key === preset)?.name ?? "Custom";
+    root.querySelectorAll<HTMLButtonElement>("[data-tune-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tunePreset === preset)));
+    root.querySelectorAll<HTMLInputElement>("[data-tune-key]").forEach((i) => {
+      const k = i.dataset.tuneKey as "density" | "type" | "chamfer";
+      i.value = String(s[k]);
+      const out = root.querySelector(`[data-tune-out="${k}"]`)!;
+      out.textContent = k === "chamfer" ? `${s[k]}px` : s[k].toFixed(2);
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-tune-accent]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tuneAccent === s.accent)));
+    root.querySelectorAll<HTMLButtonElement>("[data-tune-set]").forEach((b) => {
+      const key = b.dataset.tuneSet as "scheme" | "data" | "band";
+      b.setAttribute("aria-pressed", String(s[key] === b.dataset.tuneValue));
+    });
+    root.querySelector<HTMLInputElement>("[data-tune-motion]")!.checked = s.motion === "on";
+    root.querySelector("[data-tune-css]")!.textContent = exportCss(s) || "/* nothing changed: tokens.css defaults */";
+  }
+
+  function bind(root: HTMLElement) {
+    if (root.dataset.tuneBound) return;
+    root.dataset.tuneBound = "";
+    if (phone.matches && root.dataset.tuneOpen !== "always") root.removeAttribute("open");
+
+    root.querySelectorAll<HTMLButtonElement>("[data-tune-preset]").forEach((b) =>
+      b.addEventListener("click", () => setTune(PRESETS.find((p) => p.key === b.dataset.tunePreset)!.look)),
+    );
+    root.querySelectorAll<HTMLInputElement>("[data-tune-key]").forEach((i) =>
+      i.addEventListener("input", () => setTune({ [i.dataset.tuneKey!]: parseFloat(i.value) })),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-tune-accent]").forEach((b) =>
+      b.addEventListener("click", () => setTune({ accent: b.dataset.tuneAccent! })),
+    );
+    root.querySelectorAll<HTMLButtonElement>("[data-tune-set]").forEach((b) =>
+      b.addEventListener("click", () => setTune({ [b.dataset.tuneSet!]: b.dataset.tuneValue })),
+    );
+    root.querySelector<HTMLInputElement>("[data-tune-motion]")!.addEventListener("change", (e) =>
+      setTune({ motion: (e.currentTarget as HTMLInputElement).checked ? "on" : "off" }),
+    );
+    root.querySelector("[data-tune-reset]")!.addEventListener("click", () => resetTune());
+    const exportBtn = root.querySelector<HTMLButtonElement>("[data-tune-export]")!;
+    const exportBox = root.querySelector<HTMLElement>(".tune__export")!;
+    exportBtn.addEventListener("click", () => {
+      const show = exportBox.hidden;
+      exportBox.hidden = !show;
+      exportBtn.setAttribute("aria-expanded", String(show));
+    });
+    render(root, getTune());
+  }
+
+  initTune();
+  const panels = () => document.querySelectorAll<HTMLElement>("[data-tune]");
+  const bound = new WeakSet<HTMLElement>();
+  function mountPanels() {
+    panels().forEach(panel => {
+      if (bound.has(panel)) return;
+      bound.add(panel);
+      bind(panel);
+    });
+  }
+  mountPanels();
+  document.addEventListener("astro:page-load", mountPanels);
+  document.addEventListener(TUNE_EVENT, (e) => {
+    const s = (e as CustomEvent<TuneState>).detail;
+    panels().forEach((p) => render(p, s));
+  });
+</script>
+
+<style>
+  .tune {
+    --_gap: calc(var(--talos-space-3) * var(--talos-density-scale));
+    position: relative;
+    background: var(--talos-surface-1);
+    border: 1px solid var(--talos-edge-subtle);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--talos-chamfer)), calc(100% - var(--talos-chamfer)) 100%, 0 100%);
+    font-family: var(--talos-font-display);
+    color: var(--talos-foreground);
+    text-align: left;
+  }
+  .tune__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--_gap);
+    min-height: 2.25rem;
+    padding: 0 var(--talos-space-3);
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--talos-text-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud);
+    border-bottom: 1px solid var(--talos-edge-subtle);
+  }
+  .tune:not([open]) .tune__head { border-bottom: 0; }
+  .tune__head::-webkit-details-marker { display: none; }
+  .tune__head::before { content: "+"; color: var(--talos-text-tertiary); margin-right: -0.25rem; }
+  .tune[open] .tune__head::before { content: "−"; }
+  .tune__title { flex: 1; }
+  .tune__look { color: var(--talos-accent); font-variant-numeric: tabular-nums; }
+  .tune__body {
+    display: grid;
+    gap: var(--_gap);
+    padding: var(--talos-space-3);
+  }
+  .tune__row {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--talos-space-2);
+    margin: 0;
+  }
+  .tune__row > :nth-child(2):last-child { grid-column: 2 / -1; }
+  .tune__k { margin: 0; color: var(--talos-text-tertiary); }
+  .tune__v {
+    min-width: 3.5rem;
+    text-align: right;
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .tune .talos-button-group, .tune .talos-chip-list { flex-wrap: wrap; }
+  /* Band chips read as the panel's other HUD controls: display face with
+     its tracking, and an unpressed label at secondary text (about 7:1 on
+     the panel), not the package's disabled tone (about 2.5:1). */
+  .tune .talos-chip {
+    cursor: pointer;
+    font-family: var(--talos-font-display);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  .tune .talos-chip[aria-pressed="false"] { color: var(--talos-text-secondary); }
+  .tune__swatches { display: flex; flex-wrap: wrap; gap: var(--talos-space-2); }
+  .tune__swatch {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 1px solid var(--talos-edge-default);
+    background: var(--swatch);
+    cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+  }
+  .tune__swatch--talos { background: hsl(140 90% 60%); }
+  .tune__swatch[aria-pressed="true"] { outline: 2px solid var(--talos-foreground); outline-offset: -4px; }
+  .tune__actions { display: flex; justify-content: flex-end; gap: var(--talos-space-2); }
+  .tune__export { display: grid; gap: var(--talos-space-2); justify-items: start; }
+  .tune__css {
+    width: 100%;
+    margin: 0;
+    padding: var(--talos-space-3);
+    background: var(--talos-surface-0);
+    border: 1px solid var(--talos-edge-subtle);
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+
+  /* Bar: one compact strip, controls flowing in columns. */
+  .tune--bar .tune__body {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    column-gap: var(--talos-space-5);
+    padding: var(--talos-space-2) var(--talos-space-3);
+  }
+  .tune--bar .tune__row { grid-template-columns: 4rem minmax(0, 1fr) auto; }
+  .tune--bar .tune__row--presets, .tune--bar .tune__row--data, .tune--bar .tune__row--band { grid-column: span 2; }
+  .tune--bar .tune__export, .tune--bar .tune__actions { grid-column: 1 / -1; }
+
+  @media (max-width: 560px) {
+    .tune--bar :is(.tune__head, .talos-chip, .talos-button) { min-height: 44px; }
+    .tune--bar .tune__body { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .tune--bar .tune__row[role="group"] { display: flex; flex-direction: column; align-items: stretch; }
+    .tune--bar :is(.talos-button-group, .talos-chip-list, .tune__swatches) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .4rem;
+    }
+    .tune--bar .talos-chip-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tune--bar .tune__swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tune--bar .tune__swatch { width: 100%; height: 2.5rem; }
+    .tune--bar .tune__row[role="group"] button { margin: 0; padding-inline: .2rem; justify-content: center; }
+    .tune--bar .tune__actions { flex-wrap: wrap; }
+    .tune--bar .tune__row--presets, .tune--bar .tune__row--data, .tune--bar .tune__row--band { grid-column: auto; }
+    .tune__row, .tune--bar .tune__row { grid-template-columns: 4.5rem minmax(0, 1fr) auto; }
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+title: Input group & search
+workbench: talos-input-group
+description: Bordered control wrappers that fuse addons or a search icon to an input so a prefix, suffix, or filter reads as one continuous part.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="div"
+  corner="field state"
+  base={{ class: "talos-field", style: "width: 14rem" }}
+  rows={[{ label: "€ … /mo", attrs: {} }]}
+  cols={[
+    { label: "neutral", attrs: {} },
+    { label: "error", attrs: { class: "talos-field--error" } },
+    { label: "success", attrs: { class: "talos-field--success" } },
+  ]}
+  html='<div class="talos-input-group"><span class="talos-input-addon talos-input-addon--leading">€</span><input class="talos-input" value="1250" aria-label="Monthly cap" /><span class="talos-input-addon talos-input-addon--trailing">/mo</span></div>'
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="size"
+  base={{ class: "talos-input-group", style: "width: 14rem" }}
+  rows={[
+    { label: "auto", attrs: {} },
+    { label: "sm", attrs: { class: "talos-input-group--sm" } },
+    { label: "md", attrs: { class: "talos-input-group--md" } },
+    { label: "lg", attrs: { class: "talos-input-group--lg" } },
+  ]}
+  cols={[{ label: "leading + trailing", attrs: {} }]}
+  html='<span class="talos-input-addon talos-input-addon--leading">https://</span><input class="talos-input" value="status.example.com" aria-label="Status page" /><span class="talos-input-addon talos-input-addon--trailing">/v2</span>'
+/>
+
+## How to use it
+
+`.talos-input-group` and `.talos-search` are wrappers, not controls. The group
+owns the visible chamfered border (the [chamfer engine](/docs/components/chamfer/))
+and turns the inner `.talos-input` borderless and transparent, so a `€` prefix
+or a `/mo` suffix reads as one continuous part rather than three boxes. The
+form submits only the input (`monthly_cap=1250`); the addons are text.
+
+```html
+<div class="talos-input-group">
+  <span class="talos-input-addon talos-input-addon--leading">€</span>
+  <input class="talos-input" name="monthly_cap" value="1250" />
+  <span class="talos-input-addon talos-input-addon--trailing">/mo</span>
+</div>
+```
+
+`.talos-input-addon` is a cell in the HUD voice (uppercase, tracked, secondary
+text) on `--talos-surface-2`. `--leading` sits before the input with a divider
+on its right, `--trailing` after it with a divider on its left; use one, both
+or neither. A trailing addon is clipped back from the cut corner so the
+group's diagonal hairline stays visible.
+
+### Focus and validation
+
+The wrapper owns the outline, so hover and focus are handled on the group:
+`:hover` brightens the edge and `:focus-within` brightens it further, so the
+whole assembly lights up as one, not only the input cell. A wrapping
+`.talos-field--error` or `--success` recolours the group's edge, and an inner
+input with `aria-invalid="true"` or `:user-invalid` turns the group red by
+itself (through `:has()`).
+
+The sizes are the input's (36 / 40 / 48px); the inner input fills the group's
+height.
+
+### Search
+
+The filter above the cap in the stage is a `.talos-search`: a relative wrapper
+that pads its input on both sides and positions `__icon` over the left pad.
+The icon is `pointer-events: none`, so a click falls through to the input,
+which keeps its own chamfer here. `__clear` is an optional bare `<button>`
+pinned to the right pad that brightens to `--talos-text-primary` on hover;
+wiring the clear is the host's job.
+
+```html
+<div class="talos-search">
+  <span class="talos-search__icon" aria-hidden="true">⌕</span>
+  <input class="talos-input" type="search" name="q" aria-label="Filter accounts" />
+  <button class="talos-search__clear" type="button" aria-label="Clear filter">×</button>
+</div>
+```
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-input-group` | flex wrapper that owns the border; `:focus-within` brightens it |
+| `.talos-input-group--sm` / `--md` / `--lg` | 36 / 40 / 48px height |
+| `.talos-input-addon` | inline HUD-voice cell beside the input (uppercase, tracked, muted) |
+| `.talos-input-addon--leading` | addon before the input, right divider |
+| `.talos-input-addon--trailing` | addon after the input, left divider |
+| `.talos-search` | relative wrapper that pads the input for icon + clear |
+| `.talos-search__icon` | magnifier glyph, absolutely positioned left, click-through |
+| `.talos-search__clear` | optional bare clear `<button>` pinned right |
+
+Inside a group the `.talos-input` goes borderless; for a standalone control see
+[`.talos-input`](/docs/forms/input/).

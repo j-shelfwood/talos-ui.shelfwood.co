@@ -1,0 +1,41 @@
+---
+/**
+ * Status-legend scenario: the header of one fleet host's agent panel, its
+ * state in the status row beside the host name, with the facts that explain
+ * it below. The status is the workbench target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+---
+
+<ChartWindow title="fleet · eu-west · agents" width="26rem">
+  <div class="status-scene">
+    <div class="status-scene__head">
+      <span class="status-scene__host">edge-02</span>
+      <span class="talos-status" data-sandbox-target><span class="talos-status__item talos-status__item--degraded">Degraded</span></span>
+    </div>
+    <dl class="talos-dl">
+      <dt>Last check-in</dt><dd>48 s ago</dd>
+      <dt>Agent</dt><dd>v3.12.1</dd>
+      <dt>Reason</dt><dd>disk 91% full</dd>
+    </dl>
+  </div>
+</ChartWindow>
+
+<style>
+  .status-scene {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .status-scene__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--talos-edge-subtle);
+  }
+  .status-scene__host {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-lg);
+  }
+</style>

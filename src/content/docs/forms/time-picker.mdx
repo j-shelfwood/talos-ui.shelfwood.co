@@ -1,0 +1,84 @@
+---
+title: Time picker
+workbench: talos-time-picker
+description: A time of day typed or stepped in segments, shown in the locale's clock and submitted as 24-hour HH:MM.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-time-picker"
+  corner="state"
+  base={{ label: "Start", locale: "en-GB", step: "15" }}
+  rows={[{ label: "start", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: {} },
+    { label: "set", attrs: { value: "02:00" } },
+    { label: "out of range", attrs: { value: "07:30", min: "00:00", max: "05:00" } },
+    { label: "disabled", attrs: { value: "02:00", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-time-picker"
+  corner="clock"
+  base={{ label: "Time", value: "14:45" }}
+  rows={[
+    { label: "en-GB (24 h)", attrs: { locale: "en-GB" } },
+    { label: "en-US (12 h)", attrs: { locale: "en-US" } },
+    { label: "nl, h12", attrs: { locale: "nl", "hour-cycle": "h12" } },
+  ]}
+  cols={[{ label: "14:45", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-time-picker>` is for a time of day: a maintenance window's start, a
+shift, a scheduled report. Hour, minute, and AM/PM where the locale counts
+12 hours are segments, each a WAI-ARIA spinbutton. It shows the locale's
+clock (`hour-cycle` overrides it) and is valued as 24-hour `HH:MM` whatever
+it shows. Pair it with a date input when the day matters.
+
+```html
+<form>
+  <talos-time-picker name="start" label="Start" value="02:00" step="15" min="00:00" max="05:00" required></talos-time-picker>
+</form>
+```
+
+### Keyboard
+
+| Key (on a segment) | Does |
+| --- | --- |
+| Up / Down | one unit; the minute by `step`; wraps, and the hour carries into AM/PM |
+| Page Up / Page Down | the hour by one, the minute by ten steps |
+| Home / End | first / last of the segment |
+| digits | type the segment, moving on when it is complete |
+| A / P | set AM / PM |
+| Left / Right | previous / next segment |
+| Backspace / Delete | clear the time |
+
+On an empty picker the first step shows `min` (or 00:00) without changing it
+further.
+
+### Form value
+
+The form submits `start=02:00`, always 24-hour `HH:MM`, also when the field
+shows `2:00 AM`. No time submits nothing. `step` is minutes per minute step
+(1 to 60, default 1).
+
+### Validation
+
+`required` makes no time invalid (`valueMissing`). A time before `min` or
+after `max` is `rangeUnderflow` / `rangeOverflow`, a minute off the step grid
+`stepMismatch`, and a value that is not `HH:MM` `badInput`. `disabled` takes
+the segments out of the tab order and out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, on a change by the person (`value` is `""` when
+cleared). A form reset returns to the first `value` attribute.

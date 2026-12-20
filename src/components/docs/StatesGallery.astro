@@ -1,0 +1,205 @@
+---
+import "@j_shelfwood/talos-ui/talos.css";
+import { stateRows, COLUMNS, skipped } from "@lib/docs/states";
+
+interface Props {
+  /** One instrument's row only (a component page's States section). */
+  only?: string;
+}
+const { only } = Astro.props;
+const cells = stateRows(only);
+---
+
+<div class="states not-content">
+{only ? (
+  <div class="states__tiles" role="region" aria-label={`${only.replace("talos-", "")} states`}>
+    {cells[0].cells.map((c, i) => {
+      const Tag = cells[0].tag;
+      return (
+        <figure class="states__tile" data-col={c.key}>
+          <figcaption>{COLUMNS[i].title}</figcaption>
+          <Tag {...c.attrs}></Tag>
+        </figure>
+      );
+    })}
+  </div>
+) : (
+  <div class="states__scroll" tabindex="0" role="region" aria-label="Instrument states gallery">
+    <table class="states__table">
+      <thead>
+        <tr>
+          <th scope="col" class="states__corner">instrument</th>
+          {COLUMNS.map((c) => <th scope="col" data-col={c.key}>{c.title}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {cells.map((r) => {
+          const Tag = r.tag;
+          return (
+            <tr>
+              <th scope="row" class="states__row">
+                <code>{r.tag.replace("talos-", "")}</code>
+                {r.note && <span class="states__note">{r.note}</span>}
+              </th>
+              {r.cells.map((c) => (
+                <td data-col={c.key}>
+                  <Tag {...c.attrs}></Tag>
+                </td>
+              ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+)}
+{!only && (
+  <p class="states__skipped">
+    Not in the gallery (no <code>stale-after</code> attribute in the manifest): {skipped.map((t, i) => <>{i > 0 && ", "}<code>{t}</code></>)}.
+  </p>
+  )}
+</div>
+
+<script>
+  import { fillStates } from "@lib/docs/fill-states";
+  fillStates();
+</script>
+
+<style>
+  .states {
+    margin: 1.25rem 0 1.75rem;
+  }
+  .states__scroll {
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    border-radius: 4px;
+    background: var(--talos-background, #08090b);
+    color: var(--talos-foreground, #e7e9ec);
+  }
+  .states__scroll:focus-visible {
+    outline: 2px solid var(--talos-accent, #fff);
+    outline-offset: 2px;
+  }
+  .states__table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    width: max-content;
+    min-width: 100%;
+  }
+  .states__table th,
+  .states__table td {
+    padding: 0.7rem 0.4rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+    text-align: left;
+  }
+  /* Samples align on their top edge: a stale sample's age caption hangs
+     below it instead of lifting it above the rest of its row. */
+  .states__table td { vertical-align: top; }
+  /* Every sample is at most 170px wide (ROWS), so seven state columns and the
+     row labels fit a 1500px row without scrolling. Block-level instruments
+     (stat, status, spark) fill their container; the cap keeps one column
+     from setting the width of all seven, and lifts the ticker's own 14rem
+     minimum. */
+  .states__table td > :global(*) {
+    min-width: 0;
+    max-width: 170px;
+  }
+  .states__table thead th {
+    position: sticky;
+    top: 0;
+    font-family: var(--talos-font-display, system-ui);
+    font-size: var(--talos-text-2xs);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud, 0.22em);
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
+    background: var(--talos-background, #08090b);
+    white-space: nowrap;
+  }
+  /* Sticky row labels: the instrument name stays in view while the states scroll. */
+  .states__row,
+  .states__corner {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--talos-background, #08090b);
+    border-right: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+  }
+  .states__corner {
+    z-index: 2;
+  }
+  .states__row {
+    min-width: 7rem;
+    max-width: 8rem;
+  }
+  /* One instrument's states (a component page): tiles that wrap to the row,
+     so no state hides behind a sideways scroll. Empty tracks collapse, so a
+     row of fewer states than fit still spans the section. */
+  .states__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    border-top: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    border-left: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    color: var(--talos-foreground, #e7e9ec);
+  }
+  .states__tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.75rem 0.9rem 0.9rem;
+    min-width: 0;
+    border-right: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    border-bottom: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    background: var(--talos-background, #08090b);
+  }
+  .states__tile > :global(:not(figcaption)) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* The world clock lays out at 232px whatever its zones; scaled to the
+     170px every other sample keeps, so it neither overlaps the next cell
+     nor widens all seven columns. */
+  .states :global(talos-world-clock) {
+    zoom: 0.73;
+  }
+  .states__tile figcaption {
+    font-family: var(--talos-font-display, system-ui);
+    font-size: var(--talos-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud, 0.22em);
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
+  }
+  .states__row code {
+    display: block;
+    font-size: var(--talos-text-sm);
+    color: var(--talos-foreground, #e7e9ec);
+  }
+  .states__note {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: var(--talos-text-2xs);
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
+  }
+  .states__skipped {
+    max-width: 80ch;
+    margin-top: 0.75rem;
+    font-size: var(--talos-text-base);
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
+  }
+  @media (max-width: 640px) {
+    .states__row {
+      min-width: 5.5rem;
+      max-width: 6.5rem;
+    }
+    .states__note {
+      display: none;
+    }
+  }
+</style>

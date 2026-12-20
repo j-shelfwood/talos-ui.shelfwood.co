@@ -1,0 +1,83 @@
+---
+title: Sunburst
+workbench: talos-sunburst
+description: A hierarchy as rings. Each node is a sector sized by its share of its parent; drill into a node with the keyboard or a click.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+import { costTree } from "@lib/sandbox/data/fleet";
+
+export const flat = { items: costTree.map((r) => ({ label: r.label, children: r.children.map((c) => ({ label: c.label, value: "value" in c ? c.value : c.children.reduce((a, b) => a + b.value, 0) })) })) };
+export const deep = { items: costTree };
+export const gap = { items: [...costTree, { label: "sa-east" }] };
+
+## States
+
+<StatesGallery only="talos-sunburst" />
+
+## Variants
+
+<Variants
+  as="talos-sunburst"
+  corner="tree"
+  base={{ label: "All", format: "compact", static: true, style: "width:200px" }}
+  rows={[{ label: "cost by region" }]}
+  cols={[
+    { label: "two levels", props: flat },
+    { label: "three levels", props: deep },
+    { label: "a region with no data", props: gap },
+  ]}
+/>
+
+## How to use it
+
+`<talos-sunburst>` draws a hierarchy as rings. Each level is a ring and each
+node a sector whose angle is its share of its parent. Focus a node to make it
+the centre and see its descendants; the centre names the focus and its total.
+Each top-level node carries a series fill that its descendants inherit, so a
+branch reads as one pattern without hue, and the key lists the focused node's
+children with value and share.
+
+Pick it when the parts nest and the question moves down the tree: cost by
+region, then by service, then by component. For one level of parts use
+[share](/docs/charts/share/) or a [treemap](/docs/charts/treemap/).
+
+### Data
+
+`.items` takes the top-level nodes as `[{ label, value?, children? }]`. A
+parent's size is the sum of its children. A node with no value, and no
+children with one, is no data: it gets no sector and reads `—` in the key. The
+tree is read to eight levels deep, and four rings show below the focused node;
+deeper levels appear as you drill.
+
+```html
+<talos-sunburst label="All regions" format="currency" currency="EUR"></talos-sunburst>
+<script type="module">
+  document.querySelector("talos-sunburst").items = [
+    {
+      label: "eu-west",
+      children: [
+        { label: "compute", children: [{ label: "api", value: 1240 }, { label: "workers", value: 880 }] },
+        { label: "storage", value: 760 },
+      ],
+    },
+    { label: "ap-south", children: [{ label: "compute", value: 390 }] },
+  ];
+</script>
+```
+
+`label` names the top level: the centre at the root and the caption (default
+"All").
+
+### Keyboard
+
+The focused node's children are a listbox. The arrow keys move between them,
+Enter or Space drills into one (or selects a leaf), and Escape or Backspace
+goes up a level. A click on a sector drills too, and a click on the centre goes
+up. `.path` reads the labels from the top level down to the focused node.
+
+### Events
+
+`talos:select` `{ path, value, leaf }` fires on every drill, climb and leaf
+activation, composed and bubbling.

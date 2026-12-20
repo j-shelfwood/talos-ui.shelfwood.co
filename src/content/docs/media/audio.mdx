@@ -1,0 +1,85 @@
+---
+title: Audio
+workbench: talos-audio
+description: A HUD control strip over a native audio element, with play, a scrubber, elapsed and total time, mute and volume.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-audio"
+  corner="source"
+  base={{ label: "Beacon recording", style: "width:20rem" }}
+  rows={[{ label: "player", attrs: {} }]}
+  cols={[
+    { label: "loaded", attrs: { src: "/demos/media/downlink-beacon.wav" } },
+    { label: "no source", attrs: {} },
+    { label: "failed", attrs: { src: "/demos/media/pass-0418.wav" } },
+  ]}
+/>
+
+With a recording loaded the total time shows and the scrubber moves. With no
+source, or one that fails, the duration is unknown: the times read — and the
+scrubber is disabled, as for a live stream.
+
+## Variants
+
+<Variants
+  as="talos-audio"
+  corner="width"
+  base={{ label: "Beacon recording", src: "/demos/media/downlink-beacon.wav" }}
+  rows={[
+    { label: "16rem", attrs: { style: "width:16rem" } },
+    { label: "28rem", attrs: { style: "width:28rem" } },
+  ]}
+  cols={[{ label: "src", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-audio>` is for a recording that belongs to a record: the beacon of a
+pass, a voice note on an incident, a call excerpt. The native `<audio>` does
+the decoding, buffering and media session; the element only draws its state,
+so every format the browser plays works.
+
+```html
+<talos-audio src="/pass-0412-beacon.ogg" label="Beacon recording, pass 04:12"></talos-audio>
+
+<talos-audio label="Briefing">
+  <audio preload="metadata">
+    <source src="/brief.ogg" type="audio/ogg">
+    <source src="/brief.mp3" type="audio/mpeg">
+  </audio>
+</talos-audio>
+```
+
+The media, first that applies: a child `<audio>` (its sources and attributes
+are yours); else an internal one playing `src` with `preload` (default
+`metadata`). `.audio` is the native element; `play()`, `pause()`, `toggle()`
+and `seek(seconds)` drive it.
+
+### Keyboard
+
+Focus anywhere in the player:
+
+| Key | Does |
+| --- | --- |
+| Space / K | play or pause |
+| M | mute or unmute |
+| Left / Right (scrubber) | 5 s back / forward |
+| Page Up / Page Down (scrubber) | 30 s |
+| Home / End (scrubber) | start / end |
+
+The volume slider takes the native range keys.
+
+### Events
+
+`talos:change { playing, time, volume, muted }` after a person's action (play,
+pause, seek, mute, volume), bubbling and composed. The native media events
+still fire on `.audio`.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc/talos-audio`, or the `wc` barrel.

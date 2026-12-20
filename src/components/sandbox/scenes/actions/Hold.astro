@@ -1,0 +1,21 @@
+---
+/**
+ * Hold scenario: the last step of a production deploy, where a press is not
+ * enough and the operator holds the button down to confirm. The hold button is
+ * the workbench target.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="deploy · 4f2c1 → production" events={["talos:confirm", "talos:cancel"]}>
+  <p class="scene__text">
+    Rolls 4f2c1 out to 12 hosts in eu-west, four at a time. The previous release
+    keeps serving until each health check passes.
+  </p>
+  <div class="scene__row scene__end">
+    <button type="button" class="talos-button talos-button--ghost"><span class="talos-button__label">Cancel</span></button>
+    <talos-hold data-sandbox-target duration="1500" hint="Press and hold to deploy" done-label="Deploying">
+      <button type="button" class="talos-button"><span class="talos-button__label">Hold to deploy</span></button>
+    </talos-hold>
+  </div>
+</Scene>

@@ -1,0 +1,85 @@
+---
+title: Range slider
+workbench: talos-range-slider
+description: A low and a high value on one track, two thumbs that can meet but never cross.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-range-slider"
+  corner="state"
+  base={{ label: "Autoscale between", min: "1", max: "20", style: "width:14rem" }}
+  rows={[{ label: "replicas", attrs: {} }]}
+  cols={[
+    { label: "default (full)", attrs: {} },
+    { label: "set", attrs: { value: "2,8" } },
+    { label: "thumbs met", attrs: { value: "6,6" } },
+    { label: "disabled", attrs: { value: "2,8", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-range-slider"
+  corner="format"
+  base={{ style: "width:16rem" }}
+  rows={[
+    { label: "unit", attrs: { label: "Latency band", min: "0", max: "500", step: "10", value: "120,300", unit: "ms" } },
+    { label: "currency", attrs: { label: "Price", min: "0", max: "500", step: "10", value: "120,380", format: "currency", currency: "EUR" } },
+    { label: "percent", attrs: { label: "Alert band", min: "0", max: "1", step: "0.1", value: "0.6,0.9", format: "percent" } },
+  ]}
+  cols={[{ label: "readout", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-range-slider>` is for a band: the fewest and most replicas, a price
+range, an alert window. It is the WAI-ARIA multi-thumb slider: each thumb is
+its own `role="slider"`, and its bounds are the other thumb (the low thumb
+runs from `min` to the high value, the high thumb from the low value to
+`max`), so the thumbs can meet but never cross. A press on the track takes
+the nearer thumb there and drags it. For one value, use a
+[range](/docs/forms/range/) or an [arc picker](/docs/forms/arc-picker/).
+
+```html
+<form>
+  <talos-range-slider name="replicas" label="Autoscale between" min="1" max="20" value="2,8"></talos-range-slider>
+</form>
+```
+
+### Keyboard
+
+| Key (on a thumb) | Does |
+| --- | --- |
+| Right / Up | one step up |
+| Left / Down | one step down (mirrored under RTL) |
+| Page Up / Page Down | ten steps |
+| Home / End | the thumb's own bounds |
+
+`low-label` and `high-label` name the thumbs (default "Minimum" /
+"Maximum"); `label` names the group.
+
+### Form value
+
+Two entries under one name, low then high: `replicas=2`, `replicas=8`. Read
+them with `formData.getAll("replicas")`; PHP and Laravel want
+`name="replicas[]"`. The `value` attribute is `low,high` and reflects; absent
+means `min,max`. `el.low` and `el.high` are the numbers. `unit`, `format`,
+`precision`, `currency` and `locale` shape the readout and the announced
+text, never the submitted numbers.
+
+### Validation
+
+The element has no required state: it always holds two values inside
+`[min, max]`, snapped to `step`. `disabled` takes both thumbs out of the tab
+order and out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { low, high, value }`, on a change by the person. A form reset
+returns to the first `value` attribute.

@@ -1,0 +1,145 @@
+---
+import "@j_shelfwood/talos-ui/all.css";
+import "@j_shelfwood/talos-ui/talos-marketing.css";
+import { ClientRouter } from "astro:transitions";
+import "../styles/page-transitions.css";
+import Meta from "@components/site/Meta.astro";
+import FontPreload from "@components/site/FontPreload.astro";
+import TuneBoot from "@components/tune/TuneBoot.astro";
+import SiteRail from "@components/site/SiteRail.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Which nav link to mark active. */
+  navActive?: string;
+  /** "main" wraps the slot in a full-width, nav-offset <main>; "bare" leaves it raw. */
+  frame?: "main" | "bare";
+}
+const {
+  title = "Talos UI",
+  description = "Dark-monochrome HUD design system — chamfered panels, Oxanium type, ambient grid, composable web components.",
+  navActive,
+  frame = "main",
+} = Astro.props;
+const exhibition = navActive === "home" || navActive === "showcase";
+const indexed = navActive === "docs" || (navActive === "gallery" && frame === "main");
+const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <Meta title={pageTitle} description={description} />
+    <FontPreload />
+    <TuneBoot />
+    {exhibition && <ClientRouter fallback="swap" />}
+    <script is:inline defer src="https://analytics.shelfwood.co/script.js" data-website-id="e3c24b45-4c0e-46f5-8fba-bd6db09fcacd" data-domains="talos-ui.shelfwood.co"></script>
+  </head>
+  <body class:list={{ "compact-site": frame === "bare" && !exhibition && !indexed, "indexed-site": indexed, "exhibition-site": exhibition }}>
+    <a class="skip-link" href="#content">Skip to content</a>
+    {!exhibition && <div class="ambient-overlay"></div>}
+    <SiteRail active={navActive} indexed={indexed}><slot name="chapters" /></SiteRail>
+
+    {
+      frame === "main" ? (
+        <main class="base-main" id="content"><slot /></main>
+      ) : (
+        <slot />
+      )
+    }
+
+    <script>
+      // Register package components and track pointer position for panel sheen.
+      import "@j_shelfwood/talos-ui/wc";
+      import { initTune } from "@lib/tune/tune";
+      initTune();
+      document.querySelectorAll<HTMLElement>(".interactive-panel").forEach((p) => {
+        p.addEventListener("pointermove", (e) => {
+          const r = p.getBoundingClientRect();
+          p.style.setProperty("--talos-mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+          p.style.setProperty("--talos-my", `${((e.clientY - r.top) / r.height) * 100}%`);
+        });
+      });
+    </script>
+
+    <style is:global>
+      :root {
+        color-scheme: dark;
+        --site-nav-h: 0px;
+        --rail: clamp(11rem, 15vw, 15rem);
+        /* Inline page padding and column gutter. Pages use the full viewport
+           width; this is the only space they keep at the edges. */
+        --site-gutter: clamp(1rem, 2.5vw, 3rem);
+      }
+      body.compact-site { --rail: 5rem; }
+      @media(max-width:1099px) { body { --rail: 5rem; } }
+      @media(min-width:821px) { body.indexed-site { --rail: clamp(17.5rem, 21vw, 20rem); } }
+      @media(max-width:820px) {
+        body, body.compact-site { --rail: 0px; --site-nav-h: 4rem; }
+      }
+      body.exhibition-site {
+        --rail: 0px;
+        --site-nav-h: 5rem;
+        background: color-mix(in srgb,var(--talos-background) 97%,var(--talos-foreground));
+      }
+      @media(max-width:820px) { body.exhibition-site { --site-nav-h: 4rem; } }
+      .ambient-overlay { --talos-crosshair: transparent; }
+      html { background: var(--talos-background); }
+      body {
+        margin: 0 0 0 var(--rail);
+        min-height: 100vh;
+        color: var(--talos-foreground);
+        font-family: var(--talos-font-display);
+        font-weight: 300;
+        letter-spacing: 0.01em;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 {
+        font-weight: 300;
+        text-transform: uppercase;
+        letter-spacing: var(--talos-tracking-hud);
+        margin: 0;
+      }
+      a.doclink { color: var(--talos-foreground); }
+      /* Keyboard focus draws the talos ring on plain links and controls. The
+         rule sits in the `base` layer, under the package's `components.talos`,
+         so an element the package styles keeps its own focus treatment: a
+         chamfered button's clip-path would cut an outside outline off. */
+      @layer base {
+        :where(a, button, summary, [tabindex]):focus-visible {
+          outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+          outline-offset: var(--talos-focus-ring-offset);
+        }
+      }
+      /* Skip link: first tab stop, visible only while focused. */
+      .skip-link {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: var(--talos-z-tooltip);
+        padding: 0.6rem 1rem;
+        background: var(--talos-surface-1);
+        border: 1px solid var(--talos-edge-strong);
+        color: var(--talos-foreground);
+        font-size: var(--talos-text-sm);
+        text-transform: uppercase;
+        letter-spacing: var(--talos-tracking-hud-tight);
+        text-decoration: none;
+        transform: translateY(-200%);
+      }
+      .skip-link:focus-visible { transform: none; }
+      /* Default content frame: the full viewport width, cleared below the nav. */
+      .base-main {
+        position: relative;
+        z-index: 2;
+        padding: calc(var(--site-nav-h) + 2rem) var(--site-gutter) 6rem;
+      }
+
+    </style>
+  </body>
+</html>

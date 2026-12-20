@@ -1,0 +1,55 @@
+---
+/**
+ * Navbar scenario: Beacon's marketing navbar with two links, the current
+ * page marked (a contents toggle would widen the pill past the stage). The frame is
+ * transformed, so it is the containing block for the navbar's
+ * `position: fixed` and the pill renders on the stage; it holds the pill
+ * expanded, because the Navbar script compacts every navbar once the window
+ * has scrolled 48px. Navbar hands extra attributes to its <header>, the target.
+ */
+import Navbar from "@j_shelfwood/talos-ui/astro/Navbar.astro";
+import MarketingScene from "@components/sandbox/frames/MarketingScene.astro";
+---
+
+<MarketingScene width="44rem">
+  <div class="mk-navframe" data-mk-navframe>
+    <Navbar
+      links={[
+        { label: "Pricing", href: "#pricing", key: "pricing" },
+        { label: "Docs", href: "#docs", key: "docs" },
+      ]}
+      active="pricing"
+      homeHref="#home"
+      data-sandbox-target
+    />
+  </div>
+</MarketingScene>
+
+<script>
+  for (const frame of document.querySelectorAll<HTMLElement>("[data-mk-navframe]")) {
+    const nav = frame.querySelector<HTMLElement>(".talos-navbar");
+    if (!nav) continue;
+    const expand = () => {
+      if (nav.dataset.compact === "true") nav.dataset.compact = "false";
+    };
+    expand();
+    new MutationObserver(expand).observe(nav, { attributes: true, attributeFilter: ["data-compact"] });
+  }
+</script>
+
+<style>
+  .mk-navframe {
+    position: relative;
+    width: 26rem;
+    max-width: 100%;
+    height: 16rem;
+    overflow: hidden;
+    transform: translateZ(0);
+  }
+  /* Room for the pill with its links; at 640px and below they fold behind Menu. */
+  @media (min-width: 641px) {
+    .mk-navframe {
+      min-width: 24rem;
+    }
+  }
+</style>

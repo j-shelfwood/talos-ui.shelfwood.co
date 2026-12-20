@@ -1,0 +1,18 @@
+---
+/**
+ * Status scenario: the posture strip at the top of a cluster console, rolling
+ * the health checks of six services into one verdict above the vitals it
+ * summarises. The strip is the workbench target; the live feed re-rolls one
+ * channel per tick.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+---
+
+<InstrumentWindow title="prod-eu · posture" footer={["api · web · db · queue · cache · mail", "checks every 15 s"]} stacked>
+  <talos-status data-sandbox-target channels="ok,ok,ok,warn,ok,ok" label="prod-eu" scan=""></talos-status>
+  <div class="hud-scene__row">
+    <talos-readout label="cpu" value="46" warn="75" crit="90" unit="%"></talos-readout>
+    <talos-readout label="memory" value="62" warn="80" crit="92" unit="%"></talos-readout>
+    <talos-readout label="disk" value="71" warn="80" crit="92" unit="%"></talos-readout>
+  </div>
+</InstrumentWindow>

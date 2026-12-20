@@ -1,0 +1,98 @@
+---
+// Live-preview surface for docs pages (rendered inside DocsShell's .docs-prose).
+// Pulls in the full talos.css layer so component demos render styled. The
+// `.not-content` class on the wrapper is the prose opt-out boundary — DocsShell
+// resets the leaking prose rules for anything under .docs-prose .not-content.
+import "@j_shelfwood/talos-ui/talos.css";
+import { Code } from "astro:components";
+import type { ShikiTransformer } from "shiki";
+import talosCodeTheme from "../../../../config/talos-code-theme.mjs";
+
+interface Props {
+  /** Optional label override; defaults to "PREVIEW" ("LIVE" when `live`). */
+  label?: string;
+  /** Drive the instruments inside with synthetic telemetry (live-driver.ts). */
+  live?: boolean;
+  /** Print the demo's own markup as the code block under it, so the snippet
+      can never drift from what renders. One element per line: meant for flat
+      demos (a row of instruments), not nested layouts. */
+  code?: boolean;
+}
+const { live = false, code = false } = Astro.props;
+const label = Astro.props.label ?? (live ? "LIVE" : "PREVIEW");
+const markup = code
+  ? (await Astro.slots.render("default")).trim().replace(/(<\/[a-z][a-z0-9-]*>)\s*(?=<)/g, "$1\n")
+  : "";
+const chamfer: ShikiTransformer = { pre(node) { this.addClassToHast(node, "talos-chamfer talos-chamfer--btn"); } };
+---
+
+<div class="talos-demo not-content" data-live={live ? "" : undefined}>
+  <span class="talos-demo__label">{label}</span>
+  <div class="talos-demo__surface">
+    <slot />
+  </div>
+</div>
+{code && <Code code={markup} lang="html" theme={talosCodeTheme as any} transformers={[chamfer]} />}
+
+{/* Register the <talos-*> web components and the .talos-dialog opener CLIENT-SIDE. This must be a
+    bundled Astro script tag (browser-only), NOT a frontmatter import: the wc module
+    defines classes `extends HTMLElement`, which throws "HTMLElement is not
+    defined" if it runs during SSG. And it must NOT be an inline script tag in MDX
+    pages: MDX's SmartyPants rewrites the import's quotes to curly “ ” → runtime
+    SyntaxError. Centralising it here, once, is the only correct home. Astro
+    de-dupes the bundled module across every <Demo> on a page. */}
+<script>
+  import "@j_shelfwood/talos-ui/wc";
+  import { installDialogOpener } from "@j_shelfwood/talos-ui/dialog";
+  import { startLiveDemos } from "@lib/shared/live-driver";
+  installDialogOpener();
+  startLiveDemos();
+</script>
+
+<style>
+  /* The .not-content wrapper opts this block out of DocsShell's prose styling
+     (the reset lives in DocsShell so it can override the .docs-prose rules). */
+  .talos-demo {
+    position: relative;
+    /* Entrance keyframes that start off to the side (talos-toast-in starts at
+       translateX(100% + gap) with fill both) leave Chrome counting that offset
+       as scrollable overflow after the animation ends; clip it to the demo so a
+       phone page does not scroll sideways. clip, not hidden: no scroll box. */
+    overflow-x: clip;
+    margin: 1.25rem 0 1.75rem;
+    border: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    border-radius: 4px;
+    background: var(--talos-background, #08090b);
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--talos-foreground, #e7e9ec);
+  }
+  .talos-demo__label {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.75rem;
+    font-family: var(--talos-font-display, system-ui);
+    font-size: var(--talos-text-2xs);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud, 0.22em);
+    color: var(--talos-muted-foreground, rgba(231, 233, 236, 0.55));
+    pointer-events: none;
+  }
+  /* In 0.12.1 talos-orbital's `size` only sets the viewBox, so the host grows
+     to the column width; cap it at a readable dial size. */
+  .talos-demo__surface :global(talos-orbital) {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+  }
+  .talos-demo__surface {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 2.25rem 1.75rem 1.75rem;
+  }
+</style>

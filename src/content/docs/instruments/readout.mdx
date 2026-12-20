@@ -1,0 +1,51 @@
+---
+title: Readout
+workbench: talos-readout
+description: A scramble-decode telemetry value — text resolves from glyph noise when it changes, with optional band tint.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-readout" />
+
+## Variants
+
+<Variants
+  as="talos-readout"
+  corner="bands"
+  base={{ unit: "%", static: true }}
+  rows={[
+    { label: "warn 70 · crit 90", attrs: { warn: "70", crit: "90", label: "saturation" } },
+    { label: "low is bad", attrs: { warn: "40", crit: "20", invert: true, label: "battery" } },
+  ]}
+  cols={[
+    { label: "12", attrs: { value: "12" } },
+    { label: "42", attrs: { value: "42" } },
+    { label: "78", attrs: { value: "78" } },
+    { label: "96", attrs: { value: "96" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-readout>` is a value that *decodes* when it changes: a brief
+left-to-right scramble resolves into the new text, so motion marks the
+*arrival* of fresh telemetry, the way a flipboard settles. A stable value is
+stable text, and the resolved characters are the value exactly. Use it for
+figures that update on a cadence (a host's CPU, a build number, a region name);
+for a running total use [`<talos-odometer>`](/docs/instruments/odometer/).
+
+`label` renders the uppercase caption above; `unit` is appended at a smaller,
+muted size and does not scramble. When `value` parses as a number, `warn` and
+`crit` tint the text by band (inclusive-from, as gauge and meter); `invert`
+trips them as the value falls. Text values have no band and render neutral.
+
+### Data wiring
+
+Set `value` on each reading; a change fires the decode, and writing the same
+value is a no-op. `duration` is the scramble length (default 420 ms). Under
+`prefers-reduced-motion` or `static` the new value snaps in: the meaning is the
+text, so a static frame is always correct.

@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
 // Counts, per <talos-*> tag in the pinned package's custom-elements.json, how
-// many built pages (apps/showcase/dist/**/*.html) contain it. Exits 1 when a
+// many built pages (dist/**/*.html) contain it. Exits 1 when a
 // tag appears on no page.
 import { Glob } from "bun";
 import manifest from "@j_shelfwood/talos-ui/custom-elements.json";
 
-const dist = new URL("../apps/showcase/dist/", import.meta.url).pathname;
+const dist = new URL("../dist/", import.meta.url).pathname;
 const tags: string[] = manifest.modules.flatMap((m: any) =>
   (m.declarations ?? []).map((d: any) => d.tagName).filter(Boolean),
 );

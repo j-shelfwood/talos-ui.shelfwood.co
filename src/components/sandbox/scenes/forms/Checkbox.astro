@@ -1,0 +1,15 @@
+---
+/**
+ * Checkbox scenario: an alert rule's threshold, then whether it pages the
+ * on-call. The checkbox is the workbench target.
+ */
+import FormScene from "@components/sandbox/frames/FormScene.astro";
+---
+
+<FormScene card={Astro.props.card} title="alert rule · disk > 90% on db-primary" submit="Save rule">
+  <div class="talos-field">
+    <label class="talos-label" for="cb-threshold">Threshold, % disk used</label>
+    <input class="talos-input" id="cb-threshold" name="threshold" value="90" inputmode="numeric" />
+  </div>
+  <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" data-sandbox-target name="notify" value="pager" /> Page the on-call when it fires</label>
+</FormScene>

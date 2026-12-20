@@ -1,0 +1,13 @@
+---
+/**
+ * Ticker scenario: the event stream of an on-call console under the posture
+ * strip it explains. The ticker is the workbench target; the live feed pushes
+ * one event per tick and re-rolls the strip.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+---
+
+<InstrumentWindow title="on-call · prod-eu · events" footer={["pager: primary on-call", "newest first"]} stacked>
+  <talos-status channels="ok,ok,warn,ok,ok" label="prod-eu"></talos-status>
+  <talos-ticker data-sandbox-target cap="6" label="events"></talos-ticker>
+</InstrumentWindow>

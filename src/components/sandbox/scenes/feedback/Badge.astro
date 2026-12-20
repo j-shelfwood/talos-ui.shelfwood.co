@@ -1,0 +1,19 @@
+---
+/**
+ * Badge scenario: the canary release at the head of a deploy queue, its state
+ * chip at the end of the row. The chip is the workbench target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+---
+
+<ChartWindow title="deploys · api-gateway · today" width="26rem">
+  <div class="talos-list-row">
+    <span class="talos-list-row__body">
+      <span class="talos-list-row__title">4f2c1 → canary · 5%</span>
+      <span class="talos-list-row__meta">p95 412 ms, budget 300 ms · 12 min in</span>
+    </span>
+    <span class="talos-list-row__trail">
+      <span class="talos-badge talos-badge--warning" data-sandbox-target>Degraded</span>
+    </span>
+  </div>
+</ChartWindow>

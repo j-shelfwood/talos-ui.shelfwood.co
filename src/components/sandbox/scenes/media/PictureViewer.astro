@@ -1,0 +1,81 @@
+---
+/**
+ * Picture viewer scenario: the four frames of one NOAA-19 pass as a contact
+ * strip; a press on a frame opens the viewer at it, zoomable, with previous /
+ * next through the pass. The viewer is the workbench target; its `.items`
+ * are the pass, set on the first open. The click handler serves any
+ * `[data-pass-strip]` on the page (the docs page's States demo too): its
+ * `data-items` become the viewer's set, without them the viewer shows its own `src`.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+import { PASSES } from "@lib/sandbox/data/passes";
+---
+
+<ChartWindow title="pass archive · NOAA-19 · 17 dec 04:10-04:16" width="34rem">
+  <div class="pass-strip" data-pass-strip data-items={JSON.stringify(PASSES.map(({ src, alt, caption }) => ({ src, alt, caption })))}>
+    {PASSES.map((p, i) => (
+      <button type="button" class="pass-strip__frame" data-viewer-open={i} aria-label={`View ${p.label}`}>
+        <img src={p.src} width="640" height="400" alt="" />
+        <span>{p.label}</span>
+      </button>
+    ))}
+    <talos-picture-viewer data-sandbox-target label="NOAA-19 pass"></talos-picture-viewer>
+  </div>
+  {!Astro.props.card && <EventLog target="talos-picture-viewer[data-sandbox-target]" events={["talos:open", "talos:close", "talos:select", "talos:zoom"]} />}
+</ChartWindow>
+
+<script>
+  /** Delegated, so the scene also works where it mounts later (a gallery card). */
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as Element).closest?.<HTMLElement>("[data-viewer-open]");
+    const strip = btn?.closest<HTMLElement>("[data-pass-strip]");
+    const viewer = strip?.querySelector<any>("talos-picture-viewer");
+    if (!btn || !viewer) return;
+    if (strip!.dataset.items && !viewer.items.length) viewer.items = JSON.parse(strip!.dataset.items);
+    viewer.show(Number(btn.dataset.viewerOpen));
+  });
+</script>
+
+<style>
+  .pass-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .pass-strip__frame {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0;
+    border: 1px solid var(--talos-edge-subtle);
+    background: none;
+    color: var(--talos-text-secondary);
+    font-size: var(--talos-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud-tight);
+    cursor: zoom-in;
+  }
+  .pass-strip__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .pass-strip__frame span {
+    padding: 0 0.4rem 0.35rem;
+    text-align: left;
+  }
+  .pass-strip__frame:hover {
+    border-color: var(--talos-edge-strong);
+  }
+  .pass-strip__frame:focus-visible {
+    outline: 2px solid var(--talos-accent);
+    outline-offset: 2px;
+  }
+  @media (max-width: 520px) {
+    .pass-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

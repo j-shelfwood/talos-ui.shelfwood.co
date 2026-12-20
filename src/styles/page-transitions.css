@@ -1,0 +1,25 @@
+[data-site-nav] {
+  view-transition-name: site-nav;
+}
+
+/* Only the homepage and showcases use Astro client navigation. */
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(site-nav) {
+  animation-duration: 150ms;
+  animation-timing-function: ease-out;
+}
+
+:root:is([data-talos-motion="off"], [data-talos-speed="low"])::view-transition-group(*),
+:root:is([data-talos-motion="off"], [data-talos-speed="low"])::view-transition-old(*),
+:root:is([data-talos-motion="off"], [data-talos-speed="low"])::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

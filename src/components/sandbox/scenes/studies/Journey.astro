@@ -1,0 +1,21 @@
+---
+/**
+ * Journey scenario: release 2026.12.3 of api-gateway on its way to production,
+ * held at the 5 % canary while p95 latency is watched (a warning stage). Its
+ * stages come from `@lib/sandbox/data/release`. Moving `current` past or onto the held
+ * stage changes the element's band, which the log shows as talos:band. The
+ * journey is the workbench target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+---
+
+<ChartWindow title="release 2026.12.3 · api-gateway → production" width="28rem">
+  <talos-journey data-sandbox-target data-release-journey current="3" progress="0.4" orientation="vertical" label="Release 2026.12.3" locale="en-GB" time-zone="Europe/Amsterdam"></talos-journey>
+  {!Astro.props.card && <EventLog target="talos-journey[data-sandbox-target]" events={["talos:band"]} />}
+</ChartWindow>
+
+<script>
+  import { RELEASE_STAGES } from "@lib/sandbox/data/release";
+  for (const el of document.querySelectorAll<any>("[data-release-journey]")) el.stages = RELEASE_STAGES;
+</script>

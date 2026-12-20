@@ -1,0 +1,79 @@
+---
+title: Orbital
+workbench: talos-orbital
+description: A radial system map where orbit speed, node size, and band colour ARE the telemetry — an instrument, not an animation.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+import OrbitalEventDemo from "@components/docs/demos/OrbitalEventDemo.astro";
+
+## States
+
+<StatesGallery only="talos-orbital" />
+
+## Variants
+
+<Variants
+  as="talos-orbital"
+  corner="rings"
+  live
+  base={{ size: "200", label: "CORE" }}
+  rows={[
+    { label: "2 rings", attrs: { rings: "2" } },
+    { label: "4 rings", attrs: { rings: "4" } },
+  ]}
+  cols={[
+    { label: "warn 70 · crit 90", attrs: { warn: "70", crit: "90" } },
+    { label: "warn 50 · crit 80", attrs: { warn: "50", crit: "80" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-orbital>` is a central core with nodes orbiting on concentric rings,
+where every visual property is bound to live state: ring = subsystem or tier
+(1 = innermost, most critical), node size = `load`, colour = the band of its
+`value` against `warn`/`crit`, orbit speed ∝ `rate` (with a flow arc to the
+core; `0` parks the node). Form encodes function, so the picture reads even
+frozen: under `prefers-reduced-motion` or `static` the nodes park and size,
+colour and ring still carry the whole state. Use it for a service mesh, a
+cluster's subsystems, a fleet around a hub.
+
+`rings` sets the number of orbits (default `3`); inner rings sweep slightly
+faster. `label` is the headline in the core and `core-sub` the line beneath it
+(default: the node counts).
+
+### Selection — `talos:select` and `talos:hover`
+
+<OrbitalEventDemo />
+
+Click a node to select it: the orbital reflects it in `selected` and fires
+`talos:select` with `{ id, node }` (both `null` when cleared). Pointing at a node
+fires `talos:hover`, and leaving it fires again with `null`. Both bubble and are
+composed, so one listener on a section hears every orbital inside it. Set
+`selected="db"` to drive the selection from outside.
+
+### Data wiring
+
+```js
+const el = document.querySelector("talos-orbital");
+el.nodes = [
+  { id: "api",   ring: 1, value: 40, load: 0.6, rate: 50, label: "API" },
+  { id: "db",    ring: 2, value: 82, load: 0.9, rate: 20, label: "DB" },
+  { id: "cache", ring: 3, value: 12, load: 0.3, rate: 80, label: "CACHE" },
+];
+```
+
+Re-assign `nodes` (or mutate it and call `update()`) to push new state;
+re-assigning keeps each node's orbit angle by `id`, so a data update never snaps
+the system back.
+
+| Field | Drives |
+| --- | --- |
+| `id` | identity: keeps the orbit angle stable across re-assigns |
+| `ring` | which orbit ring (1-based, 1 = innermost) |
+| `value` | colour band via `warn` / `crit` |
+| `load` | node size (`0..1`) |
+| `rate` | orbit speed and flow arc to the core (`0` = parked, no arc) |
+| `label` | optional uppercase tag beside the node |

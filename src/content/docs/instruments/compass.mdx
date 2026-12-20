@@ -1,0 +1,55 @@
+---
+title: Compass
+workbench: talos-compass
+description: "A 360°-wrapping bearing indicator: the needle points where the thing points, and 359° sits next to 1°."
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-compass" />
+
+## Variants
+
+<Variants
+  as="talos-compass"
+  corner="bearing"
+  base={{ size: "112", static: true }}
+  rows={[
+    { label: "target 090°", attrs: { target: "90", warn: "10", crit: "25" } },
+    { label: "bearing only", attrs: {} },
+  ]}
+  cols={[
+    { label: "on target", attrs: { heading: "88" } },
+    { label: "drifting", attrs: { heading: "105" } },
+    { label: "off target", attrs: { heading: "140" } },
+    { label: "across north", attrs: { heading: "352" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-compass>` renders a **direction**, not a number that happens to be an
+angle. On a bar or a sweep gauge, 359° and 1° sit at opposite ends of the track;
+on the compass they are neighbours, as they are in the world. The dial is fixed
+(north up) and the needle rotates, so the cardinal labels stay upright at every
+heading. Use it for a heading, a wind direction, an antenna azimuth: anything
+whose value wraps.
+
+With `target` set, `warn` and `crit` are **off-target tolerances** in degrees of
+shortest-angle error: the needle turns amber, then red, as the heading drifts
+off the target bearing in either direction. Without a target the needle is
+always nominal, because a bearing alone has no wrong value.
+
+### Data wiring
+
+Set `heading` on each reading. The needle eases to the new bearing the **short
+way round** (350° to 10° turns +20°, never −340°); the readout and colour are
+exact at once, and under `prefers-reduced-motion` or `static` the tween is
+skipped. Every attribute is reactive.
+
+```js
+gps.on("fix", (fix) => compass.setAttribute("heading", fix.course.toFixed(0)));
+```

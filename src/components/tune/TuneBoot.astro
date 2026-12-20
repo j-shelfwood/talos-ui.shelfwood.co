@@ -1,0 +1,9 @@
+---
+/**
+ * Head script that re-applies the stored tune before the first paint. Place it
+ * in `<head>` of every document shell; TunePanel and tune.ts do the rest.
+ */
+import { TUNE_BOOT } from "@lib/tune/tune-state";
+---
+
+<script is:inline set:html={TUNE_BOOT} />

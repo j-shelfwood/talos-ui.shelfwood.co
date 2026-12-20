@@ -1,0 +1,44 @@
+---
+/**
+ * Action scenario: re-running a failed nightly backup from its run page. The
+ * re-run button is the workbench target; its listener hands the element a
+ * promise that reports progress, and "Make the next run fail" rejects it.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="run 4127 · nightly-backup · failed" events={["talos:action", "talos:done", "talos:failed"]}>
+  <p class="scene__text">Step 3 of 5 (upload to cold store) exited 1 after 4m 12s. A re-run starts from step 3.</p>
+  <div class="scene__row scene__end">
+    <label class="talos-check-row">
+      <input type="checkbox" class="talos-switch" data-action-fail />
+      <span>Make the next run fail</span>
+    </label>
+    <talos-action data-sandbox-target busy-label="Re-running {progress}" done-label="Re-run queued" failed-label="Re-run failed">
+      <button type="button" class="talos-button">
+        <span class="talos-action__icon" aria-hidden="true">↻</span>
+        <span class="talos-button__label">Re-run</span>
+      </button>
+    </talos-action>
+  </div>
+</Scene>
+
+<script>
+  const fail = document.querySelector<HTMLInputElement>("[data-action-fail]");
+  document.querySelector("talos-action[data-sandbox-target]")?.addEventListener("talos:action", (e) => {
+    const { waitUntil, progress } = (e as CustomEvent).detail;
+    const failing = !!fail?.checked;
+    waitUntil(
+      new Promise<void>((resolve, reject) => {
+        let p = 0;
+        const tick = setInterval(() => {
+          p += 0.2;
+          progress(Math.min(p, 1));
+          if (p < 1) return;
+          clearInterval(tick);
+          failing ? reject(new Error("step 3 exited 1")) : resolve();
+        }, 300);
+      }),
+    );
+  });
+</script>

@@ -1,0 +1,31 @@
+---
+/**
+ * Alert scenario: the head of a database console, where a replica-lag alert
+ * sits above the replica figures it is about. The alert is the workbench
+ * target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+---
+
+<ChartWindow title="db-cluster · production" width="32rem">
+  <div class="alert-scene">
+    <div class="talos-alert talos-alert--warning" data-sandbox-target>
+      <span class="talos-alert__icon" aria-hidden="true">▲</span>
+      <div class="talos-alert__title">Replica lag</div>
+      <div class="talos-alert__body">db-02 is 4.2 s behind the primary. Reads on eu-west fall back to db-01.</div>
+      <button type="button" class="talos-alert__close" aria-label="Dismiss">×</button>
+    </div>
+    <dl class="talos-dl">
+      <dt>db-01</dt><dd>primary · 0 s</dd>
+      <dt>db-02</dt><dd>replica · 4.2 s</dd>
+      <dt>db-03</dt><dd>replica · 0.3 s</dd>
+    </dl>
+  </div>
+</ChartWindow>
+
+<style>
+  .alert-scene {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

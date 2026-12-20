@@ -1,0 +1,87 @@
+---
+title: Load more
+workbench: talos-load-more
+description: A button that loads the next page of a list, moves focus to the first new item and says how many arrived.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-load-more"
+  corner="phase"
+  base={{ reset: "0" }}
+  html='<button type="button" class="talos-button talos-button--secondary talos-button--sm">Load older entries</button>'
+  rows={[{ label: "secondary", attrs: {} }]}
+  cols={[
+    { label: "idle", attrs: {} },
+    { label: "busy", attrs: { state: "busy" } },
+    { label: "failed", attrs: { state: "failed" } },
+    { label: "complete (hidden)", attrs: { complete: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-load-more"
+  corner="label"
+  base={{ reset: "0", state: "busy" }}
+  html='<button type="button" class="talos-button talos-button--ghost talos-button--sm">Show more runs</button>'
+  rows={[{ label: "busy", attrs: {} }]}
+  cols={[
+    { label: "Loading (default)", attrs: {} },
+    { label: "own busy label", attrs: { "busy-label": "Fetching runs" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-load-more>` under a list that grows on demand: an audit log, a
+feed, older runs. For a set the user jumps around in, use
+[pagination](/docs/nav/pagination/).
+
+```html
+<ul id="audit-log" class="talos-list">…</ul>
+<talos-load-more for="audit-log">
+  <button class="talos-button talos-button--secondary">Load older entries</button>
+</talos-load-more>
+```
+
+```js
+more.addEventListener("talos:action", (e) => e.detail.waitUntil(fetchPage().then(append)));
+```
+
+A press dispatches `talos:action`; the listener appends the items and hands
+the promise to `detail.waitUntil`. While it runs the button reads `busy-label`
+("Loading"). When it settles, focus moves to the first new item and
+`added-label` (`"{count} more loaded"`, filled) is announced. `for` names the
+list (default: the previous sibling); new items are the children added to it.
+
+- `auto`: load by itself each time the button scrolls into view
+  (IntersectionObserver, `margin` ahead, default `200px`), for an endless
+  feed. Focus then stays where the reader is; only the announcement is made.
+  The button stays, so keyboard and screen-reader users can still load on
+  demand.
+- `complete`: nothing more to load; the element hides (talos-list.css) and
+  auto mode stops.
+
+### Keyboard
+
+A native button: Enter and Space load. After a load, focus is on the first new
+item, so Tab continues from there.
+
+### Events
+
+As [`<talos-action>`](/docs/actions/action/): `talos:action`
+`{ waitUntil, progress }` (cancelable), `talos:done`, `talos:failed`; then
+`talos:load` `{ count, first }` after a load added items. All bubble and are
+composed.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-load-more"; // this element
+import "@j_shelfwood/talos-ui/talos-list.css";     // hides it when complete
+```

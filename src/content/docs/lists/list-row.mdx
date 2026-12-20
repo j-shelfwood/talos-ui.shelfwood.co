@@ -1,0 +1,97 @@
+---
+title: List row
+workbench: talos-list-row
+description: One item of a list, leading media, a title over a meta line, trailing actions; as li, a or button.
+---
+
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+<Demo>
+  <ul class="talos-list talos-list--divided" style="width: min(100%, 26rem)">
+    <li class="talos-list-row"><span class="talos-list-row__body"><span class="talos-list-row__title">rest</span><span class="talos-list-row__meta">no state</span></span></li>
+    <li class="talos-list-row" aria-current="true"><span class="talos-list-row__body"><span class="talos-list-row__title">current</span><span class="talos-list-row__meta">aria-current="true"</span></span></li>
+    <li class="talos-list-row" aria-selected="true"><span class="talos-list-row__body"><span class="talos-list-row__title">selected</span><span class="talos-list-row__meta">aria-selected="true"</span></span></li>
+    <li class="talos-list-row"><input type="checkbox" class="talos-checkbox" checked aria-label="Select checked row" /><span class="talos-list-row__body"><span class="talos-list-row__title">checked</span><span class="talos-list-row__meta">a checked row checkbox tints the row</span></span></li>
+    <li class="talos-list-row" data-dragging><span class="talos-list-row__body"><span class="talos-list-row__title">dragging</span><span class="talos-list-row__meta">data-dragging, set by the reorder list</span></span></li>
+  </ul>
+</Demo>
+
+## Variants
+
+<Demo>
+  <ul class="talos-list" style="width: min(100%, 26rem)">
+    <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">dense · log-rotate</span><span class="talos-list-row__meta">every hour · ok</span></span><span class="talos-list-row__trail">00:41</span></li>
+    <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">dense · replica-sync</span><span class="talos-list-row__meta">every 15 min · ok</span></span><span class="talos-list-row__trail">00:07</span></li>
+  </ul>
+  <ul class="talos-list talos-list--divided" style="width: min(100%, 26rem)">
+    <li><a class="talos-list-row" href="#cert-renew"><span class="talos-list-row__body"><span class="talos-list-row__title">a row that is a link</span><span class="talos-list-row__meta">the whole row is the target</span></span><span class="talos-list-row__trail">→</span></a></li>
+    <li><button type="button" class="talos-list-row"><span class="talos-list-row__body"><span class="talos-list-row__title">a row that is a button</span><span class="talos-list-row__meta">for an action, not a place</span></span></button></li>
+  </ul>
+</Demo>
+
+## How to use it
+
+`.talos-list-row` is one item in a list: leading media (an icon, an avatar, an
+[LED](/docs/instruments/led/)), a title over a meta line, and trailing text or
+actions. It works as an `<li>`, an `<a>` or a `<button>`. `.talos-list` is the
+list around it; `.talos-list--divided` draws a hairline between rows.
+
+```html
+<ul class="talos-list talos-list--divided">
+  <li class="talos-list-row">
+    <span class="talos-list-row__media"><talos-led state="critical" label="failed"></talos-led></span>
+    <span class="talos-list-row__body">
+      <a class="talos-list-row__title talos-list-row__link" href="/runs/4127">run 4127 · failed</a>
+      <span class="talos-list-row__meta">16 Dec 02:00 · 4m 12s</span>
+    </span>
+    <span class="talos-list-row__actions"><button class="talos-button talos-button--xs">Retry</button></span>
+  </li>
+</ul>
+```
+
+A row that holds buttons cannot be an `<a>`: put `__link` on the title and the
+whole row becomes its target (a stretched link) while the actions stay their
+own targets.
+
+### Keyboard
+
+The row adds no keys. A link or button row is one tab stop; a row with a
+`__link` title is one stop for the link plus one per action. Focus on the link
+draws the focus ring round the whole row.
+
+### States
+
+`[aria-current]` (not `"false"`) and `[aria-selected="true"]` mark the current
+or selected row; a checked row checkbox (a direct child, or
+`.talos-list-row__select` anywhere in the row) tints it, which is how
+[bulk actions](/docs/lists/bulk-actions/) show the selection; `[data-dragging]`
+is set by the [reorder list](/docs/lists/reorder-list/).
+
+### Events
+
+None of its own; the stage logs the clicks on the target row.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/talos-list.css"; // after talos.css, talos-forms.css and talos-chip.css
+```
+
+## Classes
+
+| Class | Kind | Effect |
+| --- | --- | --- |
+| `.talos-list` | block | the list; `li` children that are not rows stay plain |
+| `.talos-list--divided` | modifier | hairline between rows |
+| `.talos-list-row` | block | one item: media, body, trail or actions in a row |
+| `.talos-list-row--dense` | modifier | tighter gap and padding, extra-small text |
+| `.talos-list-row__media` | element | leading icon, avatar or LED |
+| `.talos-list-row__body` | element | the title over the meta line |
+| `.talos-list-row__title` | element | the row's name |
+| `.talos-list-row__link` | element | on the title link: stretches it over the row |
+| `.talos-list-row__meta` | element | the secondary line |
+| `.talos-list-row__trail` | element | trailing text (a time, a size) |
+| `.talos-list-row__actions` | element | trailing buttons |
+| `.talos-list-row__select` | element | a row checkbox placed anywhere in the row |

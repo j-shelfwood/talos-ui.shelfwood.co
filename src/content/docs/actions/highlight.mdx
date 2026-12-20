@@ -1,0 +1,88 @@
+---
+title: Highlight
+workbench: talos-highlight
+description: One box that slides between the items of a row, to the hovered or focused item and back to the selected one.
+---
+
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+The box follows three things in turn, printed under the tabs on the stage as
+the host's `data-target`: `hover` (the item under the pointer), `focus` (the
+item with keyboard focus) and `selected` (the item with `aria-selected="true"`,
+`aria-current`, `aria-pressed="true"` or class `is-active`). With nothing
+selected the box hides when nothing is hovered or focused.
+
+<Demo>
+  <talos-highlight>
+    <nav class="talos-tabs" role="tablist" aria-label="No selection">
+      <button type="button" role="tab" class="talos-tab" aria-selected="false">Summary</button>
+      <button type="button" role="tab" class="talos-tab" aria-selected="false">Steps</button>
+      <button type="button" role="tab" class="talos-tab" aria-selected="false">Logs</button>
+    </nav>
+  </talos-highlight>
+</Demo>
+
+## Variants
+
+Any row of items works, not only tabs: here a [button group](/docs/actions/button-group/)
+whose box sits behind the pressed button, and `static`, which jumps instead of
+sliding.
+
+<Demo>
+  <talos-highlight items="button">
+    <div class="talos-button-group" role="group" aria-label="Range">
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" aria-pressed="false">1h</button>
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" aria-pressed="true">24h</button>
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" aria-pressed="false">7d</button>
+    </div>
+  </talos-highlight>
+  <talos-highlight static>
+    <nav class="talos-tabs" role="tablist" aria-label="Static">
+      <button type="button" role="tab" class="talos-tab" aria-selected="true">Summary</button>
+      <button type="button" role="tab" class="talos-tab" aria-selected="false">Steps</button>
+      <button type="button" role="tab" class="talos-tab" aria-selected="false">Logs</button>
+    </nav>
+  </talos-highlight>
+</Demo>
+
+## How to use it
+
+Use `<talos-highlight>` on a row the eye moves along (tabs, a segmented
+control, a menu) so the pointer's place and the selection read as one moving
+box. Wrap the row; the items stay as they are.
+
+```html
+<talos-highlight>
+  <nav class="talos-tabs" role="tablist">
+    <button role="tab" class="talos-tab" aria-selected="true">Summary</button>
+    <button role="tab" class="talos-tab" aria-selected="false">Logs</button>
+  </nav>
+</talos-highlight>
+```
+
+Items are the descendants matching `items` (default: tabs, options, menu
+items, links, buttons and list items). The box is an `aria-hidden`
+`.talos-highlight__box` the element adds; it moves by transform and resizes,
+eased by CSS. It jumps without easing when it first appears, under `static`
+and under reduced motion.
+
+### Keyboard
+
+The element adds no keys: it follows focus, so the row's own keys (Tab, or the
+arrows of a tablist) move the box. Selection stays the row's job: set
+`aria-selected` (or `aria-current`, `aria-pressed`) and the box returns there.
+
+### Events
+
+None. The host's `data-target` (`hover`, `focus`, `selected`) says what the box
+is on while it shows; the stage prints it, and logs the tab clicks that move
+the selection.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-highlight"; // this element
+import "@j_shelfwood/talos-ui/wc";                 // or every element
+```

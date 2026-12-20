@@ -1,0 +1,88 @@
+---
+title: Select
+workbench: talos-select
+description: Native select restyled to match the inputs — chamfered, with a background-drawn chevron — and the state colour rides the edge.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+export const regions = '<option>eu-west-3 · Paris</option><option>us-east-1 · N. Virginia</option>';
+
+## States
+
+<Variants
+  as="select"
+  corner="state"
+  base={{ class: "talos-select", "aria-label": "Region" }}
+  html={regions}
+  rows={[{ label: "select", attrs: {} }]}
+  cols={[
+    { label: "default", attrs: {} },
+    { label: "error", attrs: { class: "talos-select--error" } },
+    { label: "success", attrs: { class: "talos-select--success" } },
+    { label: "invalid (aria)", attrs: { "aria-invalid": "true" } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="select"
+  corner="size"
+  base={{ class: "talos-select", "aria-label": "Region" }}
+  html={regions}
+  rows={[
+    { label: "auto", attrs: {} },
+    { label: "sm", attrs: { class: "talos-select--sm" } },
+    { label: "md", attrs: { class: "talos-select--md" } },
+    { label: "lg", attrs: { class: "talos-select--lg" } },
+  ]}
+  cols={[
+    { label: "neutral", attrs: {} },
+    { label: "error", attrs: { class: "talos-select--error" } },
+    { label: "success", attrs: { class: "talos-select--success" } },
+  ]}
+/>
+
+## How to use it
+
+`.talos-select` is a native `<select>` flattened with `appearance: none`, so
+form semantics, the keyboard and the operating system's option list stay the
+browser's, then dressed to match the [text inputs](/docs/forms/input/): the
+same [chamfer engine](/docs/components/chamfer/) cut bottom-right, the same
+hover and focus ladder, and a chevron painted as a background SVG 1rem in from
+the right edge.
+
+```html
+<select class="talos-select" name="region" required>
+  <option value="">Pick a region</option>
+  <option value="eu-west-3">eu-west-3 · Paris</option>
+  <option value="us-east-1">us-east-1 · N. Virginia</option>
+</select>
+```
+
+The form submits the selected option's `value`. With `required`, a first
+option whose value is empty counts as no choice: pick "Pick a region" on the
+stage and the status line under the readout reports the select invalid.
+
+The state colour rides the edge: `--error` paints it in `--talos-danger`,
+`--success` in `--talos-success`, and a wrapping
+[`.talos-field--error`](/docs/forms/field/) or `--success` does the same
+without the modifier. `aria-invalid="true"` and `:user-invalid` paint the error
+edge too. The sizes are the input's (36 / 40 / 48px), so a select lines up with
+an input and a button in one toolbar. `:disabled` dims to 0.5.
+
+For a searchable list, several values or option groups with chips, use the
+[combobox](/docs/forms/combobox/).
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-select` | native chamfered `<select>` with chevron SVG |
+| `.talos-select--error` | recolours the edge to `--talos-danger` |
+| `.talos-select--success` | recolours the edge to `--talos-success` |
+| `.talos-select--sm` / `--md` / `--lg` | 36 / 40 / 48px height |
+| `:hover` / `:focus` | brightens the edge (focus brightens it further) |
+| `:disabled` | dims to 0.5, blocks pointer |

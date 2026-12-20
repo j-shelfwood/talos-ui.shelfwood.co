@@ -1,0 +1,86 @@
+---
+title: Phone number
+workbench: talos-phone-number
+description: A country with its calling code and a national number, submitted in E.164 form.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-phone-number"
+  corner="state"
+  base={{ label: "On-call contact", country: "NL", style: "width:18rem" }}
+  rows={[{ label: "contact", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: { placeholder: "6 1234 5678" } },
+    { label: "filled", attrs: { value: "+31612345678" } },
+    { label: "invalid", attrs: { value: "+31612345678", "aria-invalid": "true" } },
+    { label: "disabled", attrs: { value: "+31612345678", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-phone-number"
+  corner="countries"
+  base={{ label: "Phone", style: "width:18rem" }}
+  rows={[
+    { label: "all", attrs: {} },
+    { label: "NL, BE, DE", attrs: { countries: "NL,BE,DE" } },
+  ]}
+  cols={[
+    { label: "NL", attrs: { value: "+31612345678" } },
+    { label: "GB", attrs: { value: "+442079460000" } },
+    { label: "US, locale de", attrs: { value: "+12025550123", locale: "de" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-phone-number>` is for a number someone will be called or texted on:
+an on-call contact, a delivery number. It is a native country select (listed
+by name in the element's locale, with the calling code) and a free-typed
+national number. Typing or pasting an international number (`+44 20 7946
+0000`, `0044…`) switches the country to match, so a pasted number never has
+to be split by hand.
+
+```html
+<form>
+  <talos-phone-number name="oncall_phone" label="On-call contact" country="NL" required></talos-phone-number>
+</form>
+```
+
+### Keyboard
+
+The country is a native select (its own keyboard) and the number a native
+text input. The number commits on Enter or blur, the country on selection.
+
+### Form value
+
+The form submits one E.164 string: `oncall_phone=+31612345678`. One trunk
+prefix 0 is dropped (`06 1234 5678` in NL becomes `+31612345678`), except for
+Italy, San Marino and the Vatican, where the 0 is part of the number. An empty
+number submits nothing. Setting `value` sets the country too; `country`
+reflects the selection. `countries` limits and orders the list (`NL,BE,DE`);
+without `country` the default is the locale's region, else US.
+
+`el.value` is the E.164 string, `el.country` the ISO code, `el.national` the
+digits typed (read-only).
+
+### Validation
+
+`required` makes an empty number invalid (`valueMissing`, message from
+`required-message`). Fewer than 4 national digits, more than 15 in all, or a
+country outside `countries` is `typeMismatch` (message from
+`invalid-message`, default "Enter a valid phone number."). The danger edge
+shows once the person changed it or a submit failed; `aria-invalid="true"`
+draws it for a server-side error. `disabled` blocks editing and leaves it out
+of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value, country }`, on a change of either part by the person.
