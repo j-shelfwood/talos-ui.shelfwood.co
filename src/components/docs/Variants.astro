@@ -1,0 +1,241 @@
+---
+/**
+ * A variant matrix: one live instance per row x column, each the base
+ * attributes plus the row's and the column's. `class` values join; every other
+ * attribute is overridden left to right. `text` is the instance's content (a
+ * CSS block's label). `props` are set as element properties (a data-fed
+ * chart's `.series` or `.items`), merged the same way. With `live`, the
+ * live-driver feeds every instance instead, for the instruments whose data
+ * moves (property-fed instruments draw nothing without it). An axis's own
+ * `html` replaces the shared child markup for its instances (the column's
+ * first), for states that differ in their children rather than their attributes.
+ *
+ * Form controls shrink to share the row. A one-row matrix (a States row)
+ * that would still overflow a box narrower than 40rem (a phone) becomes a
+ * list (`data-list`), each instance beside
+ * its column label and the row label naming the corner's axis, so no state
+ * hides behind a sideways scroll. Any other matrix that overflows shows a
+ * fade and an arrow on the side that scrolls.
+ */
+import "@j_shelfwood/talos-ui/talos.css";
+
+type Attrs = Record<string, string | boolean>;
+type ElementProps = Record<string, unknown>;
+interface Axis {
+  label: string;
+  attrs?: Attrs;
+  props?: ElementProps;
+  /** Child markup of this row's or column's instances, instead of `html`. */
+  html?: string;
+}
+interface Props {
+  /** Element to render: a custom element tag or a plain one (`button`). */
+  as: string;
+  base?: Attrs;
+  /** Element properties every instance gets, e.g. `{ items: [...] }`. */
+  props?: ElementProps;
+  rows: Axis[];
+  cols: Axis[];
+  /** Child markup of each instance, e.g. `<span class="talos-button__label">Go</span>`. */
+  html?: string;
+  /** Caption above the row labels. */
+  corner?: string;
+  /** Feed every instance from the live-driver (property-fed instruments). */
+  live?: boolean;
+}
+const { as: Tag, base = {}, props = {}, rows, cols, html, corner = "", live = false }: Props = Astro.props;
+const merge = (...sets: Attrs[]): Attrs =>
+  sets.reduce<Attrs>((acc, a) => {
+    for (const [k, v] of Object.entries(a)) {
+      acc[k] = k === "class" && acc.class ? `${acc.class} ${v}`.trim() : v;
+    }
+    return acc;
+  }, {});
+/** The instance's attributes, plus its merged properties as `data-props` JSON. */
+const attrsOf = (r: Axis, c: Axis): Attrs => {
+  const p = { ...props, ...r.props, ...c.props };
+  const a = merge(base, r.attrs ?? {}, c.attrs ?? {});
+  return Object.keys(p).length ? { ...a, "data-props": JSON.stringify(p) } : a;
+};
+---
+
+<div class:list={["variants not-content", { "variants--list": rows.length === 1 }]} data-variants-live={live ? "" : undefined}>
+  <div class="variants__scroll" tabindex="0" role="region" aria-label="Variants">
+    <table class="variants__table">
+      <thead>
+        <tr>
+          <th scope="col">{corner}</th>
+          {cols.map((c: Axis) => <th scope="col">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r: Axis) => (
+          <tr>
+            <th scope="row" data-corner={corner}>{r.label}</th>
+            {cols.map((c: Axis) => (
+              <td data-label={c.label}>
+                {(c.html ?? r.html ?? html) ? <Tag {...attrsOf(r, c)} set:html={c.html ?? r.html ?? html} /> : <Tag {...attrsOf(r, c)} />}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  import "@j_shelfwood/talos-ui/wc";
+  import { driveLive } from "@lib/shared/live-driver";
+
+  for (const el of document.querySelectorAll<HTMLElement>(".variants [data-props]")) {
+    Object.assign(el, JSON.parse(el.dataset.props!));
+  }
+  /**
+   * Lists a one-row matrix only while its table overflows a narrow box
+   * (measured as a table), then marks each side a matrix can still scroll
+   * to, for the cue.
+   * Runs a frame after a resize, so the switch never resizes the box inside
+   * its own observer callback.
+   */
+  const LIST_BELOW = 40 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  for (const box of document.querySelectorAll<HTMLElement>(".variants__scroll")) {
+    const root = box.parentElement!;
+    const overflows = () => box.scrollWidth > box.clientWidth + 1;
+    const mark = () => {
+      if (root.classList.contains("variants--list")) {
+        root.removeAttribute("data-list");
+        root.toggleAttribute("data-list", box.clientWidth < LIST_BELOW && overflows());
+      }
+      root.toggleAttribute("data-more-start", box.scrollLeft > 1);
+      root.toggleAttribute("data-more-end", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+    };
+    box.addEventListener("scroll", mark, { passive: true });
+    new ResizeObserver(() => requestAnimationFrame(mark)).observe(box);
+  }
+  for (const root of document.querySelectorAll<HTMLElement>("[data-variants-live]")) {
+    const tags = new Set([...root.querySelectorAll("td > *")].map((el) => el.localName).filter((t) => t.includes("-")));
+    Promise.all([...tags].map((t) => customElements.whenDefined(t))).then(() => driveLive(root));
+  }
+</script>
+
+<style>
+  .variants {
+    position: relative;
+    margin: 1.25rem 0 1.75rem;
+  }
+  .variants::before,
+  .variants::after {
+    position: absolute;
+    inset-block: 1px;
+    z-index: 2;
+    width: 3rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--talos-dur-fast) var(--talos-ease-out);
+  }
+  .variants::before {
+    content: "";
+    left: 1px;
+    background: linear-gradient(to left, transparent, var(--talos-background));
+  }
+  .variants::after {
+    content: "→";
+    right: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.5rem;
+    font-family: var(--talos-font-display);
+    color: var(--talos-foreground);
+    background: linear-gradient(to right, transparent, var(--talos-background) 70%);
+  }
+  .variants[data-more-start]::before,
+  .variants[data-more-end]::after {
+    opacity: 1;
+  }
+  .variants__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--talos-edge-default);
+    background: var(--talos-background);
+  }
+  .variants__scroll:focus-visible {
+    outline: 2px solid var(--talos-accent);
+    outline-offset: 2px;
+  }
+  .variants__table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    width: max-content;
+    min-width: 100%;
+  }
+  .variants__table th,
+  .variants__table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--talos-edge-subtle);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .variants__table th {
+    font-family: var(--talos-font-display);
+    font-size: var(--talos-text-2xs);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud);
+    color: var(--talos-muted-foreground);
+    white-space: nowrap;
+  }
+  .variants__table:has(> tbody > tr > td > :is(input, select, textarea)) {
+    width: 100%;
+  }
+  .variants__table td > :is(input, select, textarea) {
+    width: 100%;
+    min-width: 6rem;
+  }
+  .variants__table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--talos-background);
+    border-right: 1px solid var(--talos-edge-subtle);
+  }
+  .variants--list[data-list] :is(.variants__table, tbody, tr) {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+  .variants--list[data-list] thead {
+    display: none;
+  }
+  .variants--list[data-list] tbody th {
+    display: block;
+    position: static;
+    border-right: 0;
+  }
+  .variants--list[data-list] td {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+  .variants--list[data-list] td::before {
+    content: attr(data-label);
+    font-family: var(--talos-font-display);
+    font-size: var(--talos-text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud);
+    color: var(--talos-muted-foreground);
+  }
+  .variants--list[data-list] td > * {
+    justify-self: start;
+    max-width: min(100%, 28rem);
+  }
+  .variants--list[data-list] td > :is(input, select, textarea) {
+    justify-self: stretch;
+    min-width: 0;
+  }
+  .variants--list[data-list] tbody th[data-corner]:not([data-corner=""])::after {
+    content: " · " attr(data-corner);
+  }
+</style>

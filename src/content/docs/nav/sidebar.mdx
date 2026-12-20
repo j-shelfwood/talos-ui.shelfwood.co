@@ -1,0 +1,85 @@
+---
+navLabel: "Sidebar"
+title: Sidebar nav
+workbench: talos-sidebar
+description: App navigation chrome — grouped nav items whose active section reads via a left accent tick, not a heavy fill.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+export const item = (icon, label, extra = "") => `<a class="talos-nav-item${extra}" href="#how-to-use-it"><span class="talos-nav-item__icon" aria-hidden="true">${icon}</span><span class="talos-nav-item__label">${label}</span></a>`;
+
+## States
+
+<Variants
+  as="nav"
+  corner="item"
+  base={{ class: "talos-sidebar", "aria-label": "States" }}
+  rows={[{ label: "items", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html={`<div class="talos-nav-group">${item("◆", "Active", " talos-nav-item--active")}${item("▤", "Default")}${item("≡", "Hover me")}</div>`}
+/>
+
+## Variants
+
+<Variants
+  as="nav"
+  corner="rail"
+  base={{ "aria-label": "Variants" }}
+  html={`<div class="talos-nav-group"><span class="talos-nav-group__label">Fleet</span>${item("◆", "Overview", " talos-nav-item--active")}${item("▤", "Hosts")}${item("↯", "Traffic")}</div>`}
+  rows={[
+    { label: "expanded", attrs: { class: "talos-sidebar" } },
+    { label: "collapsed", attrs: { class: "talos-sidebar talos-sidebar--collapsed" } },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-sidebar` is an application's navigation rail: a column of
+`.talos-nav-group`s, each a labelled set of `.talos-nav-item` links. The
+current section is marked by a 2px accent tick down the left edge of its row,
+not by a filled row, so the position carries the state.
+
+```html
+<nav class="talos-sidebar" aria-label="Console">
+  <div class="talos-nav-group">
+    <span class="talos-nav-group__label">Fleet</span>
+    <a class="talos-nav-item talos-nav-item--active" href="/fleet" aria-current="page">
+      <span class="talos-nav-item__icon" aria-hidden="true">◆</span>
+      <span class="talos-nav-item__label">Overview</span>
+    </a>
+    <a class="talos-nav-item" href="/fleet/hosts">
+      <span class="talos-nav-item__icon" aria-hidden="true">▤</span>
+      <span class="talos-nav-item__label">Hosts</span>
+    </a>
+  </div>
+</nav>
+```
+
+The rail is 15rem wide with a hairline on its right. Items sit in the
+secondary text colour and lift onto `--talos-surface-2` on hover; `--active`
+adds the same surface and the accent tick. Put `aria-current="page"` on the
+active link as well, so assistive tech hears what the tick shows.
+
+`--collapsed` narrows the rail to 3.5rem: labels and group headings fold
+away, the icons centre and the tick stays. Toggle the class from your own
+control and keep its state (a cookie or local storage) so the rail does not
+spring open on every page. Give each item a `title` (or an `aria-label`) so a
+collapsed rail still names its icons. The width animates on
+`--talos-ease-glass`; reduced motion drops the transition.
+
+For a horizontal row of sections inside a page, use [tabs](/docs/nav/tabs/).
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-sidebar` | 15rem nav rail, column of groups, right hairline border |
+| `.talos-sidebar--collapsed` | narrows to 3.5rem, folds away all labels |
+| `.talos-nav-group` | a labelled cluster of nav items |
+| `.talos-nav-group__label` | uppercase HUD section heading (hidden when collapsed) |
+| `.talos-nav-item` | a nav link/row, dim by default, brightens on hover |
+| `.talos-nav-item--active` | lifts onto `--talos-surface-2` + draws the left accent tick |
+| `.talos-nav-item__icon` | fixed 1.1rem leading icon slot (kept when collapsed) |
+| `.talos-nav-item__label` | item text (hidden when collapsed) |

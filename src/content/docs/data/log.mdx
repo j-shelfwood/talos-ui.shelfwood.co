@@ -1,0 +1,85 @@
+---
+title: Log feed
+workbench: talos-log
+description: Monospace event stream whose leading tick carries the row's severity colour.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="div"
+  corner="row level"
+  base={{ class: "talos-log", style: "width:20rem" }}
+  rows={[
+    { label: "tick", html: '<div class="talos-log__row"><span class="talos-log__ts">12:04:01</span><span class="talos-log__msg">none: neutral tick</span></div><div class="talos-log__row talos-log__row--info"><span class="talos-log__ts">12:04:10</span><span class="talos-log__msg">info</span></div><div class="talos-log__row talos-log__row--nominal"><span class="talos-log__ts">12:04:12</span><span class="talos-log__msg">nominal</span></div><div class="talos-log__row talos-log__row--warning"><span class="talos-log__ts">12:04:18</span><span class="talos-log__msg">warning</span></div><div class="talos-log__row talos-log__row--critical"><span class="talos-log__ts">12:04:21</span><span class="talos-log__msg">critical</span></div>' },
+    { label: "printed", html: '<div class="talos-log__row talos-log__row--warning"><span class="talos-log__level talos-log__level--visible">Warn</span><span class="talos-log__ts">12:04:18</span><span class="talos-log__msg">canary gate holding</span></div><div class="talos-log__row talos-log__row--critical"><span class="talos-log__level talos-log__level--visible">Error</span><span class="talos-log__ts">12:04:21</span><span class="talos-log__msg">edge-07 unreachable</span></div>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## Variants
+
+<Variants
+  as="div"
+  corner="container"
+  base={{ class: "talos-log", style: "width:20rem" }}
+  html='<div class="talos-log__row talos-log__row--info"><span class="talos-log__ts">12:04:10</span><span class="talos-log__msg">edge-01..04 updated</span></div><div class="talos-log__row talos-log__row--critical"><span class="talos-log__ts">12:04:21</span><span class="talos-log__msg">edge-07 unreachable</span></div>'
+  rows={[
+    { label: "inline", attrs: {} },
+    { label: "feed", attrs: { class: "talos-log--feed" } },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-log` is a monospace event stream: one `__row` per event with a
+timestamp and a message. Each row draws a 2px tick down its left edge, and the
+level modifier colours only that tick, so the level reads from the margin
+while the messages stay one uniform colour. Use it for deploy output, agent
+events and audit trails.
+
+```html
+<div class="talos-log talos-log--feed" role="log" aria-label="Deploy log">
+  <div class="talos-log__row talos-log__row--warning">
+    <span class="talos-log__level">Warn</span>
+    <span class="talos-log__ts">12:04:18</span>
+    <span class="talos-log__msg">canary 5%: p95 over the gate, holding</span>
+  </div>
+</div>
+```
+
+Levels follow the severity vocabulary: `__row--info`, `--nominal`, `--warning`,
+`--critical`. `--success`, `--warn` and `--error` are older names for the last
+three. A row with no level keeps a neutral tick.
+
+The tick is colour only, so give each levelled row a `__level` label: it is
+visually hidden and read by screen readers. `__level--visible` prints it as a
+short uppercase tag before the timestamp when the reader should scan by level.
+
+`--feed` puts the stream in a bordered box at most 18rem tall that scrolls.
+For a live tail add `--tail` and put the rows, oldest first, inside a
+`__stream` wrapper: the feed becomes a reversed column whose scroll origin is
+the bottom, so an appended row stays in view without script, and scrolling up
+holds the reader's place. Each row that arrives flashes once; reduced motion
+drops the flash. Give a live feed `role="log"` so new rows are announced.
+
+## Classes
+
+| Class | Effect |
+| --- | --- |
+| `.talos-log` | monospace stream container |
+| `.talos-log--feed` | bordered surface, max-height `18rem`, scrolls overflow |
+| `.talos-log--tail` | on a feed: newest row stays in view; arrival flash |
+| `.talos-log__stream` | inner wrapper of the rows in a tail feed |
+| `.talos-log__row` | one event row with a leading level tick |
+| `.talos-log__level` | the row's level for screen readers (visually hidden) |
+| `.talos-log__level--visible` | prints the level as a short tag |
+| `.talos-log__ts` | tabular timestamp, dim, flush left |
+| `.talos-log__msg` | primary-coloured event text |
+| `.talos-log__row--info` | tick → `--talos-info` |
+| `.talos-log__row--nominal` / `--success` | tick → `--talos-success` |
+| `.talos-log__row--warning` / `--warn` | tick → `--talos-warning` |
+| `.talos-log__row--critical` / `--error` | tick → `--talos-danger` |

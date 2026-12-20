@@ -1,0 +1,97 @@
+---
+title: Number field
+workbench: talos-number-field
+description: A number you type or nudge, with a decrement and an increment button; submits the raw number.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-number-field"
+  corner="state"
+  base={{ label: "Replicas", min: "1", max: "20" }}
+  rows={[{ label: "replicas", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: { placeholder: "1-20" } },
+    { label: "filled", attrs: { value: "3" } },
+    { label: "invalid", attrs: { value: "3", "aria-invalid": "true" } },
+    { label: "read-only", attrs: { value: "3", readonly: true } },
+    { label: "disabled", attrs: { value: "3", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-number-field"
+  corner="step"
+  base={{ label: "Amount" }}
+  rows={[
+    { label: "1", attrs: { value: "12" } },
+    { label: "0.25", attrs: { value: "2.5", step: "0.25" } },
+    { label: "precision 3", attrs: { value: "0.125", step: "0.005", precision: "3" } },
+  ]}
+  cols={[
+    { label: "en", attrs: { locale: "en" } },
+    { label: "nl", attrs: { locale: "nl" } },
+    { label: "de-CH", attrs: { locale: "de-CH" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-number-field>` is for a count or a measure the person knows or wants
+to adjust by small amounts: replicas, retries, a timeout in seconds. It is a
+text input between a decrement and an increment button (the WAI-ARIA
+spinbutton pattern); the buttons step once on press and repeat while held.
+For a value picked by eye on a scale, use a [range](/docs/forms/range/) or
+[arc picker](/docs/forms/arc-picker/); for money, the
+[money input](/docs/forms/money-input/), which shares this element's engine.
+
+```html
+<form>
+  <talos-number-field name="replicas" label="Replicas" value="3" min="1" max="20" required></talos-number-field>
+</form>
+```
+
+### Keyboard
+
+| Key | Does |
+| --- | --- |
+| Up / Down | one step up or down |
+| Page Up / Page Down | ten steps |
+| Home / End | `min` / `max`, when set |
+| Enter | commits the typed text |
+| Esc | reverts the typed text |
+
+The stepper buttons are out of the tab order, as the pattern asks: the field
+is one tab stop.
+
+### Form value
+
+The form submits the raw number as a plain decimal (`replicas=3`, `ratio=2.5`),
+whatever the locale shows: `locale="nl"` displays `2,5` and still submits
+`2.5`. An empty field submits nothing. Typed text is read in the element's
+locale and committed on Enter or blur, clamped to `[min, max]`; a nudge also
+snaps to the step grid that starts at `min` (else 0). `precision` sets the
+fraction digits shown and kept; without it they follow `step`.
+
+`el.value` is the raw string (`""` for none), `el.valueAsNumber` the number
+(`NaN` for none); `stepUp(n)` and `stepDown(n)` nudge from script.
+
+### Validation
+
+`required` makes an empty field invalid (`valueMissing`, message from
+`required-message`, default "Enter a number."). The dashed danger edge shows
+once the person changed the field or a submit failed, never on first paint.
+`aria-invalid="true"` draws the same edge for a server-side error. `readonly`
+keeps the value shown and submitted but not editable; `disabled` blocks it and
+leaves it out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value: number | null }`, on a commit or a nudge by the person. A
+form reset returns to the initial `value`; a disabled `<fieldset>` disables it.

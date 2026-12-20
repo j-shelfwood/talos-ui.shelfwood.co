@@ -1,0 +1,22 @@
+---
+/**
+ * Section scenario: the platform section of Beacon's home page, a titled head
+ * over a short line and its link. Section hands extra attributes to its
+ * <section>, so the section itself is the target.
+ */
+import Section from "@j_shelfwood/talos-ui/astro/Section.astro";
+import Button from "@j_shelfwood/talos-ui/astro/Button.astro";
+import MarketingScene from "@components/sandbox/frames/MarketingScene.astro";
+---
+
+<MarketingScene width="44rem">
+  <Section
+    id="mk-platform"
+    eyebrow="Platform"
+    title="One console for every host"
+    lead="Hosts, runs and alerts of every region on one screen, each reading banded against its own limits."
+    data-sandbox-target
+  >
+    <Button href="#tour" variant="ghost" size="sm">Take the tour</Button>
+  </Section>
+</MarketingScene>

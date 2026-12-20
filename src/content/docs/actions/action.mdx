@@ -1,0 +1,100 @@
+---
+title: Action
+workbench: talos-action
+description: A button that reports its own run, idle → busy → done or failed, announced and back to idle on its own.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-action"
+  corner="phase"
+  base={{ reset: "0", "busy-label": "Saving", "done-label": "Saved", "failed-label": "Save failed" }}
+  html='<button type="button" class="talos-button talos-button--secondary"><span class="talos-button__label">Save</span></button>'
+  rows={[{ label: "secondary", attrs: {} }]}
+  cols={[
+    { label: "idle", attrs: {} },
+    { label: "busy", attrs: { state: "busy" } },
+    { label: "done", attrs: { state: "done" } },
+    { label: "failed", attrs: { state: "failed" } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-action"
+  corner="button"
+  base={{ reset: "0", state: "busy", "busy-label": "Refreshing" }}
+  html='<button type="button" class="talos-button talos-button--ghost"><span class="talos-action__icon" aria-hidden="true">↻</span><span class="talos-button__label">Refresh</span></button>'
+  rows={[{ label: "with icon", attrs: {} }]}
+  cols={[
+    { label: "busy", attrs: {} },
+    { label: "idle", attrs: { state: "idle" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-action>` for a button whose work takes long enough to watch: save,
+re-run, refresh, sync. It wraps one light-DOM button (the child with
+`slot="trigger"`, else the first `<button>`) and rewrites only its label: the
+`.talos-button__label` or `[data-label]` descendant, else the button's text.
+Put the label in `.talos-button__label` when the button also holds an icon.
+
+```html
+<talos-action busy-label="Re-running {progress}" done-label="Re-run queued" failed-label="Re-run failed">
+  <button class="talos-button">
+    <span class="talos-action__icon" aria-hidden="true">↻</span>
+    <span class="talos-button__label">Re-run</span>
+  </button>
+</talos-action>
+```
+
+### The run
+
+A press dispatches `talos:action` (cancelable). A listener that calls
+`detail.waitUntil(promise)` during dispatch puts the element in `busy` until
+every promise settles: all fulfilled is `done`, one rejected is `failed`.
+`detail.progress(fraction)` (0 to 1, `null` to clear) fills the button and
+fills `{progress}` in `busy-label`. Without `waitUntil` the element stays as it
+is, for a server that drives it through `state`.
+
+```js
+action.addEventListener("talos:action", (e) => e.detail.waitUntil(rerun(runId)));
+```
+
+A press while busy is ignored. `done` and `failed` return to idle after
+`reset` ms (default 2000; `0` keeps the phase).
+
+### Driven by the server
+
+`state` reflects and can be set: a Livewire component that owns the run writes
+`state="busy"` and later `state="done"`, and the element shows and announces
+each phase.
+
+### Keyboard and announcements
+
+The button stays a native `<button>`: Tab reaches it, Enter and Space press it.
+Every phase after idle is announced through a polite live region, so a screen
+reader hears "Re-run queued" without the focus moving.
+
+### Events
+
+| Event | Detail | When |
+| --- | --- | --- |
+| `talos:action` | `{ waitUntil, progress }` | on a press; cancelable |
+| `talos:done` | `{ value }` | every promise fulfilled |
+| `talos:failed` | `{ error }` | a promise rejected |
+
+All bubble and are composed. `<talos-copy>`, `<talos-download>` and
+`<talos-load-more>` are built on this element and fire the same three.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-action"; // this element
+import "@j_shelfwood/talos-ui/wc";              // or every element
+```

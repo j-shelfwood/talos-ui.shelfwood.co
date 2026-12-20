@@ -1,0 +1,33 @@
+---
+/**
+ * Preview rail scenario: under the pass carousel, one tick per frame; hover
+ * or arrow along it to preview a frame, press to jump the carousel there.
+ * The rail follows the carousel's own moves. The rail is the workbench target.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+import { PASSES } from "@lib/sandbox/data/passes";
+---
+
+<ChartWindow title="mission dashboard · last pass" width="30rem">
+  <talos-carousel id="rail-pass" label="NOAA-19 pass, frame by frame">
+    {PASSES.map((p) => (
+      <figure class="rail-slide" data-label={p.label}>
+        <img src={p.src} width="640" height="400" alt={p.alt} />
+      </figure>
+    ))}
+  </talos-carousel>
+  <talos-preview-rail data-sandbox-target for="rail-pass" label="Jump to frame"></talos-preview-rail>
+  {!Astro.props.card && <EventLog target="talos-preview-rail[data-sandbox-target]" events={["talos:select", "talos:hover"]} />}
+</ChartWindow>
+
+<style>
+  .rail-slide {
+    margin: 0;
+  }
+  .rail-slide img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

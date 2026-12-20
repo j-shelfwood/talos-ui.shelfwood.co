@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from "astro:content";
+import DocsShell from "../../layouts/DocsShell.astro";
+import ComponentReference from "@components/docs/ComponentReference.astro";
+import { sandboxHref } from "@lib/docs/navigation";
+
+// One page per docs entry. Entry ids are "getting-started" etc., so the
+// route resolves to /docs/getting-started/. A component page (`workbench:`)
+// links to its full-screen sandbox.
+export async function getStaticPaths() {
+  const entries = await getCollection("docs");
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<DocsShell
+  title={entry.data.title}
+  description={entry.data.description}
+  slug={entry.id}
+  headings={headings}
+  sandbox={entry.data.workbench ? sandboxHref(entry.id) : undefined}
+>
+  {entry.data.workbench ? (
+    <ComponentReference name={entry.data.workbench}>
+      <Content />
+    </ComponentReference>
+  ) : (
+    <Content />
+  )}
+</DocsShell>

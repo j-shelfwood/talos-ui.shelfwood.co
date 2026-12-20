@@ -1,0 +1,27 @@
+---
+/**
+ * The reference tail of a component's docs page, chosen by a docs entry's
+ * `workbench:` frontmatter (a custom element tag or a CSS block name): the
+ * page's own MDX body (States, Variants, How to use it), then the Settings
+ * table and, for a custom element, its properties, events, slots and parts.
+ * The live stage and control panel live on the page's sandbox
+ * (`pages/sandbox/[...slug].astro`), not here.
+ */
+import SettingsTable from "./SettingsTable.astro";
+import ElementApi from "@components/docs/ElementApi.astro";
+import { workbenchFor } from "@lib/sandbox/scenarios";
+
+interface Props {
+  /** Custom element tag or CSS block name, e.g. "talos-gauge" or "talos-button". */
+  name: string;
+}
+const workbench = workbenchFor(Astro.props.name);
+---
+
+<slot />
+
+<section class:list={["docs-section docs-section--wide docs-section--reference", !workbench.tag && "docs-section--table"]}>
+  <h2 id="settings">Settings</h2>
+  <SettingsTable {...workbench} />
+  {workbench.tag && <ElementApi tag={workbench.tag} attributes={false} />}
+</section>

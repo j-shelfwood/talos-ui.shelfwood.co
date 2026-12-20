@@ -1,0 +1,81 @@
+---
+title: Rating
+workbench: talos-rating
+description: A score out of N chamfered marks that fill to the value, with half steps.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-rating"
+  corner="state"
+  base={{ label: "Runbook usefulness", max: "5" }}
+  rows={[{ label: "score", attrs: {} }]}
+  cols={[
+    { label: "not rated", attrs: {} },
+    { label: "rated", attrs: { value: "3" } },
+    { label: "required", attrs: { required: true } },
+    { label: "read-only", attrs: { value: "4", readonly: true } },
+    { label: "disabled", attrs: { value: "3", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-rating"
+  corner="marks"
+  base={{ label: "Score" }}
+  rows={[
+    { label: "5, step 1", attrs: { max: "5", value: "4" } },
+    { label: "5, step 0.5", attrs: { max: "5", step: "0.5", value: "3.5" } },
+    { label: "10", attrs: { max: "10", value: "7" } },
+    { label: "3", attrs: { max: "3", value: "2" } },
+  ]}
+  cols={[{ label: "rated", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-rating>` is for a score a person gives: a review, a confidence
+level, a post-incident rating. The marks are notched squares (the talos
+chamfer), not stars: lit up to the value, half-lit for a half step, hollow
+beyond it. A pointer over the row previews the score under it and a click
+sets it; with `step="0.5"` the left half of a mark is the half step. The
+readout states the score as text (`3/5`), so nothing depends on the fill
+alone. It is the WAI-ARIA slider pattern on one focusable row.
+
+```html
+<form>
+  <talos-rating name="runbook_score" label="Runbook usefulness" max="5" required></talos-rating>
+</form>
+```
+
+### Keyboard
+
+| Key (on the row) | Does |
+| --- | --- |
+| Right / Up | one step up |
+| Left / Down | one step down (mirrored under RTL) |
+| Page Up / Page Down | one whole mark |
+| Home / End | zero / the maximum |
+
+### Form value
+
+The form submits the score when rated: `runbook_score=3`, `score=3.5`. Not
+rated submits nothing. `max` sets the number of marks (at most 10, default
+5), `step` is 1 or 0.5. `el.value` is the number, or `null` when not rated.
+
+### Validation
+
+`required` makes not rated, or zero, invalid (`valueMissing`, "Please give a
+rating."). `readonly` shows the score and stays focusable, but cannot change
+it; `disabled` takes it out of the tab order and out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, on a change by the person. A form reset returns to the
+first `value` attribute.

@@ -1,0 +1,38 @@
+---
+/**
+ * Stat chart scenario: one service's p95 latency as a stat on its service
+ * panel, beside the deploy that moved it and the SLO it is read against;
+ * activate the number to read its chart. The stat chart is the workbench
+ * target; the workbench controls write its attributes.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+---
+
+<ChartWindow title="checkout · eu-west · last 12 h" width="34rem">
+  <div class="scene__panel">
+    <talos-stat-chart data-sandbox-target label="p95 latency" unit="ms" warn="250" crit="400" data="182 190 204 221 236 248 262 270 266 281 288 296"></talos-stat-chart>
+    <div class="scene__facts">
+      <span class="talos-badge talos-badge--dot talos-badge--warning">above warn</span>
+      <span class="scene__fact">slo 400 ms</span>
+      <span class="scene__fact">since deploy 4f2c1 · 09:12</span>
+    </div>
+  </div>
+</ChartWindow>
+
+<style>
+  .scene__panel {
+    display: grid;
+    gap: 1rem;
+  }
+  .scene__facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .scene__fact {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-xs);
+    color: var(--talos-text-secondary);
+  }
+</style>

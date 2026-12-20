@@ -1,0 +1,93 @@
+---
+title: Arc picker
+workbench: talos-arc-picker
+description: Turn a dial to set a level; the interactive sibling of the gauge, with the same warning and critical bands.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<Variants
+  as="talos-arc-picker"
+  corner="state"
+  base={{ label: "cpu limit", warn: "70", crit: "90", unit: "%", size: "120" }}
+  rows={[{ label: "limit", attrs: {} }]}
+  cols={[
+    { label: "not set", attrs: {} },
+    { label: "set", attrs: { value: "65" } },
+    { label: "required", attrs: { required: true } },
+    { label: "disabled", attrs: { value: "65", disabled: true } },
+  ]}
+/>
+
+As an instrument it also takes the shared bands and data states:
+
+<StatesGallery only="talos-arc-picker" />
+
+## Variants
+
+<Variants
+  as="talos-arc-picker"
+  corner="sweep"
+  base={{ size: "120" }}
+  rows={[
+    { label: "180°", attrs: { sweep: "180" } },
+    { label: "240°", attrs: { sweep: "240" } },
+    { label: "300°", attrs: { sweep: "300" } },
+  ]}
+  cols={[
+    { label: "high is bad", attrs: { label: "cpu", warn: "60", crit: "85", unit: "%", value: "72" } },
+    { label: "low is bad", attrs: { label: "reserve", warn: "40", crit: "20", invert: true, unit: "%", value: "32" } },
+    { label: "currency", attrs: { label: "budget", min: "0", max: "5000", step: "100", value: "1800", format: "currency", currency: "EUR" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-arc-picker>` is for setting a level that a [gauge](/docs/instruments/gauge/)
+will later read: a CPU limit, a throttle, a budget cap. It is drawn on the
+same arc with the same `warn` / `crit` / `invert` bands, so the setting and
+the reading look alike. The arc fills to the value in its band colour, the
+handle (a notched mark) sits on the arc at the value, and the readout in the
+middle states it with the band cue. Press anywhere on the dial and drag round
+the arc; a press in the opening goes to the nearer end. It is a WAI-ARIA
+slider.
+
+```html
+<form>
+  <talos-arc-picker name="cpu_limit" label="cpu limit" value="65" step="5" warn="70" crit="90" unit="%" required></talos-arc-picker>
+</form>
+```
+
+### Keyboard
+
+| Key (on the dial) | Does |
+| --- | --- |
+| Right / Up | one step up |
+| Left / Down | one step down |
+| Page Up / Page Down | ten steps |
+| Home / End | `min` / `max` |
+
+### Form value
+
+The form submits the level when set: `cpu_limit=65`, snapped to `step`.
+Not set submits nothing; the readout then shows —, the handle parks at
+`min` and there is no band. `min` / `max` default to 0 / 100. `unit`,
+`format`, `precision`, `currency` and `locale` shape the readout and the
+announced text, never the value. `state`, `updated-at` and `stale-after`
+mark the level as remote data (a setting read back from a device), as on the
+gauge.
+
+### Validation
+
+`required` makes not set invalid (`valueMissing`, "Please set a value.").
+`disabled` takes the dial out of the tab order and out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, on a change by the person; `talos:band` with
+`{ from, to, value }` when the level crosses into another band. A form reset
+returns to the first `value` attribute.

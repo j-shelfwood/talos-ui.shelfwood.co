@@ -1,0 +1,20 @@
+---
+/**
+ * Task list scenario: the checklist of a production incident, where each
+ * checked step reads done and the count of open steps updates by CSS
+ * counters alone. The task list is the workbench target.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="incident 311 · upload to cold store failing" events={["change"]} log=".talos-task-list">
+  <div class="talos-task-list" data-sandbox-target>
+    <ul class="talos-list talos-list--divided">
+      <li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" name="done" value="page" checked /><span class="talos-list-row__title">Page the storage on-call</span></label></li>
+      <li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" name="done" value="pause" checked /><span class="talos-list-row__title">Pause nightly-backup on eu-west</span></label></li>
+      <li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" name="done" value="rotate" /><span class="talos-list-row__title">Rotate the cold-store write key</span></label></li>
+      <li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" name="done" value="rerun" /><span class="talos-list-row__title">Re-run 4127 from step 3</span></label></li>
+    </ul>
+    <p class="talos-task-list__count"><span class="talos-task-list__remaining"></span> of <span class="talos-task-list__total"></span> left</p>
+  </div>
+</Scene>

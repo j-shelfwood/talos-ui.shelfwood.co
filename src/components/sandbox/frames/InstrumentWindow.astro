@@ -1,0 +1,22 @@
+---
+import "../../../styles/sandbox-scene.css";
+
+interface Props {
+  title: string;
+  footer: [string, string];
+  wide?: boolean;
+  stacked?: boolean;
+}
+
+const { title, footer, wide, stacked } = Astro.props;
+---
+
+<section class:list={["talos-window talos-chamfer hud-scene", { "hud-scene--wide": wide }]}>
+  <header class="talos-window__bar">
+    <span class="talos-window__title">{title}</span>
+  </header>
+  <div class:list={["talos-window__body hud-scene__body", { "hud-scene__body--stack": stacked }]}>
+    <slot />
+  </div>
+  <footer class="hud-scene__foot">{footer.map(text => <span>{text}</span>)}</footer>
+</section>

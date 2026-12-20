@@ -1,0 +1,20 @@
+---
+/**
+ * Crop scenario: the profile picture a person just uploaded, cut square for
+ * their avatar. The form submits the box in the upload's own pixels, which
+ * the server applies to the original. The crop is the workbench target.
+ */
+import FormScene from "@components/sandbox/frames/FormScene.astro";
+import EventLog from "@components/shared/EventLog.astro";
+---
+
+<FormScene card={Astro.props.card} title="profile · picture" submit="Save avatar">
+  <div class="talos-field">
+    <span class="talos-label">Avatar crop</span>
+    <talos-crop data-sandbox-target name="avatar_crop" aspect="1" label="Avatar crop" required>
+      <img src="/demos/media/avatar-upload.svg" width="900" height="600" alt="Uploaded profile picture" />
+    </talos-crop>
+    <span class="talos-field__help">Drag the box or its corners. Arrow keys move it, Alt+arrows resize.</span>
+  </div>
+  {!Astro.props.card && <EventLog target="talos-crop[data-sandbox-target]" events={["change", "talos:change"]} />}
+</FormScene>

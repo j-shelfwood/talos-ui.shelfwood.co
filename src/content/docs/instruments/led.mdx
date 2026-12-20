@@ -1,0 +1,71 @@
+---
+title: LED
+workbench: talos-led
+description: A single status light — colour is the state, pulse means live. The honest replacement for a hand-coloured status dot.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-led" />
+
+## Variants
+
+<Variants
+  as="talos-led"
+  corner="pulse"
+  base={{ size: "14" }}
+  rows={[
+    { label: "steady", attrs: {} },
+    { label: "live", attrs: { live: true } },
+  ]}
+  cols={[
+    { label: "ok", attrs: { state: "ok" } },
+    { label: "warn", attrs: { state: "warn" } },
+    { label: "crit", attrs: { state: "crit" } },
+    { label: "idle", attrs: { state: "idle" } },
+  ]}
+/>
+
+<Variants
+  as="talos-led"
+  corner="banded"
+  base={{ size: "14", static: true }}
+  rows={[
+    { label: "warn 60 · crit 85", attrs: { warn: "60", crit: "85" } },
+    { label: "low is bad", attrs: { warn: "40", crit: "20", invert: true } },
+  ]}
+  cols={[
+    { label: "value 15", attrs: { value: "15" } },
+    { label: "value 32", attrs: { value: "32" } },
+    { label: "value 72", attrs: { value: "72" } },
+    { label: "value 92", attrs: { value: "92" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-led>` is the smallest instrument: one dot whose *colour* is a state and
+whose *pulse* means "live". Use it beside a name in a list of hosts, channels or
+jobs, where a full readout would be noise.
+
+Drive it qualitatively with `state`: `ok` → `--talos-success`, `warn` →
+`--talos-warning`, `crit` → `--talos-danger`, `idle` → muted ("nothing to
+report"). With neither `state` nor `value` the light reads idle ("no data"). Shape carries the band too, so it reads without colour:
+round for nominal and idle, a triangle for warning, a square for critical (the
+[band glyph](/docs/instruments/contract/#band-glyph)). Or bind a numeric `value`
+against `warn`/`crit` and it bands like the gauge; with both present the
+reading wins. `invert` trips the bands as the value falls.
+
+`live` makes the dot pulse: a slow, steady beat meaning the channel is actively
+reporting, not a shimmer. Without it the light holds steady, which is still a
+valid state; under `prefers-reduced-motion` the pulse drops and the colour
+holds. `size` is the diameter in px (default `10`).
+
+### Data wiring
+
+Set `state` from your health check, or `value` from a metric. The host is
+`role="status"` with an `aria-label` carrying `label` and the resolved state, so
+give each light a `label` naming what it watches.

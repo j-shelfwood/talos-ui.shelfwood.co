@@ -1,0 +1,78 @@
+---
+title: Number pad
+workbench: talos-number-pad
+description: A touch keypad for entering a whole number, under a readout of the number so far.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-number-pad"
+  corner="state"
+  base={{ label: "Affected hosts", max: "999" }}
+  rows={[{ label: "hosts", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: {} },
+    { label: "filled", attrs: { value: "12" } },
+    { label: "required", attrs: { required: true } },
+    { label: "disabled", attrs: { value: "12", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-number-pad"
+  corner="readout"
+  base={{ label: "Quantity" }}
+  rows={[{ label: "pad", attrs: {} }]}
+  cols={[
+    { label: "placeholder", attrs: { placeholder: "qty" } },
+    { label: "grouped (en)", attrs: { value: "48200", locale: "en" } },
+    { label: "grouped (nl)", attrs: { value: "48200", locale: "nl" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-number-pad>` is for entering a quantity by touch, where a phone's
+text keyboard is slow or hides the form: a count on a field report, a
+quantity at a terminal, a PIN-less amount on a kiosk. Digits 0-9, a clear key
+(C) and an enter key (↵) sit under a readout of the number so far, grouped in
+the element's locale. For a number at a desk, use the
+[number field](/docs/forms/number-field/).
+
+```html
+<form>
+  <talos-number-pad name="affected_hosts" label="Affected hosts" max="999" required></talos-number-pad>
+</form>
+```
+
+### Keyboard
+
+The keys are one tab stop (roving focus): arrows move through the 3 × 4
+grid, Home / End go to the first / last key, Enter or Space press the focused
+key. With focus anywhere in the pad, typing a digit enters it, Backspace
+removes the last digit and Escape clears.
+
+### Form value
+
+The form submits the whole number as digits: `affected_hosts=12`. Empty
+submits nothing. A digit that would take the number past `max` or
+`max-length` (1 to 15 digits, default 6) is refused, and a leading zero is
+dropped. `el.value` is the digit string (`""` for none), `el.valueAsNumber`
+the number.
+
+### Validation
+
+`required` makes an empty pad invalid (`valueMissing`, "Enter a number.").
+`disabled` blocks input and leaves it out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value: number | null }` on each key that changes it. The enter
+key fires `talos:submit` with the same detail: listen to it to move on
+without a separate button.

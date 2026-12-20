@@ -1,0 +1,65 @@
+---
+title: Meter
+workbench: talos-meter
+description: Linear level/threshold instrument — fill length is the value, fill colour is the band, warn/crit sit as ticks on the scale itself.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-meter" />
+
+## Variants
+
+<Variants
+  as="talos-meter"
+  corner="form"
+  base={{ warn: "70", crit: "90", unit: "%", width: "200", static: true }}
+  rows={[
+    { label: "ticks", attrs: { label: "disk" } },
+    { label: "ticks off", attrs: { label: "disk", ticks: "off" } },
+    { label: "compact", attrs: { compact: true } },
+  ]}
+  cols={[
+    { label: "nominal", attrs: { value: "34" } },
+    { label: "warning", attrs: { value: "78" } },
+    { label: "critical", attrs: { value: "96" } },
+    { label: "low is bad", attrs: { value: "18", warn: "40", crit: "20", invert: true } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-meter>` is the horizontal analog of [`<talos-gauge>`](/docs/instruments/gauge/):
+the fill *length* is the value over `min`/`max` (default `0`/`100`), the fill
+*colour* is the band, and `warn`/`crit` are drawn as ticks on the rail, so the
+breakpoints live on the instrument rather than in config. Use it for a level
+against a ceiling: disk, memory, a queue against its limit, a budget spent.
+
+Bands are inclusive-from: at or past `warn` the fill and readout go
+`--talos-warning`, at or past `crit` `--talos-danger`, otherwise
+`--talos-success`. Colour snaps to the true band the instant the value crosses;
+only the length tweens. `invert` flips the comparison for signals where a
+falling value is the danger (battery, coolant, frame rate).
+
+### Ticks and compact
+
+Ticks draw whenever `warn`/`crit` are set; `ticks="off"` keeps the band colour
+without the scale marks. `compact` drops the caption and readout to a 3px
+micro-bar that stretches to its container (width follows `--talos-meter-w`,
+default `100%`): the replacement for a hand-rolled mini progress bar inside a
+dense row.
+
+```html
+<talos-meter compact value="78" warn="70" crit="90"></talos-meter>
+```
+
+### Data wiring
+
+Set the `value` attribute (or `el.setAttribute("value", v)`) on each reading;
+the fill eases toward it, each frame closing 18% of the remaining gap, and snaps
+under `prefers-reduced-motion` or `static`. The host is `role="meter"` with
+`aria-valuenow`/`min`/`max`, so a screen reader hears the level without the
+colour.

@@ -1,0 +1,39 @@
+---
+/**
+ * Filter toolbar scenario: narrowing today's runs by status. The toolbar is
+ * the workbench target; its talos:change filters the rows below it, as a
+ * Livewire `wire:model` on the same element would.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="runs · 17 december" events={["talos:change"]} width="38rem">
+  <talos-filter-toolbar data-sandbox-target name="status" label="Filter runs by status">
+    <div class="talos-toolbar">
+      <button type="button" class="talos-chip" data-filter="failed" aria-pressed="true"><span class="talos-chip__title">Failed</span><span class="talos-chip__meta">2</span></button>
+      <button type="button" class="talos-chip" data-filter="running"><span class="talos-chip__title">Running</span><span class="talos-chip__meta">1</span></button>
+      <button type="button" class="talos-chip" data-filter="ok"><span class="talos-chip__title">OK</span><span class="talos-chip__meta">3</span></button>
+      <span class="talos-toolbar__spacer"></span>
+      <span class="talos-filter-toolbar__summary" data-summary></span>
+      <button type="button" class="talos-button talos-button--ghost talos-button--sm talos-filter-toolbar__clear" data-clear>Clear all</button>
+    </div>
+  </talos-filter-toolbar>
+  <ul class="talos-list talos-list--divided" data-filter-rows>
+    <li class="talos-list-row talos-list-row--dense" data-status="failed"><span class="talos-list-row__body"><span class="talos-list-row__title">4127 · nightly-backup</span><span class="talos-list-row__meta">failed at step 3</span></span></li>
+    <li class="talos-list-row talos-list-row--dense" data-status="running"><span class="talos-list-row__body"><span class="talos-list-row__title">4131 · index-rebuild</span><span class="talos-list-row__meta">running · 38%</span></span></li>
+    <li class="talos-list-row talos-list-row--dense" data-status="ok"><span class="talos-list-row__body"><span class="talos-list-row__title">4130 · cert-renew</span><span class="talos-list-row__meta">ok · 12s</span></span></li>
+    <li class="talos-list-row talos-list-row--dense" data-status="failed"><span class="talos-list-row__body"><span class="talos-list-row__title">4129 · replica-sync</span><span class="talos-list-row__meta">failed: lag over 30s</span></span></li>
+    <li class="talos-list-row talos-list-row--dense" data-status="ok"><span class="talos-list-row__body"><span class="talos-list-row__title">4128 · log-rotate</span><span class="talos-list-row__meta">ok · 4s</span></span></li>
+    <li class="talos-list-row talos-list-row--dense" data-status="ok"><span class="talos-list-row__body"><span class="talos-list-row__title">4126 · nightly-backup</span><span class="talos-list-row__meta">ok · 3m 48s</span></span></li>
+  </ul>
+</Scene>
+
+<script>
+  const bar = document.querySelector<HTMLElement & { values: string[] }>("talos-filter-toolbar[data-sandbox-target]");
+  const apply = () => {
+    const on = bar?.values ?? [];
+    for (const row of document.querySelectorAll<HTMLElement>("[data-filter-rows] > li")) row.hidden = on.length > 0 && !on.includes(row.dataset.status!);
+  };
+  bar?.addEventListener("talos:change", apply);
+  customElements.whenDefined("talos-filter-toolbar").then(apply);
+</script>

@@ -1,0 +1,43 @@
+---
+import type { Scenario } from "@lib/sandbox/types";
+import MarketingScene from "@components/sandbox/frames/MarketingScene.astro";
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import FormScene from "@components/sandbox/frames/FormScene.astro";
+
+interface Props {
+  name: string;
+  scene: NonNullable<Scenario["scene"]>;
+  card?: boolean;
+}
+const { name, scene: Scene, card = false } = Astro.props;
+const Tag = name as "div";
+---
+
+{typeof Scene === "function" ? (
+  <Scene card={card} />
+) : Scene.kind === "marketing" ? (
+  <MarketingScene width={Scene.width} target={Scene.target}>
+    <Scene.component {...Scene.props} />
+  </MarketingScene>
+) : Scene.kind === "chart" ? (
+  <ChartWindow title={Scene.title} width={Scene.width} chartProps={card ? undefined : Scene.props}>
+    <Tag data-sandbox-target {...Scene.attrs} />
+  </ChartWindow>
+) : (
+  <FormScene card={card} title={Scene.title} submit={Scene.submit}>
+    {Scene.context && (
+      <div class="talos-field">
+        <label class="talos-label" for={Scene.context.id}>{Scene.context.label}</label>
+        <input class="talos-input" id={Scene.context.id} name={Scene.context.name}
+          type={Scene.context.type} value={Scene.context.value} readonly={Scene.context.readonly} />
+      </div>
+    )}
+    <div class="talos-field" style={Scene.center ? "justify-items:center" : undefined}>
+      <span class:list={["talos-label", {"talos-label--required": Scene.attrs.required}]}>
+        {Scene.label ?? Scene.attrs.label}
+      </span>
+      <Tag data-sandbox-target {...Scene.attrs} />
+      {Scene.help && <span class="talos-field__help">{Scene.help}</span>}
+    </div>
+  </FormScene>
+)}

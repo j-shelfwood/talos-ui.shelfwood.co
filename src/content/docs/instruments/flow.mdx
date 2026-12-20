@@ -1,0 +1,59 @@
+---
+title: Flow
+workbench: talos-flow
+description: A throughput edge whose dash travels at a speed bound to rate — the motion is the flow, not decoration.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-flow" />
+
+## Variants
+
+<Variants
+  as="talos-flow"
+  corner="path"
+  base={{ max: "100", warn: "70", crit: "90", width: "140", height: "36" }}
+  rows={[
+    { label: "straight", attrs: {} },
+    { label: "reverse", attrs: { reverse: true } },
+    { label: "curve 14", attrs: { curve: "14", height: "48" } },
+  ]}
+  cols={[
+    { label: "idle", attrs: { rate: "0" } },
+    { label: "nominal", attrs: { rate: "40" } },
+    { label: "warning", attrs: { rate: "78" } },
+    { label: "critical", attrs: { rate: "95" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-flow>` is the link primitive for pipeline diagrams: a dashed stroke
+travels along a path at a speed bound to `rate`. The animation *is* the
+throughput: `rate="0"` draws only the static base hairline (connected, nothing
+flowing), and the dash speeds up with `rate` until it saturates at `max`, so a
+huge rate stays legible. Colour rides the `warn`/`crit` band of the rate;
+`invert` makes a starved link read red, for edges where low throughput is the
+symptom. `reverse` flips the travel direction: the visual direction is the data
+direction.
+
+### Placing it in a diagram
+
+`width`/`height` size the SVG; the endpoints are `x1 y1 x2 y2` in viewBox units
+and `curve` bows the path by that many px (quadratic, `0` is straight). Lay the
+flows out between your node boxes and keep each edge's own element, so every
+link carries its own rate and band.
+
+### Data wiring and motion
+
+Set `rate` on each reading; the speed and colour follow at once. Under
+`prefers-reduced-motion: reduce` the dash does not travel: the edge draws static
+directional chevrons and states the rate in its `aria-label` (`role="img"`), so
+"there is flow, this fast, this direction, this health" survives without the
+animation. Bands use the same threshold and `invert` logic as
+[gauge](/docs/instruments/gauge/), [meter](/docs/instruments/meter/) and
+[trend](/docs/instruments/trend/).

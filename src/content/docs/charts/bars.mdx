@@ -1,0 +1,75 @@
+---
+title: Bars
+workbench: talos-bars
+description: Amounts per category as bars against one scale from zero, or ranked as a list, each bar banded against warn and crit.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+import { costByService } from "@lib/sandbox/data/fleet";
+
+export const costs = { items: costByService.slice(0, 5) };
+
+## States
+
+<StatesGallery only="talos-bars" />
+
+## Variants
+
+<Variants
+  as="talos-bars"
+  corner="direction"
+  base={{ format: "compact", warn: "2000", crit: "4000", static: true, style: "width:260px" }}
+  props={costs}
+  rows={[
+    { label: "horizontal", attrs: {} },
+    { label: "vertical", attrs: { orientation: "vertical" } },
+  ]}
+  cols={[
+    { label: "in order", attrs: {} },
+    { label: "ranked", attrs: { ranked: true } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-bars>` compares amounts per category. Bar length is the value against
+one scale from zero, so a bar twice as long is twice as much. Bar colour is
+that bar's band against `warn` and `crit`, and a warning or critical bar also
+leads its value with ▲ or ■, so the band reads without colour. With `ranked`
+it becomes a ranked list: rank, label, bar and value per row, largest first.
+
+Pick it for "which category is biggest, and by how much": cost by service,
+errors by endpoint, tickets by team. For parts of one whole use
+[share](/docs/charts/share/) or a [treemap](/docs/charts/treemap/); for how
+steps add up to a total use a [waterfall](/docs/charts/waterfall/); for
+values over time use a [chart](/docs/charts/chart/).
+
+### Data
+
+`.items` takes `[{ label, value }]`, at most 256. A missing value reads `—` with
+no bar, never a 0-length bar that looks like a reading of zero.
+
+```html
+<talos-bars ranked format="currency" currency="EUR" precision="0" warn="2000" crit="4000"></talos-bars>
+<script type="module">
+  document.querySelector("talos-bars").items = [
+    { label: "compute", value: 4120 },
+    { label: "database", value: 2210 },
+    { label: "storage", value: 1830 },
+    { label: "egress", value: null }, // no data: —
+  ];
+</script>
+```
+
+### Scale
+
+The scale runs from `min` to `max`. Each defaults to the data range including
+0, so negative values grow left (or down) from the zero line. Set them to
+compare two bar charts on one scale.
+
+### Reading it without a pointer
+
+The bars are not focusable: the element is one image whose label names every
+bar, its value and its band (and the rank with `ranked`). Values change with a
+tween over `duration`; `static` makes them jump.

@@ -1,0 +1,124 @@
+<site-light-field class="field" aria-hidden="true">
+  <canvas width="1400" height="1200"></canvas>
+</site-light-field>
+
+<script>
+  // Start when the field enters the document, independent of page load and Astro swaps.
+  function animate(field: HTMLElement) {
+    const canvas = field.querySelector("canvas");
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    // Keep each grain's depth, scatter and size stable as it travels along the fold.
+    let seed = 193;
+    function random() {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    const particles = Array.from({length: 18000}, () => ({
+      angle: random() * Math.PI * 2,
+      depth: random() - .5,
+      scatter: (random() - .5) * (10 + random() ** 6 * 230),
+      size: 1 + random() * 2.2,
+    }));
+
+    ctx.fillStyle = "white";
+    const draw = (time: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const fold = .42 * Math.sin(time * .32);
+      for (const {angle, depth: v, scatter, size} of particles) {
+        const t = angle + time * (.085 + .07 * v);
+        const r = 376 + 98*Math.sin(t*3 + v*2 + fold) + 42*Math.sin(t*5 + v*3 - time*.23)
+          + 14*Math.cos(t*9 + v*7 + time*.36) + v*120 + scatter;
+        const x = 700 + r*Math.cos(t)*.98 + v*140;
+        const y = 565 + r*Math.sin(t)*.93;
+        const light = (.5 + .5*Math.cos(t*2 + 1.6 + fold)) * (.6 + .4*Math.sin(t*7 + v*5 - time*.4));
+        ctx.globalAlpha = (.075 + .92*light) * (1 - Math.abs(v)*1.8);
+        ctx.fillRect(x, y, size, size);
+      }
+    };
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = field.getBoundingClientRect().bottom > 0;
+    let frame = 0;
+    let elapsed = 0;
+    let last = 0;
+    function tick(now: number) {
+      // Cap the drawing rate and discard long gaps when a tab is suspended.
+      if (now - last >= 1000 / 30 - 1) {
+        elapsed += Math.min(now - last, 80) / 1000;
+        last = now;
+        draw(elapsed);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      const paused = !visible || document.hidden || reduced.matches ||
+        document.documentElement.matches('[data-talos-motion="off"],[data-talos-speed="low"]');
+      if (paused) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    draw(0);
+    sync();
+    const viewport = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      sync();
+    });
+    viewport.observe(field);
+    const settings = new MutationObserver(sync);
+    settings.observe(document.documentElement, {attributeFilter: ["data-talos-motion", "data-talos-speed"]});
+    const controller = new AbortController();
+    const {signal} = controller;
+    reduced.addEventListener("change", sync, {signal});
+    document.addEventListener("visibilitychange", sync, {signal});
+    window.addEventListener("pageshow", () => {
+      visible = field.getBoundingClientRect().bottom > 0;
+      sync();
+    }, {signal});
+    document.addEventListener("pointermove", e => {
+      if (!frame || e.pointerType !== "mouse") return;
+      field.style.setProperty("--dx", (e.clientX/innerWidth-.5)*32+"px");
+      field.style.setProperty("--dy", (e.clientY/innerHeight-.5)*24+"px");
+    }, {signal});
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.disconnect();
+      settings.disconnect();
+      controller.abort();
+    };
+  }
+
+  class SiteLightField extends HTMLElement {
+    private stop?: () => void;
+
+    connectedCallback() {
+      this.stop = animate(this);
+    }
+
+    disconnectedCallback() {
+      this.stop?.();
+      this.stop = undefined;
+    }
+  }
+
+  customElements.define("site-light-field", SiteLightField);
+</script>
+<style>
+  .field {position:absolute;inset:0 0 auto;height:100svh;pointer-events:none;overflow:hidden;
+    background:radial-gradient(ellipse 42% 60% at 44% 34%,color-mix(in srgb,currentColor 4%,transparent),transparent)}
+  canvas {position:absolute;width:min(110vw,105svh);height:auto;top:50%;left:50%;opacity:.73;
+    transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px)));
+    mask-image:radial-gradient(ellipse closest-side,transparent 15%,black 58%,transparent 100%)}
+  :global([data-talos-scheme="light"]) canvas {filter:invert(1);opacity:.48}
+  @media(max-width:600px){canvas {width:146vw;opacity:.5}}
+  @media(prefers-reduced-motion:no-preference) {
+    canvas {transition:transform 1.6s ease-out;animation:resolve 1.6s ease-out}
+  }
+  @keyframes resolve {from{opacity:0;scale:1.04}}
+</style>

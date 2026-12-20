@@ -1,0 +1,95 @@
+---
+title: Reorder list
+workbench: talos-reorder-list
+description: Change the order of items by dragging or from the keyboard; the order submits with a form.
+---
+
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+<Demo>
+  <talos-reorder-list label="Disabled" disabled>
+    <ul class="talos-list talos-list--divided" style="width: min(100%, 20rem)">
+      <li class="talos-list-row" data-value="a"><span class="talos-reorder-list__handle" aria-hidden="true">⠿</span><span class="talos-list-row__title">disabled: no moving</span></li>
+      <li class="talos-list-row" data-value="b"><span class="talos-reorder-list__handle" aria-hidden="true">⠿</span><span class="talos-list-row__title">second</span></li>
+    </ul>
+  </talos-reorder-list>
+</Demo>
+
+The item being moved carries `data-dragging` (the [list row](/docs/lists/list-row/)
+draws it lifted); pick one up on the stage to see it.
+
+## Variants
+
+<Demo>
+  <talos-reorder-list label="Dashboard tiles" orientation="horizontal">
+    <ul class="talos-chip-list">
+      <li class="talos-chip" data-value="cpu"><span class="talos-chip__title">cpu</span></li>
+      <li class="talos-chip" data-value="memory"><span class="talos-chip__title">memory</span></li>
+      <li class="talos-chip" data-value="disk"><span class="talos-chip__title">disk</span></li>
+      <li class="talos-chip" data-value="net"><span class="talos-chip__title">net</span></li>
+    </ul>
+  </talos-reorder-list>
+</Demo>
+
+`orientation="horizontal"` for a row, here without handles: the whole item is
+the grip.
+
+## How to use it
+
+Use `<talos-reorder-list>` when the order is the data: failover priority, the
+tiles on a dashboard, the steps of a pipeline. It wires a server-rendered list
+and moves the items themselves.
+
+```html
+<talos-reorder-list name="priority" label="Failover priority">
+  <ol class="talos-list talos-list--divided">
+    <li class="talos-list-row" data-value="eu-west">
+      <span class="talos-reorder-list__handle" aria-hidden="true">⠿</span>
+      <span class="talos-list-row__title">eu-west</span>
+    </li>
+    …
+  </ol>
+</talos-reorder-list>
+```
+
+Items are the `[data-value]` children of the first `<ul>` or `<ol>` child,
+else of the host, in DOM order. `value` is the order as a comma list of
+`data-value`s and reflects; setting it reorders the items (unknown values are
+ignored, unlisted items keep their relative order after the listed ones).
+
+### Keyboard
+
+Each item is focusable with one tab stop for the list (roving) and is
+described by `instructions`. ArrowUp and ArrowDown (Left and Right with
+`orientation="horizontal"`), Home and End move focus. Space or Enter picks the
+item up; then the arrows, Home and End move it, Space or Enter drops it,
+Escape puts it back, and leaving the list drops it. Alt+arrow moves the focused
+item one place at once. Each step is announced ("eu-north, position 1 of 4").
+
+### Pointer
+
+Press the item's `.talos-reorder-list__handle` (or anywhere on the item when
+the list has no handles, except on its own controls) and drag; the item moves
+as the pointer crosses its neighbours' midpoints and drops on release.
+
+### Forms and Livewire
+
+Form-associated: with `name` it submits one `name=value` entry per item, in
+order, and resets to the order it had at first sight. `wire:model` binds
+through the native `input` and `change` events.
+
+### Events
+
+`input` and `change` (native, bubbling), then `talos:change`
+`{ value, values, item, from, to }` after a drop that changed the order:
+`item` is the moved `data-value`, `from` and `to` its 0-based positions.
+Composed.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-reorder-list"; // this element
+import "@j_shelfwood/talos-ui/talos-list.css";        // the handle and drag styles
+```

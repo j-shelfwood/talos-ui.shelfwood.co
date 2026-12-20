@@ -1,0 +1,51 @@
+---
+title: Dots
+workbench: talos-dots
+description: A dot-matrix count — value-of-total lit marks whose colour rides the band.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-dots" />
+
+## Variants
+
+<Variants
+  as="talos-dots"
+  corner="bands"
+  base={{ total: "8" }}
+  rows={[
+    { label: "no bands", attrs: {} },
+    { label: "warn 5 · crit 7", attrs: { warn: "5", crit: "7" } },
+    { label: "low is bad", attrs: { warn: "4", crit: "2", invert: true } },
+  ]}
+  cols={[
+    { label: "2 of 8", attrs: { value: "2" } },
+    { label: "4 of 8", attrs: { value: "4" } },
+    { label: "5 of 8", attrs: { value: "5" } },
+    { label: "7 of 8", attrs: { value: "7" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-dots>` shows a discrete count as lit marks out of a total. It is the
+honest form for small countable quantities (busy runners, retries, free slots)
+where a bar would fake a continuous magnitude: here the ceiling is real and
+small, and each lit mark is one unit you can count. Above a few dozen units use
+a [meter](/docs/instruments/meter/) instead.
+
+The lit dots take the **band of `value`**: at or past `warn` they turn
+`--talos-warning`, at or past `crit` `--talos-danger`; below both they stay
+nominal with a faint accent glow. An absent threshold never trips. `invert`
+trips the bands as the count falls, for reserves and free capacity.
+
+### Data wiring
+
+Set `value` on each change; it is clamped to `0…total` and rounded, and there is
+no animation, so any frame shows the exact count. Dot size and gap follow
+`--talos-dots-size` (default `5px`) and `--talos-dots-gap` (default `2px`); the
+unlit fill is `--talos-surface-3`.

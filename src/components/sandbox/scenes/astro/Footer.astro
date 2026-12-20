@@ -1,0 +1,25 @@
+---
+/**
+ * Footer scenario: Beacon's site footer, links, the brand and the contact
+ * rows over the copyright line. Footer hands extra attributes to its
+ * <footer>, the target.
+ */
+import Footer from "@j_shelfwood/talos-ui/astro/Footer.astro";
+import MarketingScene from "@components/sandbox/frames/MarketingScene.astro";
+---
+
+<MarketingScene>
+  <Footer
+    links={[
+      { label: "Product", href: "#product" },
+      { label: "Pricing", href: "#pricing" },
+      { label: "Docs", href: "#docs" },
+      { label: "Changelog", href: "#changelog" },
+    ]}
+    contact={{ email: "ops@beacon.example", phone: "+31 20 555 0142", location: "Utrecht, NL" }}
+    calendarUrl="#book"
+    copyright="Beacon B.V."
+    homeHref="#home"
+    data-sandbox-target
+  />
+</MarketingScene>

@@ -1,0 +1,113 @@
+---
+title: Filter toolbar
+workbench: talos-filter-toolbar
+description: Narrow a list with filter chips, a summary of what is on, and a clear-all.
+---
+
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+<Demo>
+  <talos-filter-toolbar label="No filter">
+    <div class="talos-toolbar">
+      <button type="button" class="talos-chip" data-filter="failed"><span class="talos-chip__title">Failed</span><span class="talos-chip__meta">2</span></button>
+      <button type="button" class="talos-chip" data-filter="ok"><span class="talos-chip__title">OK</span><span class="talos-chip__meta">3</span></button>
+      <span class="talos-toolbar__spacer"></span>
+      <span class="talos-filter-toolbar__summary" data-summary></span>
+      <button type="button" class="talos-button talos-button--ghost talos-button--sm talos-filter-toolbar__clear" data-clear>Clear all</button>
+    </div>
+  </talos-filter-toolbar>
+  <talos-filter-toolbar label="Disabled" disabled>
+    <div class="talos-toolbar">
+      <button type="button" class="talos-chip" data-filter="failed" aria-pressed="true"><span class="talos-chip__title">Failed</span><span class="talos-chip__meta">2</span></button>
+      <button type="button" class="talos-chip" data-filter="ok"><span class="talos-chip__title">OK</span><span class="talos-chip__meta">3</span></button>
+      <span class="talos-toolbar__spacer"></span>
+      <span class="talos-filter-toolbar__summary" data-summary></span>
+      <button type="button" class="talos-button talos-button--ghost talos-button--sm talos-filter-toolbar__clear" data-clear>Clear all</button>
+    </div>
+  </talos-filter-toolbar>
+</Demo>
+
+None on (the summary reads `empty-label`, the clear button hides), and
+`disabled` (the filters and clear do nothing). The stage starts with one filter
+on.
+
+## Variants
+
+<Demo>
+  <talos-filter-toolbar label="Region" summary="{count} of 4 regions" value="eu-west,us-east">
+    <div class="talos-toolbar">
+      <button type="button" class="talos-chip" data-filter="eu-west"><span class="talos-chip__title">eu-west</span><span class="talos-chip__meta">12</span></button>
+      <button type="button" class="talos-chip" data-filter="eu-north"><span class="talos-chip__title">eu-north</span><span class="talos-chip__meta">4</span></button>
+      <button type="button" class="talos-chip" data-filter="us-east"><span class="talos-chip__title">us-east</span><span class="talos-chip__meta">9</span></button>
+      <button type="button" class="talos-chip" data-filter="ap-south"><span class="talos-chip__title">ap-south</span><span class="talos-chip__meta">2</span></button>
+      <span class="talos-toolbar__spacer"></span>
+      <span class="talos-filter-toolbar__summary" data-summary></span>
+      <button type="button" class="talos-button talos-button--ghost talos-button--sm talos-filter-toolbar__clear" data-clear>Clear</button>
+    </div>
+  </talos-filter-toolbar>
+</Demo>
+
+An own `summary` template, and the active filters set by `value` instead of
+`aria-pressed` in the markup.
+
+## How to use it
+
+Use `<talos-filter-toolbar>` above a list or table the user narrows by a few
+known values (status, region, owner), each with its count. For free text use a
+[search input](/docs/forms/input-group/); for many values, a
+[combobox](/docs/forms/combobox/).
+
+It wires server-rendered markup: a `.talos-toolbar` of `.talos-chip` filter
+toggles, a summary and a clear-all.
+
+```html
+<talos-filter-toolbar name="status" label="Filter runs by status">
+  <div class="talos-toolbar">
+    <button class="talos-chip" data-filter="failed">
+      <span class="talos-chip__title">Failed</span><span class="talos-chip__meta">2</span>
+    </button>
+    <button class="talos-chip" data-filter="running">
+      <span class="talos-chip__title">Running</span><span class="talos-chip__meta">1</span>
+    </button>
+    <span class="talos-toolbar__spacer"></span>
+    <span class="talos-filter-toolbar__summary" data-summary></span>
+    <button class="talos-button talos-button--ghost talos-button--sm talos-filter-toolbar__clear" data-clear>Clear all</button>
+  </div>
+</talos-filter-toolbar>
+```
+
+- Filters are the `[data-filter]` buttons; a press flips `aria-pressed`, which
+  is the chip's toggle look.
+- `[data-clear]` releases them all, is disabled (and hidden) while none is on,
+  and hands focus to the first filter.
+- `[data-summary]` reads the active filters through `summary`
+  (`"{count} active: {filters}"`) or `empty-label`; every change is announced
+  through a polite live region.
+- `value` is the comma list of active filters, in markup order; it reflects.
+  Absent at first connect, the chips marked `aria-pressed="true"` are the start.
+
+### Forms and Livewire
+
+Form-associated: with `name`, it submits one `name=filter` entry per active
+filter and nothing with none, and resets to the filters it had at first
+connect. `wire:model` and Alpine `x-model` bind through its native `input` and
+`change` events and read `.value`.
+
+### Keyboard
+
+Each chip and the clear button are tab stops; Enter and Space toggle a chip.
+
+### Events
+
+`input` and `change` (native, bubbling), then `talos:change`
+`{ value, values }` on a user change; composed. `el.clear()` releases every
+filter from code.
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-filter-toolbar"; // this element
+import "@j_shelfwood/talos-ui/talos-list.css";          // its summary and clear styles
+```

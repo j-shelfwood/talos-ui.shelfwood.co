@@ -1,0 +1,14 @@
+---
+/**
+ * Toggle scenario: the time-range switch in the header of a throughput panel,
+ * the setting that picks which window the trend below shows. The toggle is the
+ * workbench target; the scenario runs without the live feed, because a control
+ * that changes itself under the pointer is not a setting.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+---
+
+<InstrumentWindow title="gw-eu-1 · throughput" footer={["bucket 30 min", "utc"]} stacked>
+  <talos-toggle data-sandbox-target options="1h,24h,7d,30d" value="24h" label="range"></talos-toggle>
+  <talos-trend data="42 46 44 51 49 55 58 54 61 63 60 66 62 68" warn="75" crit="90" label="requests" unit="k/s" width="440" height="80" fill=""></talos-trend>
+</InstrumentWindow>

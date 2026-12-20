@@ -1,0 +1,80 @@
+---
+title: Small multiples
+workbench: talos-multiples
+description: A grid of small charts, one per series, on one shared scale, with one reading line moving through every cell.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+import { HOURS, hostCpu } from "@lib/sandbox/data/fleet";
+
+export const four = { x: HOURS, series: hostCpu.slice(4, 8) };
+
+## States
+
+<StatesGallery only="talos-multiples" />
+
+## Variants
+
+<Variants
+  as="talos-multiples"
+  corner="scale"
+  base={{ "x-type": "time", columns: "2", height: "40", warn: "70", crit: "90", unit: "%", style: "width:260px" }}
+  props={four}
+  rows={[
+    { label: "shared", attrs: {} },
+    { label: "independent", attrs: { scale: "independent" } },
+  ]}
+  cols={[
+    { label: "line", attrs: {} },
+    { label: "area", attrs: { kind: "area" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-multiples>` answers "which of these is different?". Every cell uses
+the same y domain and the same x range, so a taller line is a bigger number
+and a later rise is a later time, read across the grid at a glance. One
+reading line moves through every cell at once.
+
+Pick it over [`<talos-chart>`](/docs/charts/chart/) when the series are too
+many to overlay (past three or four lines a chart turns into a tangle), and
+over a [horizon](/docs/charts/horizon/) when each series still needs its own
+readable line and the height is there. A host fleet, a set of queues, one
+metric per region: one cell each.
+
+### Data
+
+`.series` takes the same series objects as `<talos-chart>`, one cell each, and
+`.x` the shared x for `values` series. A gap stays a gap.
+
+```html
+<talos-multiples x-type="time" min="0" max="100" warn="70" crit="90" unit="%" label="cpu"></talos-multiples>
+<script type="module">
+  const grid = document.querySelector("talos-multiples");
+  grid.x = hours; // epoch ms
+  grid.series = [
+    { label: "api-01", values: [41, 38 /* … */] },
+    { label: "edge-03", values: [27, 30 /* … */] },
+  ];
+</script>
+```
+
+### Scale
+
+The scale is shared by default: the min and max of all series, or the `min`
+and `max` attributes, named once in the grid's `scale` part. With
+`scale="independent"` each cell fits its own series and the grid says so;
+use it only when the shapes matter more than the sizes, because equal heights
+then no longer mean equal values.
+
+Each cell shows its caption, its current reading and its line. `warn`, `crit`
+and `invert` band each cell's current reading, and a warning or critical
+reading leads with ▲ or ■, so the band never rests on colour alone.
+
+### Keyboard
+
+Focus the grid and use the arrow keys (one x), PageUp/PageDown (ten) and
+Home/End: every cell marks the same x and the option names each value. The
+element fires `talos:hover` `{ index, x, values }` when the reading line moves.

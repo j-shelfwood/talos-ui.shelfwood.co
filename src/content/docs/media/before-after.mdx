@@ -1,0 +1,89 @@
+---
+title: Before / after
+workbench: talos-before-after
+description: Two pictures over each other with a divider you drag or move from the keyboard; a form control that submits the divider position.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+export const pair = `<img slot="before" src="/demos/media/calibration-raw.svg" width="640" height="400" alt=""><img slot="after" src="/demos/media/calibration-done.svg" width="640" height="400" alt="">`;
+
+## States
+
+<Variants
+  as="talos-before-after"
+  corner="state"
+  base={{ ratio: "16/10", "before-label": "Raw", "after-label": "Calibrated", style: "width:13rem" }}
+  html={pair}
+  rows={[{ label: "frame 04:12", attrs: {} }]}
+  cols={[
+    { label: "at rest (50)", attrs: {} },
+    { label: "mostly raw (80)", attrs: { value: "80" } },
+    { label: "mostly calibrated (20)", attrs: { value: "20" } },
+    { label: "disabled", attrs: { disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-before-after"
+  corner="ratio"
+  base={{ style: "width:11rem" }}
+  html={`<img slot="before" src="/demos/gallery/b.svg" width="640" height="400" alt=""><img slot="after" src="/demos/gallery/d.svg" width="640" height="400" alt="">`}
+  rows={[
+    { label: "16/10", attrs: { ratio: "16/10" } },
+    { label: "1", attrs: { ratio: "1" } },
+  ]}
+  cols={[
+    { label: "default captions", attrs: {} },
+    { label: "own captions", attrs: { "before-label": "Monday", "after-label": "Friday" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-before-after>` is for one scene seen twice: a raw frame against its
+calibrated version, a site before and after a change, two renders of one
+design. The two pictures must line up; for pictures that do not, put them
+side by side instead. The before picture fills the left of the divider, the
+after picture the right.
+
+```html
+<form>
+  <talos-before-after name="seam_at" ratio="16/10" before-label="Raw" after-label="Calibrated"
+                      label="Calibration seam, raw against calibrated">
+    <img slot="before" src="/raw-0412.png" alt="">
+    <img slot="after" src="/calibrated-0412.png" alt="">
+  </talos-before-after>
+</form>
+```
+
+Press anywhere on the frame to put the divider there, then drag. The frame's
+ratio is `ratio`, else the before img's `width` and `height`, else 16/9.
+
+### Keyboard
+
+The divider handle is one tab stop, an APG slider.
+
+| Key | Does |
+| --- | --- |
+| Left / Right, Up / Down | one `step` |
+| Page Up / Page Down | ten steps |
+| Home / End | all after / all before |
+
+### Form value
+
+With `name`, the form submits the divider position in percent from the left
+edge (`seam_at=50`). `el.value` is that number; setting it reflects to the
+`value` attribute. `disabled` takes it out of the tab order and out of the
+submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value }`, on a move by the person, not on a write from script.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc/talos-before-after`, or the `wc` barrel.

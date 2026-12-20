@@ -1,0 +1,87 @@
+---
+title: Picture
+workbench: talos-picture
+description: A picture that keeps its shape before it loads, with a hatched placeholder, a fade-in and a named fallback when it fails.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+<Demo label="STATES">
+  <div class="talos-row" style="gap:1.25rem;flex-wrap:wrap;align-items:flex-start">
+    <figure style="margin:0;width:12rem;display:grid;gap:.4rem">
+      <talos-picture ratio="16/10"><img width="640" height="400" alt="Frame 04:20, not yet received" /></talos-picture>
+      <figcaption class="talos-eyebrow">no source: placeholder</figcaption>
+    </figure>
+    <figure style="margin:0;width:12rem;display:grid;gap:.4rem">
+      <talos-picture ratio="16/10"><img src="/demos/media/pass-0414.svg" width="640" height="400" alt="Coast at 04:14 UTC" /></talos-picture>
+      <figcaption class="talos-eyebrow">loaded</figcaption>
+    </figure>
+    <figure style="margin:0;width:12rem;display:grid;gap:.4rem">
+      <talos-picture ratio="16/10"><img src="/demos/media/pass-0418.svg" width="640" height="400" alt="Frame 04:18 lost in downlink" /></talos-picture>
+      <figcaption class="talos-eyebrow">failed: fallback</figcaption>
+    </figure>
+  </div>
+</Demo>
+
+While the image is on its way the frame already has its final size and shows
+the hatch; a picture with no `src` stays that way. A failed image keeps the
+hatch and names the picture by its alt text (else "No image").
+
+## Variants
+
+<Variants
+  as="talos-picture"
+  corner="ratio"
+  base={{ style: "width:9rem" }}
+  html={`<img src="/demos/gallery/c.svg" width="640" height="400" alt="Ground station at dusk">`}
+  rows={[
+    { label: "16/10", attrs: { ratio: "16/10" } },
+    { label: "1", attrs: { ratio: "1" } },
+    { label: "3/4", attrs: { ratio: "3/4" } },
+  ]}
+  cols={[
+    { label: "cover", attrs: {} },
+    { label: "contain", attrs: { fit: "contain" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-picture>` is for any picture whose arrival should not move the page:
+a report image, a card thumbnail, a frame in a feed. It is a frame, not a
+viewer: for a picture the person inspects at full size, pair it with the
+[picture viewer](/docs/media/picture-viewer/); for a set of pictures, use the
+[gallery](/docs/media/gallery/).
+
+```html
+<talos-picture ratio="16/10">
+  <img src="/pass-0412.jpg" width="1280" height="800" alt="Coast at 04:12 UTC under scattered cloud">
+</talos-picture>
+```
+
+The frame's ratio, first that applies: `ratio` (`"16/10"`, `"4:3"`, `"1.5"`),
+the img's `width` and `height` attributes, square. Give one of the two and the
+frame holds its place before a byte of the image arrives. `fit="contain"`
+letterboxes instead of cropping. The fade-in is skipped under reduced motion
+and with `static`.
+
+### Events
+
+`talos:load` once the image has loaded (also when its `src` changes and the
+new one loads) and `talos:error` when it fails. Both bubble and are composed.
+The host carries `data-loaded` or `data-failed`, so CSS can follow the state
+without script. The stage's "Next frame" and "Lost frame" buttons swap the
+image and log both events.
+
+### Keyboard
+
+None: the picture is not interactive. Wrap it in a link or a button when it
+opens something.
+
+### Import
+
+`@j_shelfwood/talos-ui/wc` registers every element;
+`@j_shelfwood/talos-ui/wc/talos-picture` registers this one.

@@ -1,0 +1,52 @@
+---
+/**
+ * Load more scenario: the audit log of a project, three entries a page. The
+ * load-more button is the workbench target; its listener appends the next
+ * page after a short wait, and after the last page sets `complete`.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="atlas-api · audit log" events={["talos:action", "talos:load", "talos:done"]}>
+  <ul id="audit-log" class="talos-list talos-list--divided">
+    <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">ci-bot pushed tag v4.12.0</span><span class="talos-list-row__meta">17 Dec 09:14</span></span></li>
+    <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">joris rotated deploy key</span><span class="talos-list-row__meta">17 Dec 08:52</span></span></li>
+    <li class="talos-list-row talos-list-row--dense"><span class="talos-list-row__body"><span class="talos-list-row__title">mila paused nightly-backup</span><span class="talos-list-row__meta">16 Dec 23:40</span></span></li>
+  </ul>
+  <talos-load-more data-sandbox-target for="audit-log" added-label="{count} older entries loaded">
+    <button type="button" class="talos-button talos-button--secondary talos-button--sm">Load older entries</button>
+  </talos-load-more>
+</Scene>
+
+<script>
+  const PAGES = [
+    ["ci-bot deployed 4f2c1 to staging", "16 Dec 18:03"],
+    ["sam added grafana key", "16 Dec 15:21"],
+    ["ci-bot pushed tag v4.11.3", "16 Dec 11:47"],
+    ["mila changed backup window to 02:00", "15 Dec 17:30"],
+    ["joris invited sam", "15 Dec 10:02"],
+    ["ci-bot pushed tag v4.11.2", "14 Dec 16:15"],
+  ];
+  const more = document.querySelector<HTMLElement>("talos-load-more[data-sandbox-target]");
+  const list = document.getElementById("audit-log");
+  let page = 0;
+  more?.addEventListener("talos:action", (e) => {
+    const { waitUntil } = (e as CustomEvent).detail;
+    waitUntil(
+      new Promise<void>((resolve) =>
+        setTimeout(() => {
+          const start = (page++ % 2) * 3;
+          for (const [title, meta] of PAGES.slice(start, start + 3)) {
+            const li = document.createElement("li");
+            li.className = "talos-list-row talos-list-row--dense";
+            li.innerHTML = `<span class="talos-list-row__body"><span class="talos-list-row__title"></span><span class="talos-list-row__meta"></span></span>`;
+            li.querySelector(".talos-list-row__title")!.textContent = title;
+            li.querySelector(".talos-list-row__meta")!.textContent = meta;
+            list?.append(li);
+          }
+          resolve();
+        }, 700),
+      ),
+    );
+  });
+</script>

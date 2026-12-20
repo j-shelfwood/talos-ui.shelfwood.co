@@ -1,0 +1,54 @@
+---
+/**
+ * The console window a chart scene sits in: a title bar naming what the chart
+ * reads (host, region, period) and a body as wide as the stage allows, so the
+ * chart is seen at the size a dashboard panel gives it.
+ */
+interface Props {
+  title: string;
+  /** Upper bound on the window width (CSS length). */
+  width?: string;
+  chartProps?: Record<string, unknown>;
+}
+const { title, width = "44rem", chartProps } = Astro.props;
+---
+
+<section data-chart-props={JSON.stringify(chartProps)} class="talos-window talos-chamfer chart-window" style={`--_w:${width}`}>
+  <header class="talos-window__bar">
+    <span class="talos-window__title">{title}</span>
+  </header>
+  <div class="talos-window__body chart-window__body">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .chart-window {
+    width: min(100%, calc(var(--_w) * var(--scene-room, 1)));
+  }
+  .chart-window__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    min-width: 0;
+  }
+  @media (max-width: 520px) {
+    .chart-window__body {
+      padding: 1rem;
+    }
+  }
+</style>
+
+<script>
+  // Gallery templates get their own compact feeds when mounted.
+  for (const window of document.querySelectorAll<HTMLElement>("[data-chart-props]")) {
+    const chart = window.querySelector<HTMLElement>("[data-sandbox-target]")!;
+    Object.assign(chart, JSON.parse(window.dataset.chartProps!));
+    // Keep the time axis legible when the stage is narrower than its default viewBox.
+    if (chart.localName === "talos-chart") {
+      const fit = Math.floor(chart.getBoundingClientRect().width / 20) * 20;
+      if (fit >= 120 && fit < 480) chart.setAttribute("width", String(fit));
+    }
+  }
+</script>

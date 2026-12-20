@@ -1,0 +1,32 @@
+---
+/**
+ * Reorder list scenario: the order in which a failover tries the regions.
+ * The list is the workbench target; drag a handle or use the keys, and each
+ * drop that changes the order logs its talos:change.
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+
+const regions = [
+  ["eu-west", "Amsterdam · 12 hosts"],
+  ["eu-north", "Stockholm · 4 hosts"],
+  ["us-east", "Virginia · 9 hosts"],
+  ["ap-south", "Mumbai · 2 hosts"],
+];
+---
+
+<Scene card={Astro.props.card} title="failover · region priority" events={["talos:change"]}>
+  <talos-reorder-list data-sandbox-target name="priority" label="Failover priority">
+    <ol class="talos-list talos-list--divided">
+      {regions.map(([value, meta]) => (
+        <li class="talos-list-row" data-value={value}>
+          <span class="talos-reorder-list__handle" aria-hidden="true">⠿</span>
+          <span class="talos-list-row__body">
+            <span class="talos-list-row__title">{value}</span>
+            <span class="talos-list-row__meta">{meta}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </talos-reorder-list>
+  <p class="scene__text">Focus a row and press Space to pick it up, the arrows to move it, Space to drop; Alt+arrow moves it in one step.</p>
+</Scene>

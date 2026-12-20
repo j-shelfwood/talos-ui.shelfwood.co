@@ -1,0 +1,45 @@
+---
+/**
+ * Delta scenario: a checkout service's order rate for the last five minutes,
+ * the big figure with its change since the previous window beside it and the
+ * spark of the hour under it. The delta is the workbench target.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="checkout · eu · last 5 min" footer={["window 12:40 → 12:45", "vs 12:35 → 12:40"]} stacked>
+  <div class="hud-scene__cell">
+    <span class="talos-eyebrow">orders</span>
+    <div class="delta-scene__hero">
+      <span class="delta-scene__figure">1,284<small>/min</small></span>
+      <talos-delta data-sandbox-target value="1284" from="1210" label="orders"></talos-delta>
+    </div>
+  </div>
+  <talos-spark data="1180 1195 1210 1188 1224 1240 1232 1261 1284" fill="" label="orders per minute, last hour"></talos-spark>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="p95" value="212" unit="ms" />
+    <InstrumentMetric label="conversion" value="3.4" unit="%" />
+  </div>
+</InstrumentWindow>
+
+<style>
+  .delta-scene__hero {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    --talos-delta-size: var(--talos-text-sm);
+  }
+  .delta-scene__figure {
+    font-family: var(--talos-font-mono);
+    font-size: calc(2rem * var(--talos-type-scale, 1));
+    line-height: 1;
+    color: var(--talos-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .delta-scene__figure small {
+    margin-left: 0.2em;
+    font-size: var(--talos-text-xs);
+    color: var(--talos-muted-foreground);
+  }
+</style>

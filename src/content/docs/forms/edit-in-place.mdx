@@ -1,0 +1,85 @@
+---
+title: Edit in place
+workbench: talos-edit-in-place
+description: Text that becomes an input when activated, to rename something where it is shown.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-edit-in-place"
+  corner="state"
+  base={{ label: "Window name" }}
+  rows={[{ label: "name", attrs: {} }]}
+  cols={[
+    { label: "empty", attrs: {} },
+    { label: "filled", attrs: { value: "Kernel patch round" } },
+    { label: "editing", attrs: { value: "Kernel patch round", editing: true } },
+    { label: "disabled", attrs: { value: "Kernel patch round", disabled: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-edit-in-place"
+  corner="placeholder"
+  base={{ label: "Run name" }}
+  rows={[
+    { label: "default", attrs: {} },
+    { label: "custom", attrs: { placeholder: "Name this run", "edit-label": "Rename" } },
+  ]}
+  cols={[
+    { label: "empty", attrs: {} },
+    { label: "long", attrs: { value: "Nightly backup of the eu-west replicas" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-edit-in-place>` is for renaming something where it is shown, without
+a separate form: a run, a dashboard, a maintenance window. At rest it is a
+button showing the value; a click, Enter or Space swaps in a text field with
+the value selected. Enter or blur commits, Esc reverts; either way focus
+returns to the button. Use a plain [input](/docs/forms/input/) when the text
+is one field of a larger form the person fills in order.
+
+```html
+<form>
+  <talos-edit-in-place name="title" label="Window name" value="Kernel patch round" required></talos-edit-in-place>
+</form>
+```
+
+### Keyboard
+
+| Key | Does |
+| --- | --- |
+| Enter / Space (on the text) | opens the field, value selected |
+| Enter (in the field) | commits |
+| Esc | reverts and closes |
+
+`label` names both the field and the button, whose action word is
+`edit-label` (default "Edit"). The `editing` attribute reflects whether the
+field is open: set it to open, remove it to cancel. `el.edit()` opens it from
+script.
+
+### Form value
+
+The form submits the committed text: `title=Kernel patch round`. Text typed
+into the open field counts once it is committed. `placeholder` (default "Untitled") shows when the value is empty;
+`maxlength` caps the text.
+
+### Validation
+
+A commit that leaves the text unchanged fires nothing. With `required`, a
+blank commit reverts to the previous text instead of becoming invalid, so the
+value is never empty once set. `disabled` keeps the text shown but not editable
+and leaves it out of the submit.
+
+### Events
+
+`input` and `change` (native, bubbling) then `talos:change` with
+`detail = { value, previous }`, on a commit that changed the text. Save on
+that event when there is no form around it.

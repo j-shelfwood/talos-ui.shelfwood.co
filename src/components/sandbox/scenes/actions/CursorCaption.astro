@@ -1,0 +1,46 @@
+---
+/**
+ * Cursor caption scenario: a pipeline map where the pointer's caption says
+ * what a press does on each stage ("Open step 3 logs"), and "Drag to pan" on
+ * the empty canvas. The caption element is the workbench target; the line
+ * under the map prints whether it shows (it fires no events).
+ */
+import Scene from "@components/sandbox/frames/Scene.astro";
+---
+
+<Scene card={Astro.props.card} title="pipeline · release 4f2c1" events={["click"]} log=".scene__map">
+  <talos-cursor-caption data-sandbox-target caption="Drag to pan">
+    <div class="scene__map">
+      <button type="button" class="talos-flag" data-caption="Open build logs">build ✓</button>
+      <button type="button" class="talos-flag" data-caption="Open test report (412 passed)">test ✓</button>
+      <button type="button" class="talos-flag" data-caption="Retry the failed upload">upload ✗</button>
+      <a class="talos-flag" href="#deploy" data-caption="Deploy waits on upload">deploy …</a>
+    </div>
+  </talos-cursor-caption>
+  <p class="scene__text scene__mono">caption: <span data-caption-state>hidden</span></p>
+</Scene>
+
+<script>
+  const cc = document.querySelector<HTMLElement>("talos-cursor-caption[data-sandbox-target]");
+  const out = document.querySelector<HTMLElement>("[data-caption-state]");
+  if (cc && out) {
+    new MutationObserver(() => (out.textContent = cc.hasAttribute("data-showing") ? "showing" : "hidden")).observe(cc, {
+      attributes: true,
+      attributeFilter: ["data-showing"],
+    });
+  }
+</script>
+
+<style>
+  .scene__map {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 8rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--talos-edge-subtle);
+    cursor: grab;
+  }
+  .scene__map > * { cursor: pointer; }
+</style>

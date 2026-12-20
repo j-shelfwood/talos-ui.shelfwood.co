@@ -1,0 +1,60 @@
+---
+/**
+ * Toast scenario: the notification corner of an ops console. The pinned toast
+ * is the workbench target; "Send toast" queues a real one with `toast()` from
+ * the package, in the target's tone and title, into the same region, and the
+ * event log under the stage prints its talos:open and talos:close.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+---
+
+<div class="toast-scene">
+  <ChartWindow title="notifications · ops console" width="26rem">
+    <div class="talos-toast-region toast-scene__region">
+      <div class="talos-toast talos-toast--critical" role="alert" data-sandbox-target>
+        <span class="talos-toast__icon" aria-hidden="true">■</span>
+        <div class="talos-toast__title">Push rejected</div>
+        <div class="talos-toast__body">api-gateway: remote refused a non-fast-forward to main.</div>
+        <button type="button" class="talos-toast__close" aria-label="Dismiss">×</button>
+      </div>
+    </div>
+    <div class="toast-scene__actions">
+      <button type="button" class="talos-button talos-button--secondary talos-button--sm" data-toast-send>Send toast</button>
+    </div>
+  </ChartWindow>
+  {!Astro.props.card && <EventLog target=".talos-toast" events={["talos:open", "talos:close"]} />}
+</div>
+
+<script>
+  import { toast, type ToastTone } from "@j_shelfwood/talos-ui/toast";
+
+  const target = document.querySelector<HTMLElement>(".talos-toast[data-sandbox-target]")!;
+  const tones: ToastTone[] = ["nominal", "success", "warning", "critical", "danger", "info"];
+  document.querySelector("[data-toast-send]")!.addEventListener("click", () => {
+    const tone = tones.find((t) => target.classList.contains(`talos-toast--${t}`));
+    toast({
+      title: target.querySelector(".talos-toast__title")?.textContent ?? "",
+      body: target.querySelector(".talos-toast__body")?.textContent ?? "",
+      tone,
+      duration: 4000,
+    });
+  });
+</script>
+
+<style>
+  .toast-scene {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 26rem);
+  }
+  .toast-scene__region {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+  }
+  .toast-scene__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>

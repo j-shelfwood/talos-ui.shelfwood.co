@@ -1,0 +1,94 @@
+---
+title: Context menu
+workbench: talos-context-menu
+description: Actions for what was pressed, at the pointer on a right-click or long press, at the target from Shift+F10.
+---
+
+import Demo from "@components/docs/demos/Demo.astro";
+
+## States
+
+<Demo>
+  <talos-context-menu>
+    <article class="glass-panel" tabindex="0" aria-label="Run 4126" style="padding: 1rem 1.25rem; min-width: 16rem">run 4126 · ok · right-click: one item disabled</article>
+    <div class="talos-menu">
+      <button type="button" class="talos-menu__item" data-value="rerun">Re-run</button>
+      <button type="button" class="talos-menu__item" data-value="logs">Open logs</button>
+      <button type="button" class="talos-menu__item" data-value="archive" disabled>Archive (no permission)</button>
+    </div>
+  </talos-context-menu>
+</Demo>
+
+Closed, the target looks like itself. Open (`open` reflects while it shows),
+the menu sits at the pointer, or at the target's corner when opened from the
+keyboard or by setting `open`. A disabled item is skipped by the keys and inert
+to clicks.
+
+## Variants
+
+The menu is `<talos-menu-button>`'s, so its item kinds work here: plain items,
+labels, separators, shortcuts, checkbox items (`data-type="checkbox"`) and
+radio items (`data-type="radio"` with a `data-group`).
+
+<Demo>
+  <talos-context-menu>
+    <div class="glass-panel" tabindex="0" aria-label="Log view" style="padding: 1rem 1.25rem; min-width: 16rem">log view · right-click for options</div>
+    <div class="talos-menu">
+      <div class="talos-menu__label">View</div>
+      <button type="button" class="talos-menu__item" data-type="checkbox" aria-checked="true" data-value="wrap">Wrap lines</button>
+      <button type="button" class="talos-menu__item" data-type="checkbox" aria-checked="false" data-value="timestamps">Timestamps</button>
+      <hr class="talos-menu__sep" />
+      <button type="button" class="talos-menu__item" data-type="radio" data-group="level" aria-checked="true" data-value="all">All levels</button>
+      <button type="button" class="talos-menu__item" data-type="radio" data-group="level" aria-checked="false" data-value="errors">Errors only</button>
+    </div>
+  </talos-context-menu>
+</Demo>
+
+## How to use it
+
+Use `<talos-context-menu>` for the actions of one thing on a dense screen: a
+run card, a table row, a node in a graph. The same actions must also be
+reachable another way (a row's own buttons, a menu button), because a
+right-click is not discoverable.
+
+```html
+<talos-context-menu>
+  <article class="glass-panel" tabindex="0" aria-label="Run 4127">…</article>
+  <div class="talos-menu">
+    <button class="talos-menu__item" data-value="rerun">Re-run</button>
+    <button class="talos-menu__item" data-value="copy-id">Copy run ID</button>
+  </div>
+</talos-context-menu>
+```
+
+Target: the child with `slot="target"`, else the first child that is not the
+menu. Make it focusable (`tabindex="0"`) so the keyboard can reach the menu;
+the element gives it `aria-haspopup="menu"` and labels the menu with it. A
+right-click (or a long press, where the platform maps it to `contextmenu`)
+opens the menu at the pointer. A right-click with Shift held keeps the
+browser's own menu.
+
+### Keyboard
+
+Shift+F10 or the ContextMenu key on the focused target opens the menu at the
+target's corner. In the menu: ArrowDown and ArrowUp move, Home and End go to the
+ends, typing jumps to a matching item, Enter and Space activate, Esc closes.
+Closing by Esc or an activation returns focus to what had it before.
+
+### Events
+
+| Event | Detail | When |
+| --- | --- | --- |
+| `talos:select` | `{ value, item, checked? }` | an item is activated |
+| `talos:open` | `{ trigger }` | the menu shows |
+| `talos:close` | `{ trigger }` | the menu hides |
+
+All bubble and are composed. `el.openAt(x?, y?)` opens it at a viewport point
+from code (default: the target's corner).
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-context-menu"; // this element
+import "@j_shelfwood/talos-ui/wc";                    // or every element
+```

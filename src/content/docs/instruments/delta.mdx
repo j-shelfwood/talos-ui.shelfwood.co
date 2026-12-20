@@ -1,0 +1,59 @@
+---
+title: Delta
+workbench: talos-delta
+description: The change in a value — arrow for direction, figure for magnitude, colour for good vs bad — computed each tick against the previous reading.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+
+## States
+
+<StatesGallery only="talos-delta" />
+
+## Variants
+
+<Variants
+  as="talos-delta"
+  corner="good"
+  base={{ from: "100" }}
+  rows={[
+    { label: "up is good", attrs: {} },
+    { label: "down is good", attrs: { good: "down" } },
+    { label: "dead zone 5", attrs: { eps: "5" } },
+  ]}
+  cols={[
+    { label: "up 12", attrs: { value: "112" } },
+    { label: "up 3", attrs: { value: "103" } },
+    { label: "flat", attrs: { value: "100" } },
+    { label: "down 12", attrs: { value: "88" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-delta>` reports the *change* in a value, not the level: the sign of
+`value − previous` picks the arrow (`▲` up, `▼` down, `▬` flat), `|Δ|` is the
+figure, and colour is the verdict. Up is good by default; `good="down"` flips
+that for latency, error rate, cost or queue depth, so a falling figure reads
+green without inverting the data. Pair it beside a level readout: the number is
+*where*, the delta is *which way and how much*.
+
+`eps` is a dead zone: a change with `|Δ| ≤ eps` reads flat in the tertiary
+colour, so a jittery signal does not flicker direction on noise (default `0`).
+`precision` sets the decimals on the figure only (default `0`).
+
+### Data wiring
+
+The previous reading is either `from` or the element's own last `value`. Set
+`from` when the server already knows the baseline (this window against the
+last); otherwise just keep setting `value` (or call `el.update(n)`) and each
+change is compared with the one before. A fresh element with one `value` and
+no `from` has no prior, so it rests at `▬ 0` until the next reading.
+
+```js
+delta.update(stats.ordersPerMinute); // ▲ or ▼ against the previous call
+```
+
+`::part(arrow)` and `::part(mag)` style the glyph and the figure;
+`--talos-delta-size` sets the font size.

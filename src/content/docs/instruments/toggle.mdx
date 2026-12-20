@@ -1,0 +1,67 @@
+---
+title: Toggle
+workbench: talos-toggle
+description: Segmented control where the lit segment IS the current value — a live mutually-exclusive setting that both shows and drives state.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="talos-toggle"
+  corner="options"
+  base={{ options: "day,week,month", label: "range" }}
+  rows={[{ label: "day · week · month", attrs: {} }]}
+  cols={[
+    { label: "no value", attrs: {} },
+    { label: "value week", attrs: { value: "week" } },
+    { label: "disabled", attrs: { value: "week", disabled: true } },
+    { label: "multiple", attrs: { value: "day,month", multiple: true } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-toggle"
+  corner="options"
+  base={{ label: "range" }}
+  rows={[
+    { label: "two", attrs: { options: "on,off", value: "on" } },
+    { label: "words", attrs: { options: "1h,24h,7d,30d", value: "24h" } },
+    { label: "value:Label", attrs: { options: "1h:1 Hour,1d:1 Day,1w:1 Week", value: "1d" } },
+  ]}
+  cols={[{ label: "segments", attrs: {} }]}
+/>
+
+## How to use it
+
+`<talos-toggle>` is a segmented control where the *selection is the state*: a
+row of options whose lit segment is the current value of a live setting (a
+time range, a mode, a channel), not a decorative tab. The lit segment is fully
+legible in a static frame (filled background, foreground text), so nothing
+rides on motion.
+
+`options` is a comma-separated list; each token is the value and the label, or
+`value:Label` when the shown text differs from the terse value your code reads.
+With no `value`, the first option is lit. `multiple` turns it into a toggle
+group where any number of options are on, and `value` becomes a comma-separated
+list. `disabled` dims the segments and blocks selection.
+
+### Keyboard
+
+The group takes one tab stop; arrow keys move between segments and Space or
+Enter selects, as a native radio group would. `label` is the group's accessible
+name.
+
+### Data wiring
+
+```js
+toggle.addEventListener("talos:change", (e) => chart.setRange(e.detail.value));
+toggle.value = "7d"; // moves the lit segment, reflects to the attribute
+```
+
+A user selection fires a bubbling `talos:change` with `detail = { value }`;
+setting `value` (attribute or property) moves the selection without an event.
+`name` makes it a form field, read once on connect.

@@ -1,0 +1,64 @@
+---
+title: Breadcrumbs
+workbench: talos-breadcrumbs
+description: HUD-tracked path trail whose separators are drawn by the CSS, not the markup.
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+<Variants
+  as="nav"
+  corner="crumb"
+  base={{ class: "talos-breadcrumbs", "aria-label": "Breadcrumb" }}
+  rows={[{ label: "link · current", attrs: {} }]}
+  cols={[{ label: "", attrs: {} }]}
+  html='<a class="talos-breadcrumb" href="#how-to-use-it">Fleet</a><span class="talos-breadcrumb" aria-current="page">edge-03</span>'
+/>
+
+## Variants
+
+<Variants
+  as="nav"
+  corner="depth"
+  base={{ class: "talos-breadcrumbs", "aria-label": "Breadcrumb" }}
+  rows={[
+    { label: "two", html: '<a class="talos-breadcrumb" href="#how-to-use-it">Runs</a><span class="talos-breadcrumb" aria-current="page">#1840</span>' },
+    { label: "four", html: '<a class="talos-breadcrumb" href="#how-to-use-it">Fleet</a><a class="talos-breadcrumb" href="#how-to-use-it">eu-west-3</a><a class="talos-breadcrumb" href="#how-to-use-it">Edge</a><span class="talos-breadcrumb" aria-current="page">edge-03</span>' },
+  ]}
+  cols={[{ label: "", attrs: {} }]}
+/>
+
+## How to use it
+
+`.talos-breadcrumbs` shows where a page sits in the hierarchy above it and
+links back up: fleet, region, group, host. Use it on detail pages deeper than
+one level; a top-level page needs none.
+
+```html
+<nav class="talos-breadcrumbs" aria-label="Breadcrumb">
+  <a class="talos-breadcrumb" href="/fleet">Fleet</a>
+  <a class="talos-breadcrumb" href="/fleet/eu-west-3">eu-west-3</a>
+  <span class="talos-breadcrumb" aria-current="page">edge-03</span>
+</nav>
+```
+
+The `›` separator is drawn by the CSS before every crumb that follows another
+(`.talos-breadcrumb + .talos-breadcrumb::before`), with empty alternative text
+so screen readers skip it: you write only the crumbs. Links sit in the
+secondary text colour and brighten on hover; keyboard focus draws the shared
+ring.
+
+Mark the last crumb `aria-current="page"`: it reads in the primary colour and
+ignores the pointer, because it is the page the reader is on. Render it as a
+`<span>`, not a link to itself. The trail wraps on a narrow screen.
+
+## Classes
+
+| Class / attribute | Effect |
+| --- | --- |
+| `.talos-breadcrumbs` | flex `<nav>` row that wraps; uppercase display type, tight HUD track |
+| `.talos-breadcrumb` | one crumb — link (secondary, brightens on hover) or `<span>` |
+| `.talos-breadcrumb + .talos-breadcrumb::before` | the `›` separator, silent to screen readers |
+| `aria-current="page"` | the current crumb — primary colour, pointer off |

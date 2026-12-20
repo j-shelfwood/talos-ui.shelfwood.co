@@ -1,0 +1,83 @@
+---
+title: Share
+workbench: talos-share
+description: Parts of one whole as a donut, a pie, a split bar or a waffle, each part told apart by pattern and named in the key with its value and share.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+import { errorBudgetByCause } from "@lib/sandbox/data/fleet";
+
+export const causes = { items: errorBudgetByCause };
+
+## States
+
+<StatesGallery only="talos-share" />
+
+## Variants
+
+<Variants
+  as="talos-share"
+  corner="data"
+  base={{ unit: "min", static: true, style: "width:180px" }}
+  rows={[
+    { label: "parts", props: causes },
+    { label: "one share", attrs: { value: "72", max: "100", warn: "60", crit: "85", unit: "%" } },
+  ]}
+  cols={[
+    { label: "donut", attrs: { shape: "donut" } },
+    { label: "pie", attrs: { shape: "pie" } },
+    { label: "bar", attrs: { shape: "bar" } },
+    { label: "waffle", attrs: { shape: "waffle" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-share>` shows parts of one whole. The same data draws as a donut, a
+pie, a single split bar or a 10 × 10 waffle (one tile per percent), chosen by
+`shape`. Each part gets a series fill that differs in pattern as well as tone,
+and the key names every part with its value and share, so the parts read apart
+without colour.
+
+Pick it for "what is this whole made of?" with a handful of parts: downtime by
+cause, traffic by region, spend by team. Past six or seven parts, or when the
+parts nest, use a [treemap](/docs/charts/treemap/) or a
+[sunburst](/docs/charts/sunburst/); when the parts are amounts to compare
+rather than shares of a whole, use [bars](/docs/charts/bars/). Of the shapes,
+the split bar fits a table row, the waffle reads small shares best, and the
+donut leaves its centre for the total.
+
+### Data: parts
+
+`.items` takes `[{ label, value }]`, at most 256. The readout is the total. A
+part with no value is listed as `—` and takes no share; a negative part takes
+none either.
+
+```html
+<talos-share shape="donut" unit="min" label="downtime by cause"></talos-share>
+<script type="module">
+  document.querySelector("talos-share").items = [
+    { label: "deploys", value: 38 },
+    { label: "dependencies", value: 24 },
+    { label: "infrastructure", value: 21 },
+    { label: "unknown", value: null }, // listed as —
+  ];
+</script>
+```
+
+### Data: one share
+
+Without items, `value` of `max` (default 100) is one share, set by attributes
+alone. The filled part takes the band colour from `warn` and `crit` (`invert`
+for low is bad), the readout is the value, and the element emits `talos:band`
+and leads the readout with ▲ or ■ on a warning or critical band.
+
+```html
+<talos-share shape="bar" value="72" max="100" warn="60" crit="85" unit="%" label="error budget spent"></talos-share>
+```
+
+### Reading it without a pointer
+
+The element is one image whose label names each part with its value and share.
+Parts change size with a tween over `duration`; `static` makes them jump.

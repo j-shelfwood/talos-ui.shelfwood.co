@@ -1,0 +1,31 @@
+---
+/**
+ * Log scenario: the deploy log of a canary release, oldest first, in a feed
+ * box. The log is the workbench target; the canary-gate warning (fourth row)
+ * is the row the level controls write.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+
+const rows = [
+  ["", "", "12:04:01", "rollout 4f2c1 started on 12 hosts, 4 at a time"],
+  ["info", "Info", "12:04:10", "edge-01..04 drained and updated"],
+  ["nominal", "OK", "12:04:12", "health checks green on edge-01..04"],
+  ["warning", "Warn", "12:04:18", "canary 5%: p95 182 ms over the 150 ms gate, holding"],
+  ["critical", "Error", "12:04:21", "edge-07 unreachable, retry in 30 s"],
+  ["", "", "12:04:24", "rollout paused by canary gate"],
+] as const;
+---
+
+<ChartWindow title="deploy · api-gateway · 4f2c1" width="40rem">
+  <div class="talos-log talos-log--feed" role="log" aria-label="Deploy log" data-sandbox-target>
+    <div class="talos-log__stream">
+      {rows.map(([tone, level, ts, msg]) => (
+        <div class={tone ? `talos-log__row talos-log__row--${tone}` : "talos-log__row"}>
+          {level && <span class="talos-log__level">{level}</span>}
+          <span class="talos-log__ts">{ts}</span>
+          <span class="talos-log__msg">{msg}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</ChartWindow>

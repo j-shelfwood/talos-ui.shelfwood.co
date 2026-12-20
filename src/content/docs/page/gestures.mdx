@@ -1,0 +1,50 @@
+---
+title: Gestures
+description: "@j_shelfwood/talos-ui/gestures: swipe, pinch and long-press on any element, from Pointer Events only."
+---
+
+import GesturesHelperDemo from "@components/docs/demos/GesturesHelperDemo.astro";
+
+## Try it
+
+<GesturesHelperDemo />
+
+## How to use it
+
+`gestures(el)` recognises three gestures on one element from Pointer Events
+alone, so mouse, pen and touch behave the same (no touch events). Each
+recognised gesture is a bubbling, composed CustomEvent on the element:
+
+| Event | Detail |
+| --- | --- |
+| `talos:swipe` | `{ direction, dx, dy, velocity }`: `left`, `right`, `up` or `down`; px and px/ms |
+| `talos:pinch` | `{ scale, phase, x, y }`: two pointers; scale against the start spread, `start`, `move` or `end`, x and y the midpoint |
+| `talos:longpress` | `{ x, y }`: held still for `longPressMs` |
+
+```js
+import { gestures } from "@j_shelfwood/talos-ui/gestures";
+
+const dispose = gestures(carousel, { touchAction: "pan-y" });
+carousel.addEventListener("talos:swipe", (e) => e.detail.direction === "left" && next());
+```
+
+### Options
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `swipeDistance` | 40 | minimum travel for a swipe, px |
+| `swipeMs` | 600 | maximum duration of a swipe, ms |
+| `longPressMs` | 500 | hold time of a long-press, ms |
+| `slop` | 10 | movement that cancels a long-press, px |
+| `touchAction` | `"none"` | the `touch-action` written on the element |
+
+The element's `touch-action` is set so the browser does not claim the touch
+for scrolling or zoom; pass `"pan-y"` to keep vertical page scroll on a
+horizontal swiper. A long-press suppresses the swipe and the click that would
+follow it. `dispose()` stops recognising and restores `touch-action`; on the
+server `gestures()` does nothing.
+
+### Keyboard
+
+Gestures are a shortcut, never the only way: give every swipe and long-press
+a button or key that does the same.

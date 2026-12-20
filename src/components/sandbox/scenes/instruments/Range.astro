@@ -1,0 +1,18 @@
+---
+/**
+ * Range scenario: the coolant outlet of one rack's cooling loop against its
+ * safe window and setpoint, with the pump and the inlet beside it. The range
+ * is the workbench target; the live feed moves its reading.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="rack g-07 · cooling loop b" footer={["window 40 → 60 °C", "per vendor spec"]} stacked>
+  <talos-range data-sandbox-target value="52" low="40" high="60" setpoint="50" crit="15" label="coolant out" unit="°C" width="340"></talos-range>
+  <div class="hud-scene__row">
+    <InstrumentMetric label="coolant in" value="31" unit="°C" />
+    <InstrumentMetric label="pump b1" value="2,840" unit="rpm" />
+    <div class="hud-scene__cell"><span class="talos-eyebrow">loop</span><span class="talos-badge talos-badge--dot talos-badge--nominal">in window</span></div>
+  </div>
+</InstrumentWindow>

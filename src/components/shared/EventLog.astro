@@ -1,0 +1,46 @@
+---
+// An on-page log of the events a demo's elements fire. It listens on the
+// document (talos events bubble and are composed) and keeps the ones whose
+// target matches `target`, printing the event name and its detail (`event-log.ts`).
+interface Props {
+  /** CSS selector for the elements whose events are logged. */
+  target: string;
+  /** Event names to log. */
+  events: string[];
+}
+const { target, events } = Astro.props;
+---
+
+<ol
+  class="event-log"
+  data-event-log
+  data-target={target}
+  data-events={events.join(",")}
+  aria-live="polite"
+  aria-label="Event log"
+>
+  <li class="event-log__empty">Events appear here.</li>
+</ol>
+
+<script>
+  import "@lib/shared/event-log";
+</script>
+
+<style>
+  .event-log {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    min-height: 6rem;
+    list-style: none;
+    font-family: var(--talos-font-mono, ui-monospace, monospace);
+    font-size: var(--talos-text-xs);
+    line-height: 1.6;
+    color: var(--talos-text-secondary, rgba(231, 233, 236, 0.7));
+    border: 1px solid var(--talos-hud-edge, rgba(255, 255, 255, 0.14));
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .event-log__empty { color: var(--talos-muted-foreground); }
+</style>

@@ -1,0 +1,36 @@
+---
+/**
+ * LED scenario: one edge node of a CDN region, its status light beside its
+ * name in the header row, with the readouts the light summarises under it.
+ * The light is the workbench target; the live feed re-rolls its state and
+ * walks the readouts.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="cdn · eu-west · edge-ams-1" footer={["anycast · 4 nodes in region", "health check 10 s"]} stacked>
+  <div class="led-scene__head">
+    <talos-led data-sandbox-target state="ok" live="" size="14" label="edge-ams-1"></talos-led>
+    <span class="led-scene__name">edge-ams-1</span>
+    <span class="talos-badge talos-badge--nominal">serving</span>
+  </div>
+  <div class="hud-scene__row">
+    <talos-readout value="38" warn="75" crit="90" label="cpu" unit="%"></talos-readout>
+    <InstrumentMetric label="hit ratio" value="96.4" unit="%" />
+    <InstrumentMetric label="egress" value="8.1" unit="Gb/s" />
+  </div>
+</InstrumentWindow>
+
+<style>
+  .led-scene__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .led-scene__name {
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-lg);
+    color: var(--talos-foreground);
+  }
+</style>

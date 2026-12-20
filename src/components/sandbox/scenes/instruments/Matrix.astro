@@ -1,0 +1,19 @@
+---
+/**
+ * Matrix scenario: every satellite of one orbital shell, 24 planes by 8
+ * slots, each cell its health band, with the day/night terminator crossing the
+ * shell. The matrix is the workbench target; the live feed walks every cell
+ * and advances the terminator.
+ */
+import InstrumentWindow from "@components/sandbox/frames/InstrumentWindow.astro";
+import InstrumentMetric from "@components/sandbox/frames/InstrumentMetric.astro";
+---
+
+<InstrumentWindow title="shell 1 · 24 planes × 8 slots" footer={["columns: planes p00 → p23", "rows: slots s0 → s7"]} wide stacked>
+  <talos-matrix data-sandbox-target cols="24" rows="8" warn="70" crit="90" terminator="0.2" gap="2" label="shell 1 health" style="width:100%"></talos-matrix>
+  <div class="hud-scene__row">
+    <talos-status channels="ok,ok,ok,warn,ok,ok,ok,ok" label="shell 1"></talos-status>
+    <InstrumentMetric label="satellites" value="192" />
+    <InstrumentMetric label="in eclipse" value="35" unit="%" />
+  </div>
+</InstrumentWindow>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  label: string;
+  value: string;
+  unit?: string;
+}
+const { label, value, unit } = Astro.props;
+---
+
+<div class="hud-scene__cell">
+  <span class="talos-eyebrow">{label}</span>
+  <span class="hud-scene__figure">{value}{unit && <small>{unit}</small>}</span>
+</div>

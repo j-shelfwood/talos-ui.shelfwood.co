@@ -1,0 +1,90 @@
+---
+title: Delete with undo
+workbench: talos-delete
+description: "A delete that waits: the press opens an undo window, and only when it runs out does the delete happen."
+---
+
+import Variants from "@components/docs/Variants.astro";
+
+## States
+
+The undo window and the deleted state come from a press; the matrix shows the
+button at rest and its window at three lengths. Press one to see the countdown.
+
+<Variants
+  as="talos-delete"
+  corner="window"
+  html='<button type="button" class="talos-button talos-button--ghost talos-button--sm"><span class="talos-button__label">Delete run</span></button>'
+  rows={[{ label: "ghost", attrs: {} }]}
+  cols={[
+    { label: "3 s", attrs: { window: "3000" } },
+    { label: "5 s (default)", attrs: {} },
+    { label: "10 s", attrs: { window: "10000" } },
+  ]}
+/>
+
+## Variants
+
+<Variants
+  as="talos-delete"
+  corner="label"
+  html='<button type="button" class="talos-button talos-button--secondary talos-button--sm"><span class="talos-button__label">Remove key</span></button>'
+  rows={[{ label: "secondary", attrs: {} }]}
+  cols={[
+    { label: "default", attrs: {} },
+    { label: "own labels", attrs: { "undo-label": "Restore ({seconds})", "done-label": "Removed" } },
+  ]}
+/>
+
+## How to use it
+
+Use `<talos-delete>` for a delete that can wait a few seconds: a run, a row, a
+draft. It replaces the confirm dialog: the press is the decision, and the
+window is the way back. For an action that cannot be undone and must not
+happen by accident, use [hold to confirm](/docs/actions/hold/) instead.
+
+```html
+<talos-delete window="5000">
+  <button class="talos-button talos-button--ghost talos-button--sm">Delete run</button>
+</talos-delete>
+```
+
+```js
+del.addEventListener("talos:delete", () => row.classList.add("is-deleting"));
+del.addEventListener("talos:undo", () => row.classList.remove("is-deleting"));
+del.addEventListener("talos:commit", () => $wire.deleteRun(id)); // the real delete
+```
+
+A press opens the window: the button reads "Undo 5s" (`undo-label`, with
+`{seconds}` counting down) and fills as time runs out. A second press inside
+the window undoes. When the window ends the element fires `talos:commit`,
+shows `done-label` and ignores further presses. Removing the element while the
+window runs cancels it without a commit: nothing was deleted.
+
+The countdown holds while the pointer is back over the button or keyboard focus
+is on it, so nobody loses the undo while reaching for it (WCAG 2.2.1).
+
+### Keyboard and announcements
+
+A native button: Enter and Space press it, and the same keys undo inside the
+window. The window opening (`pending-label`), the undo (`restored-label`) and
+the commit (`done-label`) are announced through a polite live region.
+
+### Events
+
+| Event | When |
+| --- | --- |
+| `talos:delete` | the press opens the window; cancelable (cancel to refuse the press) |
+| `talos:undo` | a press inside the window |
+| `talos:commit` | the window ran out: delete for real now |
+
+All bubble, are composed and carry `detail: {}`. The element also has
+`el.undo()`, `el.commit()` and a read-only `el.state` (`idle`, `pending`,
+`done`).
+
+### Import
+
+```js
+import "@j_shelfwood/talos-ui/wc/talos-delete"; // this element
+import "@j_shelfwood/talos-ui/wc";              // or every element
+```

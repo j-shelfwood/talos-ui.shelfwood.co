@@ -1,0 +1,55 @@
+---
+/**
+ * Menu-button scenario: the actions of one CI run in a runs list. The run's
+ * menu button is the workbench target; the event log under the stage prints
+ * its talos:open, talos:select and talos:close.
+ */
+import ChartWindow from "@components/sandbox/frames/ChartWindow.astro";
+import EventLog from "@components/shared/EventLog.astro";
+---
+
+<div class="menu-button-scene">
+  <ChartWindow title="ci · api-gateway · runs" width="30rem">
+    <div class="menu-button-scene__row">
+      <span class="menu-button-scene__run">#1840 · fix/retry-backoff</span>
+      <span class="talos-badge talos-badge--sm talos-badge--critical">failed</span>
+      <talos-menu-button data-sandbox-target>
+        <button slot="trigger" type="button" class="talos-button talos-button--secondary talos-button--xs">Run 1840 ▾</button>
+        <div class="talos-menu">
+          <button type="button" class="talos-menu__item" data-value="rerun">Rerun <span class="talos-menu__shortcut">R</span></button>
+          <button type="button" class="talos-menu__item" data-value="rerun-failed">Rerun failed jobs</button>
+          <a class="talos-menu__item" href="#events">Open logs</a>
+          <button type="button" class="talos-menu__item" data-value="pin" aria-disabled="true">Pin (no permission)</button>
+          <hr class="talos-menu__sep" />
+          <div class="talos-menu__label">Notify</div>
+          <button type="button" class="talos-menu__item" data-type="checkbox" data-value="notify-me" aria-checked="true">Me on finish</button>
+          <hr class="talos-menu__sep" />
+          <button type="button" class="talos-menu__item talos-menu__item--danger" data-value="delete">Delete run</button>
+        </div>
+      </talos-menu-button>
+    </div>
+  </ChartWindow>
+  {!Astro.props.card && <EventLog target="talos-menu-button" events={["talos:open", "talos:select", "talos:close"]} />}
+</div>
+
+<style>
+  .menu-button-scene {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 30rem);
+  }
+  .menu-button-scene__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .menu-button-scene__run {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--talos-font-mono);
+    font-size: var(--talos-text-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

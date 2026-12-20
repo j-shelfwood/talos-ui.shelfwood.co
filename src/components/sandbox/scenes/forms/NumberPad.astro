@@ -1,0 +1,22 @@
+---
+/**
+ * Number pad scenario: the count of affected hosts on an incident report
+ * filed from a phone, under the incident's severity. The number pad is the
+ * workbench target.
+ */
+import FormScene from "@components/sandbox/frames/FormScene.astro";
+---
+
+<FormScene card={Astro.props.card} title="incident · INC-2041 · field report" submit="File report">
+  <div class="talos-field">
+    <label class="talos-label" for="np-severity">Severity</label>
+    <select class="talos-select" id="np-severity" name="severity">
+      <option value="sev2">SEV2 · degraded</option>
+      <option value="sev1">SEV1 · outage</option>
+    </select>
+  </div>
+  <div class="talos-field">
+    <span class="talos-label talos-label--required">Affected hosts</span>
+    <talos-number-pad data-sandbox-target name="affected_hosts" label="Affected hosts" max="999" value="12" required></talos-number-pad>
+  </div>
+</FormScene>

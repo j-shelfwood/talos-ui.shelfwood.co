@@ -1,0 +1,88 @@
+---
+title: Swarm
+workbench: talos-swarm
+description: Every item as one dot along a value axis (a beeswarm), piled by density, shaped by group, with the median marked.
+---
+
+import Variants from "@components/docs/Variants.astro";
+import StatesGallery from "@components/docs/StatesGallery.astro";
+import { checkoutRequests } from "@lib/sandbox/data/fleet";
+
+export const one = { items: checkoutRequests.filter((r) => r.group === "eu-west").map(({ group, ...r }) => r) };
+export const grouped = { items: checkoutRequests };
+
+## States
+
+<StatesGallery only="talos-swarm" />
+
+## Variants
+
+<Variants
+  as="talos-swarm"
+  corner="groups"
+  base={{ unit: "ms", width: "260", height: "80", style: "width:260px" }}
+  rows={[
+    { label: "one region", props: one },
+    { label: "three regions", props: grouped },
+  ]}
+  cols={[
+    { label: "radius 2.5", attrs: { radius: "2.5" } },
+    { label: "radius 3.5", attrs: {} },
+    { label: "radius 5", attrs: { radius: "5" } },
+  ]}
+/>
+
+## How to use it
+
+`<talos-swarm>` draws every item as one dot along a value axis. Where
+`<talos-histogram>` counts items into bins, the swarm keeps each one: a dense
+stretch piles dots up and down from the centre line, a lone outlier sits by
+itself, and every dot can be read. A rule marks the median, labelled with its
+value.
+
+Pick it for up to a few hundred items where each one may matter: request
+latencies of the last minute, build times of today's runs. For thousands of
+items use `<talos-histogram>`; to compare the spread of several groups side by
+side use a [ridge](/docs/charts/ridge/); for two measures per item use a
+[scatter](/docs/charts/scatter/).
+
+### Data
+
+`.items` takes `[{ value, label?, group? }]`, at most 2000. An item's `group`
+picks its mark shape (circle, square, triangle and so on), named in the legend,
+so groups read without colour. For plain values the `data` attribute takes a
+comma or space separated list. An item without a finite value has no place on
+the axis: it is left out and counted in the summary, never drawn at 0.
+
+```html
+<talos-swarm unit="ms" label="checkout latency"></talos-swarm>
+<script type="module">
+  document.querySelector("talos-swarm").items = [
+    { value: 182, label: "req 1", group: "eu-west" },
+    { value: 241, label: "req 2", group: "us-east" },
+    { value: 612, label: "req 3", group: "ap-south" }, // the outlier sits alone
+  ];
+</script>
+```
+
+```html
+<talos-swarm unit="ms" data="182 190 175 204 612 188"></talos-swarm>
+```
+
+### Layout
+
+Dots keep their exact x; each takes the free spot nearest the centre line, so
+the pile's height is the local density. The view grows taller than `height`
+when the pile needs it, so dots never overlap. `radius` sets the dot size
+(default 3.5 px); `min`/`max` the axis domain.
+
+### Keyboard
+
+Hover picks the nearest dot. Focus the plot and use the arrow keys (one dot, in
+value order), PageUp/PageDown (ten) and Home/End; the option names the dot. The
+legend's entries are buttons that switch a group off and on.
+
+### Events
+
+`talos:hover` `{ index, value, label, group }` when the reading moves, and
+`talos:select` `{ id, visible }` on a legend toggle.
