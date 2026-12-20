@@ -11,7 +11,7 @@
  * masonry keeps natural card heights. A category
  * tab shows exactly its count, search narrows the cards, Reset mounts a
  * changed scene afresh, and Pause sets the package's motion switch. Scrolled
- * at 1280 and 1920 px, no card shows between the collapsed nav and the stuck
+ * on tablets and desktop, no card shows above the stuck
  * bar; the spacecraft card's readouts hold one precision and sit mid-decode
  * under a quarter of the time.
  * Screenshots at 375, 768 and 1440 px go to SHOTS when set.
@@ -179,8 +179,8 @@ assert.equal(await page.locator("[data-gallery-pause]").getAttribute("aria-press
 await page.locator("[data-gallery-pause]").click();
 assert.notEqual(await motion(), "off", "Play turns it back on");
 
-// --- the stuck bar covers the strip the collapsed nav leaves above it ------------
-for (const width of [1280, 1920]) {
+// --- the stuck bar clears the mobile header and desktop rail ------------
+for (const width of [768, 1280, 1920]) {
   const p = await open(width);
   const title = () => p.evaluate(() => {
     const t = document.querySelector(".gallery__title")!.getBoundingClientRect();
@@ -190,14 +190,18 @@ for (const width of [1280, 1920]) {
   await p.evaluate(() => window.scrollTo(0, 1500));
   await p.waitForTimeout(700);
   const strip = await p.evaluate(() => {
-    const top = document.querySelector(".gallery__bar")!.getBoundingClientRect().top;
+    const bar = document.querySelector(".gallery__bar")!;
+    const { top, left } = bar.getBoundingClientRect();
+    const nav = document.querySelector("[data-site-nav]")!.getBoundingClientRect();
     const hits: string[] = [];
     for (let y = 1; y < top; y += 4)
       for (let x = 2; x < innerWidth; x += 24)
         if (document.elementFromPoint(x, y)?.closest("[data-gcard]")) hits.push(`${x},${y}`);
-    return { top, compact: document.querySelector(".talos-navbar")?.getAttribute("data-compact"), hits };
+    return { top, left, navBottom: nav.bottom, navRight: nav.right, stuck: bar.hasAttribute("data-stuck"), hits };
   });
-  assert.equal(strip.compact, "true", `${width}px: the nav collapsed on scroll`);
+  assert.ok(strip.stuck, `${width}px: gallery controls stick on scroll`);
+  assert.equal(strip.top, width <= 820 ? strip.navBottom : 0);
+  if (width > 820) assert.ok(strip.left >= strip.navRight);
   assert.deepEqual(strip.hits.slice(0, 5), [], `${width}px: no card shows above the stuck bar (top ${strip.top}px, ${strip.hits.length} card points)`);
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(300);

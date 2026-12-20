@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Evening light over an alpine lake</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#142d52"/><stop offset=".42" stop-color="#9f88aa"/>
+      <stop offset=".74" stop-color="#ff8661"/><stop offset="1" stop-color="#ffc16b"/>
+    </linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fffad5"/><stop offset=".38" stop-color="#ffce6b" stop-opacity=".7"/><stop offset="1" stop-color="#ff8d4a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#d87562"/><stop offset=".48" stop-color="#715e83"/><stop offset="1" stop-color="#142043"/></linearGradient>
+    <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#353257"/><stop offset="1" stop-color="#b6586c"/></linearGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="pine" d="M0 0l-2 17 1 -2 -5 16 3 -2 -6 15 5 -3 -9 19 6 -4 -10 19 13 -4 -1 9h9l-1 -9 13 4 -9 -19 6 4 -8 -19 4 3 -6 -15 3 2 -5 -16 1 2z"/>
+    <g id="trees"><use href="#pine"/><use href="#pine" transform="translate(24 -24) scale(1.4)"/><use href="#pine" x="48" y="12"/><use href="#pine" transform="translate(71 5) scale(1.2)"/><use href="#pine" x="94" y="32"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V660H0Z"/>
+  <circle cx="934" cy="374" r="457" fill="url(#sun)"/>
+  <circle cx="934" cy="374" r="134" fill="#fff7cd"/>
+  <path fill="#ffe2c8" opacity=".37" d="M0 228l291 23 388 29 -292 -7 -192 -9 -195 -24ZM1600 190l-643 33 420 -7 -200 10 423 -13ZM0 334l872 34 -538 -7 -334 -11ZM1600 310l-751 39 751 -24Z"/>
+  <path fill="#b85c71" d="M0 302l180 139 85 -26 58 47 104 -51 118 36 42 -35 90 40 95 -35 106 40 25 -14 69 39 108 -76 42 21 135 -95 71 33 42 -41 130 77V670H0Z"/>
+  <path fill="url(#mist)" d="M0 420l178 -95 54 42 51 -17 118 92 128 53 53 -27 63 22 96 -20 134 72 146 -70 41 13 100 -59 44 14 112 -88 30 19 83 -88 169 72V674H0Z"/>
+  <path fill="#402e55" d="M0 315l92 56 34 -5 120 68 37 -9 75 54 95 37 34 -7 148 61 99 30 46 30H0ZM1600 267l-114 80 -37 -5 -113 103 -42 -6 -92 73 -82 27 -145 72 -39 33h664Z"/>
+  <path fill="url(#lake)" d="M0 612H1600V1000H0Z"/>
+  <path fill="#ffb05e" opacity=".88" d="M782 613h278l-120 6 79 6 -152 6 108 7 -90 6 131 5 -118 6 90 6 -142 6 126 7 -71 3 105 3 -115 12 96 7 -134 9 166 4 -99 7 110 6 -170 5 78 7 -73 4 96 9 -67 4 85 5 -113 6 80 13 -134 -5 47 -10 -67 -8 101 -9 -100 -10 83 -12 -107 -5 104 -9 -89 -12 87 -9 -124 -12 92 -8 -53 -7 91 -12 -126 -11 86 -8 -53 -5 66 -4Z"/>
+  <path fill="#ffd0a1" opacity=".55" d="M114 644h525l-337 4ZM365 705h380l-206 4ZM721 777h365l-172 3ZM609 815h380l-220 5ZM1020 675h465l-251 4ZM995 704h277l-167 4ZM730 685h220l-60 3ZM916 793h245l-114 4Z"/>
+  <g fill="#191f3d">
+    <path d="M0 454L120 495 262 548 389 563 470 601 619 630 0 636ZM1600 439l-123 68 -94 19 -103 60 -124 47 -121 22 565 5Z"/>
+    <use href="#trees" transform="translate(105 452) scale(.8)"/><use href="#trees" transform="translate(268 512) scale(.48)"/><use href="#trees" transform="translate(348 526) scale(.54)"/><use href="#trees" transform="translate(469 581) scale(.31)"/>
+    <use href="#trees" transform="translate(1500 420) scale(-1 1)"/><use href="#trees" transform="translate(1380 481) scale(-.74 .74)"/><use href="#trees" transform="translate(1291 553) scale(-.52 .52)"/>
+  </g>
+  <g fill="#0b1229">
+    <path d="M0 615L219 712 401 766 633 843 850 943 1035 928 1210 812 1342 774 1600 656V1000H0Z"/>
+    <use href="#trees" transform="translate(10 423) scale(3.9)"/><use href="#trees" transform="translate(236 618) scale(1.98)"/><use href="#trees" transform="translate(415 675) scale(1.82)"/><use href="#trees" transform="translate(567 774) scale(1.22)"/>
+    <use href="#trees" transform="translate(1600 488) scale(-3.2 3.2)"/><use href="#trees" transform="translate(1428 636) scale(-2.2 2.2)"/><use href="#trees" transform="translate(1240 744) scale(-1.5 1.5)"/>
+  </g>
+  <rect width="100%" height="100%" filter="url(#grain)" opacity=".15" style="mix-blend-mode:soft-light"/>
+</svg>

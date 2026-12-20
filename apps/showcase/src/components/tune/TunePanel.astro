@@ -184,7 +184,16 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
   initTune();
   const panels = () => document.querySelectorAll<HTMLElement>("[data-tune]");
-  panels().forEach(bind);
+  const bound = new WeakSet<HTMLElement>();
+  function mountPanels() {
+    panels().forEach(panel => {
+      if (bound.has(panel)) return;
+      bound.add(panel);
+      bind(panel);
+    });
+  }
+  mountPanels();
+  document.addEventListener("astro:page-load", mountPanels);
   document.addEventListener(TUNE_EVENT, (e) => {
     const s = (e as CustomEvent<TuneState>).detail;
     panels().forEach((p) => render(p, s));

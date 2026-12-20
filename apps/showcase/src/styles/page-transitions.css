@@ -1,28 +1,5 @@
-/*
- * Page transitions: native cross-document view transitions, so every link
- * between two pages of this site animates while each page keeps its own full
- * load (no client router, every page script runs as on a cold load). Browsers
- * without support navigate as before.
- *
- * The chrome holds still: the site navbar and, on desktop, the docs dial are
- * named groups that morph in place (the navbar between its compact and full
- * pill). The page underneath is a HUD scan: the new page is revealed top to
- * bottom behind a soft edge while the old one dims. Timing comes from the
- * talos motion tokens. The motion switch, the slow-device guard and the
- * reduced-motion preference turn every transition into an instant swap.
- */
-@view-transition {
-  navigation: auto;
-}
-
 [data-site-nav] {
   view-transition-name: site-nav;
-}
-
-@media (min-width: 821px) {
-  [data-dial] {
-    view-transition-name: docs-dial;
-  }
 }
 
 @keyframes talos-page-scan-in {
@@ -53,8 +30,7 @@
   mask-repeat: no-repeat;
 }
 
-::view-transition-group(site-nav),
-::view-transition-group(docs-dial) {
+::view-transition-group(site-nav) {
   animation-duration: var(--talos-dur-mid, 360ms);
   animation-timing-function: var(--talos-ease-out, ease-out);
 }

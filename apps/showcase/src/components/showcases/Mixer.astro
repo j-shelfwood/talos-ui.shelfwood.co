@@ -1,0 +1,210 @@
+---
+const voices = [
+  {name:"Root", hz:220},
+  {name:"Fifth", hz:330},
+  {name:"Octave", hz:440}
+];
+const presets = [
+  {name:"Balanced", levels:[65,45,30]},
+  {name:"Hollow", levels:[72,0,45]},
+  {name:"Bright", levels:[20,42,80]}
+];
+---
+<section id="mixer">
+  <small>01 / Sound</small>
+  <h2>Audio mixer</h2>
+  <p>Layer three sine waves into a chord. Mute a voice to hear its contribution or compare the blends below.</p>
+  <div class="deck">
+    <div class="bar">
+      <button id="play" class="talos-button talos-button--solid" aria-pressed="false">Play chord</button>
+      <div class="presets" role="group" aria-label="Mix presets">
+        {presets.map(({name,levels},i)=><button class="talos-button talos-button--sm" data-levels={levels.join(",")} aria-pressed={i===0?"true":"false"}>{name}</button>)}
+      </div>
+    </div>
+    <div class="scope">
+      <div class="legend"><span>Waveform</span><span>9.09 ms / cycle</span></div>
+      <svg id="wave" role="img" aria-label="One cycle of the combined signal in white, with faint individual voices" viewBox="0 -105 960 210" preserveAspectRatio="none">
+        <path d="M0 0H960" stroke="#ffffff55" stroke-dasharray="3 5"/>
+        {voices.map(()=><polyline stroke="white" opacity=".19"/>)}
+        <polyline stroke="white" stroke-width="2"/>
+      </svg>
+      <i aria-hidden="true"></i>
+    </div>
+    <div class="voices">
+      {voices.map(({name,hz},i)=>
+        <div class="voice">
+          <label for={`voice-${i}`}>{name} <span>{hz} Hz</span></label>
+          <input id={`voice-${i}`} class="talos-range" type="range" data-hz={hz} min="0" max="100" value={presets[0].levels[i]}/>
+          <output for={`voice-${i}`}>{presets[0].levels[i]}%</output>
+          <button class="talos-button talos-button--xs" aria-label={`Mute ${name}`} aria-pressed="false">Mute</button>
+        </div>)}
+    </div>
+    <div class="bar">
+      <talos-meter id="peak" label="Peak" unit="%" width="180" value="0" max="100"/>
+      <span role="status" id="sound-status">Ready</span>
+      <a href="/sandbox/instruments/meter/">Inspect the meter ↗</a>
+    </div>
+  </div>
+</section>
+<style>
+  small,h2,p {display:block;text-align:center}
+  small {font:11px monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.72}
+  h2 {font-size:clamp(1.45rem,3vw,2.4rem);font-weight:300;line-height:1.2;letter-spacing:.14em;margin:1.15rem auto}
+  p {line-height:1.6;opacity:.8;max-width:50ch;margin:0 auto 2.5rem;text-wrap:balance;font-size:1rem}
+  @media(pointer:coarse){button,select,input {min-height:44px}}
+  .deck {container-type:inline-size;border-block:1px solid var(--talos-edge-default);max-width:66rem;margin:auto}
+  .bar,.presets,label {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  .bar,.voices {padding-block:clamp(1.25rem,3cqw,2rem)}
+  .presets {gap:.4rem}
+  button[aria-pressed=true] {box-shadow:inset 0 -2px currentColor;background:var(--talos-surface-2);color:var(--talos-foreground)}
+  .scope {position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#171717,#080808 74%);color:#ccc}
+  .scope::before {content:"";position:absolute;inset:0 10% auto;height:1px;background:linear-gradient(90deg,transparent,#ffffff40,transparent)}
+  .deck[data-playing] #sound-status::before {content:"";display:inline-block;width:.4rem;height:.4rem;margin-right:.65rem;vertical-align:middle;border-radius:50%;background:currentColor;box-shadow:0 0 .5rem currentColor}
+  .scope:has(+ .voices .voice:first-child:is(:hover,:focus-within)) polyline:first-of-type,
+  .scope:has(+ .voices .voice:nth-child(2):is(:hover,:focus-within)) polyline:nth-of-type(2),
+  .scope:has(+ .voices .voice:nth-child(3):is(:hover,:focus-within)) polyline:nth-of-type(3) {opacity:.65;stroke-dasharray:4 4}
+  .legend {display:flex;justify-content:space-between;position:absolute;inset:1rem 1rem auto;font:11px monospace;letter-spacing:.08em;text-transform:uppercase}
+  svg {display:block;width:100%;height:clamp(12rem,26cqw,21rem);padding-block:2rem 1rem;box-sizing:border-box}
+  polyline {fill:none;vector-effect:non-scaling-stroke}
+  polyline:last-child {filter:drop-shadow(0 0 5px #ffffff8a)}
+  @media(prefers-reduced-motion:no-preference) {
+    .deck[data-playing] i {position:absolute;inset:0 100% 0 auto;width:12%;border-right:1px solid #fff9;background:linear-gradient(90deg,transparent,#ffffff1c);animation:sweep 3s linear infinite}
+  }
+  @keyframes sweep {to{transform:translateX(940%)}}
+  .voices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4cqw;border-bottom:1px solid var(--talos-edge-default)}
+  .voice {display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;padding-top:.5rem}
+  label,input {grid-column:1/-1}
+  label {font-size:1rem}
+  span,output {font:13px monospace}
+  input {min-width:0;width:100%;margin:0;cursor:pointer}
+  .voice:has([aria-pressed=true]) label {text-decoration:line-through;opacity:.7}
+  a {color:inherit;text-underline-offset:.35em;font-size:.95rem}
+  @container(max-width:44rem){.voices {grid-template-columns:100%;gap:2rem}.voice {gap:.7rem}}
+  @container(max-width:25rem){.presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.presets button {min-width:0;padding-inline:.15rem;font-size:11px;letter-spacing:.04em}}
+</style>
+<script>
+document.addEventListener("astro:page-load", () => {
+  if (!document.querySelector("#mixer")) return;
+  const play = document.querySelector<HTMLButtonElement>("#play")!;
+  const peak = document.getElementById("peak")!;
+  const channels = Array.from(
+    document.querySelectorAll<HTMLInputElement>("#mixer input"),
+  );
+  const frequencies = channels.map((input) => Number(input.dataset.hz));
+  const wave = document.getElementById("wave")!;
+  let audio: AudioContext | undefined;
+  let gains: GainNode[] = [];
+  let frame = 0;
+
+  const deck = document.querySelector<HTMLElement>("#mixer .deck")!;
+  const status = deck.querySelector("#sound-status")!;
+  const lines = wave.querySelectorAll("polyline");
+  const mutes = [...deck.querySelectorAll<HTMLButtonElement>(".voice button")];
+  const presets = [...deck.querySelectorAll<HTMLButtonElement>("[data-levels]")];
+  const muted = (i:number) => mutes[i].getAttribute("aria-pressed") === "true";
+  mutes.forEach((button,i) => {
+    button.onclick = () => {
+      button.setAttribute("aria-pressed", String(!muted(i)));
+      mix();
+    };
+  });
+  presets.forEach(button => {
+    button.onclick = () => {
+      button.dataset.levels!.split(",").forEach((value,i) => {
+        channels[i].value = value;
+        mutes[i].setAttribute("aria-pressed","false");
+      });
+      mix();
+    };
+  });
+
+  function mix() {
+    const levels = channels.map((input,i) => muted(i) ? 0 : input.valueAsNumber);
+    presets.forEach(button => button.setAttribute("aria-pressed",String(
+      !mutes.some((_,i) => muted(i)) && levels.join(",") === button.dataset.levels
+    )));
+    channels.forEach((input, i) => {
+      input.nextElementSibling!.textContent = input.value + "%";
+      if (audio)
+        gains[i].gain.setTargetAtTime(
+          levels[i] / 300,
+          audio.currentTime,
+          0.02,
+        );
+    });
+    // The three frequencies are harmonics of 110 Hz. Show one full period
+    // at the requested mix, including while playback is stopped.
+    const stems = levels.map((level,i) => Array.from({length:481}, (_,x) =>
+      level * Math.sin(2 * Math.PI * frequencies[i] * x / (480 * 110))
+    ));
+    const samples = stems[0].map((_,x) => stems.reduce((sum,row) => sum + row[x],0) / 3);
+    [...stems,samples].forEach((points,i) => {
+      lines[i].setAttribute("points",points.map((y,x) => x*2 + "," + (-y).toFixed(2)).join(" "));
+      lines[i].style.display = levels[i] === 0 ? "none" : "";
+    });
+    wave.setAttribute("data", samples.map(Math.round).join(" "));
+  }
+  mix();
+  function stop() {
+    cancelAnimationFrame(frame);
+    void audio?.close();
+    audio = undefined;
+    gains = [];
+    peak.setAttribute("value", "0");
+    delete deck.dataset.playing;
+    status.textContent = "Ready";
+    play.textContent = "Play chord";
+    play.setAttribute("aria-pressed", "false");
+  }
+  play.onclick = async () => {
+    if (audio) return stop();
+    try {
+      const ctx = (audio = new AudioContext());
+      const analyser = ctx.createAnalyser();
+      const master = ctx.createGain();
+      master.gain.value = 0.12;
+      analyser.connect(master).connect(ctx.destination);
+      gains = frequencies.map((hz) => {
+        const osc = ctx.createOscillator();
+        osc.frequency.value = hz;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        osc.connect(gain).connect(analyser);
+        osc.start();
+        return gain;
+      });
+      mix();
+      play.textContent = "Stop";
+      play.setAttribute("aria-pressed", "true");
+      deck.dataset.playing = "";
+      status.textContent = "Playing";
+      await ctx.resume();
+      const samples = new Float32Array(analyser.fftSize);
+      function measure() {
+        if (audio !== ctx) return;
+        analyser.getFloatTimeDomainData(samples);
+        let max = 0;
+        for (const sample of samples) max = Math.max(max, Math.abs(sample));
+        peak.setAttribute("value", String(Math.round(max * 100)));
+        frame = requestAnimationFrame(measure);
+      }
+      measure();
+    } catch {
+      stop();
+      status.textContent = "Audio unavailable";
+    }
+  };
+  channels.forEach((input) => (input.oninput = mix));
+  const controller = new AbortController();
+  const {signal} = controller;
+  document.addEventListener("astro:before-swap", () => {
+    stop();
+    controller.abort();
+  }, {once:true});
+  window.addEventListener("pagehide", stop, {signal});
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  }, {signal});
+
+});
+</script>

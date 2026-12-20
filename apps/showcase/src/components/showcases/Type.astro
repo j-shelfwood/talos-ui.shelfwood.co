@@ -1,0 +1,146 @@
+---
+const palettes = [
+  ["Vermilion", "#ff542e", "#161514", "#fff2cc"],
+  ["Ultramarine", "#2739ce", "#101134", "#daff7e"],
+  ["Carbon", "#151517", "#626369", "#f0eee7"],
+];
+const axes = [
+  ["Weight", 200, 800, 700, 10],
+  ["Tracking", -8, 24, -4, 1],
+  ["Depth", 0, 100, 72, 1],
+] as const;
+---
+<section id="type" aria-labelledby="type-title">
+  <small class="talos-eyebrow">02 / Typography</small>
+  <h2 id="type-title">Type press</h2>
+  <p>Set a word in Oxanium, shape its shadow and print a poster.</p>
+  <div class="press">
+    <canvas id="type-poster" width="1920" height="1440" role="img" aria-label="Oxanium poster"></canvas>
+    <form data-astro-reload>
+      <label>Specimen
+        <input id="type-word" class="talos-input" maxlength="16" value="ECHO" placeholder="ECHO" autocomplete="off" />
+      </label>
+      <fieldset>
+        <legend>Inks</legend>
+        {palettes.map(([name, paper, ink, face], index) =>
+          <label title={name} style={`--paper:${paper};--ink:${ink};--face:${face}`}>
+            <input type="radio" name="palette" value={name} data-paper={paper} data-ink={ink} data-face={face} checked={index===0} aria-label={name} />
+          </label>
+        )}
+      </fieldset>
+      {axes.map(([name,min,max,value,step])=>
+        <label>{name}
+          <output for={'type-'+name.toLowerCase()}>{value}</output>
+          <input id={'type-'+name.toLowerCase()} class="talos-range" type="range" min={min} max={max} value={value} step={step} />
+        </label>
+      )}
+      <div class="actions">
+        <a class="talos-button talos-button--solid" download="talos-print.png" href="#type">Save PNG ↓</a>
+        <button class="talos-button" type="reset">Reset</button>
+      </div>
+    </form>
+  </div>
+  <a class="reference" href="/docs/forms/range/">Explore range sliders ↗</a>
+</section>
+<script>
+  document.addEventListener("astro:page-load", async () => {
+    const section = document.querySelector("#type");
+    if (!section) return;
+    const canvas = section.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d")!;
+    const form = section.querySelector("form")!;
+    const word = form.querySelector<HTMLInputElement>("#type-word")!;
+    const sliders = [...form.querySelectorAll<HTMLInputElement>("[type=range]")];
+    const save = section.querySelector<HTMLAnchorElement>("[download]")!;
+    const families = getComputedStyle(section).getPropertyValue("--talos-font-display");
+    function draw() {
+      const title = word.value.trim() || word.placeholder;
+      const palette = form.querySelector<HTMLInputElement>(":checked")!;
+      const {paper, ink, face} = palette.dataset;
+      const [weight,tracking,depth] = sliders.map((el,i) => {
+        form.querySelectorAll("output")[i].value = el.value + (i ? "%" : "");
+        const fraction = (el.valueAsNumber - Number(el.min)) / (Number(el.max) - Number(el.min));
+        el.style.setProperty("--_pct", String(100 * fraction));
+        return el.valueAsNumber;
+      });
+      canvas.setAttribute("aria-label", `${title}, Oxanium ${weight}, ${palette.value}`);
+      ctx.fillStyle = paper!;
+      ctx.fillRect(0,0,1920,1440);
+      ctx.fillStyle = face!;
+      ctx.font = "500 40px " + families;
+      ctx.textAlign = "left";
+      ctx.fillText("TALOS   /   TYPE PRESS",80,110);
+      ctx.fillText("OXANIUM    " + weight,80,1360);
+      ctx.textAlign = "right";
+      ctx.fillText("02    /    03",1840,110);
+      ctx.fillText(palette.value.toUpperCase(),1840,1360);
+      for (const y of [146,1290]) ctx.fillRect(80,y,1760,3);
+      // Fit the painted bounds, including accents and descenders, in the print area.
+      ctx.save();
+      ctx.font = weight+" 560px "+families;
+      ctx.letterSpacing = tracking * 5.6 + "px";
+      ctx.textAlign = "center";
+      const m = ctx.measureText(title);
+      const w = m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+      const h = m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+      const offset = depth * 2.8;
+      const scale = Math.min((1730-offset)/Math.max(w,1), (1020-offset)/Math.max(h,1));
+      ctx.translate(960-offset/2,720-offset/2);
+      ctx.scale(scale,scale);
+      const x = (m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;
+      const y = (m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+      ctx.fillStyle = ink!;
+      for (let d=offset; d>0; d-=2) ctx.fillText(title,x+d/scale,y+d/scale);
+      // Thin slices of paper show through the extrusion.
+      for (let d=offset; d>3; d-=22) {
+        ctx.fillStyle = paper!;
+        ctx.fillText(title,x+d/scale,y+d/scale);
+        ctx.fillStyle = ink!;
+        ctx.fillText(title,x+(d-3)/scale,y+(d-3)/scale);
+      }
+      ctx.fillStyle = face!;
+      ctx.fillText(title,x,y);
+      ctx.restore();
+    }
+    let frame = 0;
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(draw);
+    }
+    form.oninput = form.onreset = schedule;
+    form.onsubmit = e => e.preventDefault();
+    save.onclick = () => {
+      draw();
+      save.href = canvas.toDataURL();
+    };
+    draw();
+    await document.fonts.ready;
+    if (canvas.isConnected) draw();
+  });
+</script>
+<style>
+  small {display:block;text-align:center;font:11px var(--talos-font-mono);letter-spacing:.14em}
+  h2 {text-align:center;margin:1.2rem 0;font-size:clamp(1.45rem,3vw,2.4rem);font-weight:300;letter-spacing:.14em;line-height:1.2}
+  p {margin-inline:auto;text-align:center;max-width:50ch;font-size:1rem;line-height:1.6;opacity:.8}
+  .press {display:grid;grid-template-columns:minmax(0,1fr) clamp(20rem,31%,27rem);align-items:center;margin-block:2rem;border:1px solid var(--talos-edge-default);background:var(--talos-surface-1)}
+  canvas {width:100%;display:block}
+  form {background:radial-gradient(ellipse at 0% 40%,color-mix(in srgb,currentColor 4%,transparent),transparent 65%);display:grid;gap:clamp(1rem,2vw,2rem);padding:clamp(1rem,2.4vw,2.5rem);min-width:0}
+  label,legend {font:12px var(--talos-font-mono);letter-spacing:.08em;text-transform:uppercase}
+  form>label {display:grid;grid-template-columns:1fr auto;gap:.7rem;align-items:center;min-width:0}
+  output {opacity:.78}
+  form>label input {grid-column:1/-1;width:100%;margin:0;min-width:0;box-sizing:border-box}
+  #type-word {font:300 1.15rem var(--talos-font-display);padding:.6rem;background:var(--talos-background);color:inherit;border:1px solid var(--talos-edge-default)}
+  fieldset {border:none;margin:0;padding:0;display:flex;gap:.85rem;min-width:0}
+  legend {margin-bottom:.8rem;padding:0}
+  fieldset label {flex:1}
+  fieldset label:not(:has(:checked,:focus-visible)) {opacity:.68}
+  fieldset label:hover {opacity:1}
+  input[type=radio] {appearance:none;display:block;margin:0;width:100%;height:2.5rem;border:0;border-block:.6rem solid transparent;background:linear-gradient(120deg,var(--paper) 50%,var(--ink) 50% 75%,var(--face) 75%) padding-box;cursor:pointer}
+  input:checked {outline:1px solid var(--talos-foreground);outline-offset:3px}
+  input:focus-visible {outline:2px dashed var(--talos-foreground);outline-offset:4px}
+  .actions>* {min-height:2.6rem}
+  .actions {display:flex;flex-wrap:wrap;gap:.75rem}
+  .actions a {flex:1;white-space:nowrap}
+  .reference {font-size:.95rem;color:inherit;text-underline-offset:.35em}
+  @media(max-width:1000px){.press{grid-template-columns:100%}}
+</style>

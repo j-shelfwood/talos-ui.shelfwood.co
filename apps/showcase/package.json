@@ -8,6 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test:landing": "bun test/landing.ts",
+    "test:showcase": "bun test/showcase.ts",
     "test:sandbox": "bun test/sandbox.ts",
     "test:gallery": "bun test/gallery.ts",
     "test:workbench": "bun test/workbench.ts",
@@ -25,14 +27,11 @@
     "@j_shelfwood/talos-ui": "0.19.2",
     "@xyflow/system": "^1",
     "astro": "^5.3.0",
-    "lenis": "^1.3.23",
-    "sharp": "^0.33.5",
-    "three": "^0.184.0"
+    "sharp": "^0.33.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@astrojs/sitemap": "^3.7.3",
-    "@types/three": "^0.184.1",
     "playwright-core": "1.57.0",
     "typescript": "^5.7.0"
   },

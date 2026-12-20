@@ -13,6 +13,12 @@ to npm, and **this site consumes the published package at an exact version**:
 This repo does NOT contain `packages/` anymore. If you're looking for the
 components/CSS source, it's in the package repo. Don't re-vendor it here.
 
+## Visual direction
+
+Read [DESIGN.md](DESIGN.md) before changing the homepage, showcases or shared
+visual effects. It records the Antispace reference, how to apply it to Talos
+and the visual review checklist.
+
 ## Layout
 
 ```

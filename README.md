@@ -9,6 +9,12 @@ package**, pinned to an exact version.
 - **Package repo:** <https://github.com/j-shelfwood/talos-ui> (`@j_shelfwood/talos-ui`)
 - **Stack:** Astro (static), hand-built docs (no Starlight), nginx + Coolify deploy.
 
+## Visual direction
+
+Read [DESIGN.md](DESIGN.md) before changing the homepage, showcases or shared
+visual effects. It records the Antispace reference, how to apply it to Talos
+and the visual review checklist.
+
 ## Develop
 
 ```sh

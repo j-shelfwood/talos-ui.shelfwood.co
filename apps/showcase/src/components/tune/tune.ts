@@ -59,6 +59,11 @@ export function initTune(): TuneState {
   const shared = fromQuery(new URLSearchParams(location.search));
   state = shared ? normalize(shared) : readStored();
   apply(state);
+  document.addEventListener("astro:after-swap", () => {
+    const shared = fromQuery(new URLSearchParams(location.search));
+    state = shared ? normalize(shared) : readStored();
+    apply(state);
+  });
   // Another talos control (a theme toggle, a motion switch) moved a switch.
   document.documentElement.addEventListener("talos:scheme", (e) => {
     const scheme = (e as CustomEvent).detail?.scheme;
