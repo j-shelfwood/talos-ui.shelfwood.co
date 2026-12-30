@@ -1,15 +1,15 @@
 /**
- * Lane check for the chart workbench pages: per page, the stage chart and every
+ * Browser sweep of the chart workbench pages: per page, the stage chart and every
  * Variants instance draw SVG shapes, the control panel has controls, the label
  * text control and a slider write their attributes, and no page error fires.
  * Variants instances get their data through `props` (Variants.astro `data-props`).
  * SHOTS=dir writes 1280 and 430 px screenshots of the pages named in SHOT_PAGES.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:<port> bun tests/sandbox/charts-sweep.ts
+ * Run: bun run build && bun run test:charts
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { base, launchBrowser } from "../support/browser";
+import { base, launchBrowser, trackErrors } from "../support/browser";
 import { type Page } from "playwright-core";
 
 const SHOTS = process.env.SHOTS;
@@ -55,10 +55,8 @@ const failures: string[] = [];
 const rows: string[] = [];
 for (const name of PAGES) {
   const path = `/sandbox/charts/${name}/`;
-  const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const errors = trackErrors(page);
   try {
     const res = await page.goto(base + path);
     assert.equal(res?.status(), 200, `${path} status`);

@@ -1,10 +1,11 @@
 // Run each suite in its own process. Tests can close their browser or exit
 // early without affecting cleanup of the shared static server.
-const group = process.argv[2];
+// The argument is a folder under tests/ ("sandbox") or one suite ("sandbox/forms").
+const only = process.argv[2];
 const suites = [...new Bun.Glob("tests/{docs,gallery,home,sandbox}/*.ts").scanSync(".")]
-  .filter(file => !group || file.startsWith(`tests/${group}/`))
+  .filter(file => !only || file.startsWith(`tests/${only}/`) || file === `tests/${only}.ts`)
   .sort();
-if (!suites.length) throw new Error(`No test suites found for ${group}`);
+if (!suites.length) throw new Error(`No test suites found for ${only}`);
 
 function serveBuild() {
   const paths = new Set(new Bun.Glob("**/*").scanSync("dist"));

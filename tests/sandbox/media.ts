@@ -8,7 +8,7 @@
  * readout, the element fits the stage at 430 px, and the page logs no error. Screenshots at 1280 and 430 px go to
  * SHOTS for the pages named in SHOT_PAGES.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:4911 bun tests/sandbox/media.ts
+ * Run: bun run build && bun run test:media
  * (ONLY=picture,crop to run some pages; PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium)
  */
 import assert from "node:assert/strict";

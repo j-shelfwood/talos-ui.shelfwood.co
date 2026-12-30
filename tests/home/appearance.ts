@@ -6,7 +6,7 @@
  * only the changed tokens, pushes a band, resets, and saves screenshots of two
  * presets and the phone layout.
  *
- *   SANDBOX_BASE=http://127.0.0.1:4983 bun tests/home/appearance.ts
+ * Run: bun run build && bun run test:appearance
  */
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";

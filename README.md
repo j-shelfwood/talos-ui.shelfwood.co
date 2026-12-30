@@ -27,8 +27,8 @@ bun run test       # serve dist locally and run the functional suites
 ```
 
 Use `bun run test:docs`, `test:gallery`, `test:home` or `test:sandbox` to run a
-group. Set `SANDBOX_BASE` to test an existing server. Individual browser
-scripts default to `http://127.0.0.1:4983`. Set
+group, or a single suite such as `bun run test:forms`. Set `SANDBOX_BASE` to
+test an existing server. Set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium executable.
 
 ## Layout
@@ -41,7 +41,7 @@ src/lib/            TypeScript, scenarios and fixtures (@lib)
 public/demos/       assets used by examples
 config/             Markdown processing and syntax theme
 docs/               design guidance and archived feedback
-scripts/            test runner and tag coverage
+scripts/            test runner
 tests/              browser and docs checks by feature
 deploy/nginx.conf   static serving config (trailing-slash dirs, honest 404)
 Dockerfile          build → nginx serve, built by Coolify from repo root

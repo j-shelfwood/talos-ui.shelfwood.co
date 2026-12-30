@@ -1,7 +1,7 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
-// Plain content collection for the hand-built docs (Starlight removed).
+// The content collection behind the hand-built docs.
 // Markdown/MDX bodies live under src/content/docs/**; the [...slug] route
 // renders them inside DocsShell.astro.
 const docs = defineCollection({

@@ -1,4 +1,4 @@
-// The design-system version this site renders: the exact pin in this app's
+// The design-system version this site renders: the exact pin in
 // package.json (the only manifest that declares it), read at build time so
 // version labels on the site cannot drift from the installed package.
 import pkg from "../../package.json";

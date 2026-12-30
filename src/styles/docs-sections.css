@@ -1,0 +1,214 @@
+/**
+ * The docs page frame and the grid its sections sit on. The section, pair, flow
+ * and tile classes come from config/rehype-docs-sections.mjs.
+ */
+.docs-frame {
+  position: relative;
+  z-index: 2;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: var(--site-nav-h) var(--site-gutter) 0;
+}
+.docs-main {
+  padding: clamp(2rem,4vw,4rem) 0 5rem;
+}
+.docs-main, .docs-main :is([id], :focus) {
+  scroll-margin-top: calc(var(--site-nav-h) + 1rem);
+}
+.docs-steps {display:flex;gap:1rem;margin-top:4rem;border-top:1px solid var(--talos-edge-default)}
+.docs-steps a {padding-block:1.5rem;color:inherit;text-decoration:none}
+.docs-steps a:hover {text-decoration:underline}
+.docs-steps small {display:block;margin-bottom:.6rem;font:11px var(--talos-font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--talos-text-secondary)}
+.docs-steps [rel="next"] {margin-left:auto;text-align:right}
+.docs-head { margin-bottom: 2.5rem; }
+.docs-title {
+  overflow-wrap: anywhere;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  margin: 0;
+  font-size: calc(clamp(1.8rem, 3.5vw, 2.6rem) * var(--talos-type-scale));
+  line-height: 1.05;
+}
+.docs-lede { max-width: 60ch; font-size: var(--talos-text-md); }
+.docs-sandbox { align-self: flex-start; justify-self: start; margin-top: 0.5rem; }
+
+@media (max-width: 820px) {
+  .docs-main { padding: 2rem 0 4rem; }
+}
+
+/* --- Section layout (rehype-docs-sections.mjs) ---------------------- */
+/* No centred text column. Text-only sections, and the text-only runs
+   inside a wide section, flow into reading-width columns across the
+   row (.docs-flow), so a short section fills a column instead of
+   leaving a hole and a long one continues in the next column. A
+   section with demos, code or tables spans the row; inside it each
+   run of text sits beside the artifact it explains once the section
+   is wide enough, its column capped at a reading measure. Narrower,
+   everything stacks in source order. */
+.docs-prose {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+  align-items: start;
+}
+.docs-section {
+  container: docs-section / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
+  min-width: 0;
+}
+.docs-section > *,
+.docs-section--reference > * { min-width: 0; }
+.docs-flow {
+  columns: 24rem var(--flow-cols, 4);
+  column-gap: var(--site-gutter);
+}
+.docs-flow > * {
+  display: block;
+  margin-bottom: 2.5rem;
+}
+.docs-flow > :last-child { margin-bottom: 0; }
+.docs-flow .docs-pair__text { columns: auto; }
+.docs-flow :is(h2, h3, h4) { break-after: avoid; }
+.docs-flow > .docs-section > * + * { margin-top: 1.15rem; }
+/* A lone sub-section may continue in the next column, but a paragraph
+   or list item never does: a column must not open mid-sentence. Where
+   a flow holds several sections or sub-sections, none splits, so every
+   column opens on a heading. */
+.docs-flow--units > * { break-inside: avoid; }
+/* A short text run beside the artifact block next to it
+   (rehype-docs-sections.mjs `besides`): one reading column, or two,
+   and the artifact takes the rest of the row. Only where the artifact
+   keeps room for its own text and media; narrower, they stack. */
+.docs-beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem var(--site-gutter);
+  align-items: start;
+  min-width: 0;
+}
+.docs-beside__rest { container-type: inline-size; min-width: 0; }
+.docs-beside__rest > .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 0; }
+@container (min-width: 76rem) {
+  .docs-beside--1 { grid-template-columns: 35rem minmax(0, 1fr); }
+  .docs-beside--1.docs-beside--after { grid-template-columns: minmax(0, 1fr) 35rem; }
+}
+@container (min-width: 115rem) {
+  .docs-beside--2 { grid-template-columns: calc(70rem + var(--site-gutter)) minmax(0, 1fr); }
+  .docs-beside--2.docs-beside--after { grid-template-columns: minmax(0, 1fr) calc(70rem + var(--site-gutter)); }
+}
+/* A split beside (a flow before a pair with its own text): the pair's
+   text sits beside the flow and its artifact spans the row under both,
+   so neither text has a hole beneath it. The pair's text takes up to
+   two columns, unless a colon lead-in is followed by text explaining
+   the artifact (`docs-pair--explains`): one column keeps the lead-in
+   in reading order before it.
+   Only where the rest is 70rem or narrower, so its pair would stack
+   (the rest is the section less the flow and a 3rem gutter); wider,
+   the pair's text and artifact already sit side by side. */
+@container docs-section (min-width: 76rem) and (max-width: 108rem) {
+  .docs-beside--split { row-gap: 1.5rem; }
+  .docs-beside--split > .docs-beside__rest,
+  .docs-beside--split > .docs-beside__rest > .docs-pair { display: contents; }
+  .docs-beside--split > .docs-beside__rest > .docs-pair > .docs-pair__media { grid-column: 1 / -1; }
+  .docs-beside--split > .docs-beside__rest > .docs-pair:not(.docs-pair--explains) > .docs-pair__text { columns: 24rem 2; }
+}
+/* Sections whose artifacts are tables (and code beside them) tile
+   across the row as newspaper columns: a short tile sits under the
+   one before it instead of beside a tall one with a hole beneath.
+   Inside a tile text and table stack. */
+.docs-tiles {
+  columns: 36rem var(--tile-cols, 3);
+  column-gap: var(--site-gutter);
+}
+.docs-tiles > .docs-section {
+  break-inside: avoid;
+  margin-bottom: 3.5rem;
+}
+.docs-tiles > .docs-section:last-child { margin-bottom: 0; }
+.docs-tiles > .docs-section .docs-pair { grid-template-columns: minmax(0, 1fr) !important; }
+.docs-tiles > .docs-section .docs-pair__text { columns: auto; }
+.docs-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem var(--site-gutter);
+  align-items: start;
+  min-width: 0;
+}
+.docs-pair__text,
+.docs-pair__media { min-width: 0; }
+.docs-pair__text {
+  columns: 28rem;
+  column-gap: var(--site-gutter);
+}
+.docs-pair__text > :is(h3, h4) { column-span: all; break-after: avoid; }
+.docs-prose :is(.docs-flow, .docs-pair__text) :is(p, li, blockquote, dt, dd) { break-inside: avoid; }
+.docs-pair__text > * + *,
+.docs-pair__media > * + * { margin-top: 1.15rem; }
+.docs-pair__text > :first-child,
+.docs-pair__media > :first-child { margin-top: 0; }
+.docs-section > .docs-pair:has(> .docs-pair__text > h3:first-child) { margin-top: 1rem; }
+@container (min-width: 46rem) {
+  .docs-pair:not(.docs-pair--stack):has(> .docs-pair__text + .docs-pair__media) {
+    grid-template-columns: minmax(17rem, min(38%, 44rem)) minmax(0, 1fr);
+  }
+  .docs-pair:not(.docs-pair--stack):has(> .docs-pair__media) > .docs-pair__text { columns: auto; }
+  /* Text ending in a colon lead-in: the artifact it introduces sits
+     level with the end of the text, not at the top of a long run. */
+  .docs-pair--leads > .docs-pair__media { align-self: end; }
+}
+/* Beside a text run, a pair splits only where its artifact still keeps
+   most of the row; narrower, its text sits above the artifact. */
+@container (max-width: 70rem) {
+  .docs-beside__rest .docs-pair:not(.docs-pair--stack):has(> .docs-pair__text + .docs-pair__media) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Every prose line keeps a reading measure, whatever box it lands in:
+   at most 80 characters. The body face sets narrower than its "0", so
+   80 characters take about 56ch. */
+.docs-prose :is(p, ul, ol, dl, blockquote):not(.not-content *) { max-width: 56ch; }
+/* A demo block's own outer margin would add to the section gap. */
+.docs-prose :is(.docs-pair__media, .docs-section) > :is(.variants, .states) { margin: 0; }
+/* Scroll boxes hold instruments whose shadow roots carry absolutely
+   positioned parts (a seat map's live region); without a positioned
+   box their containing block is outside the clip and widens the page. */
+.docs-prose :is(.variants__scroll, .states__scroll, .docs-table-scroll) { position: relative; }
+
+/* --- Reference tail (ComponentReference + ElementApi) --------------- */
+/* The Settings table spans the row; the element API's groups
+   (properties, events, slots, parts) tile beside each other. */
+.docs-section--reference > * + * { margin-top: 0; }
+/* A CSS block's Settings table (no element API) is one more reference
+   tile: on a wide screen it sits beside the table-only sections that
+   end the body (Classes) instead of under them with half the row empty. */
+@media (min-width: 1500px) {
+  .docs-prose:has(> :is(.docs-tiles, .docs-section--table) + .docs-section--reference.docs-section--table) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--site-gutter);
+  }
+  .docs-prose > * { grid-column: 1 / -1; }
+  .docs-prose > :is(.docs-tiles, .docs-section--table):has(+ .docs-section--reference.docs-section--table),
+  .docs-prose > :is(.docs-tiles, .docs-section--table) + .docs-section--reference.docs-section--table { grid-column: auto; }
+  .docs-prose > .docs-tiles:has(+ .docs-section--reference.docs-section--table) { columns: 1; }
+  .docs-prose > .docs-section--table:has(+ .docs-section--reference.docs-section--table) .docs-pair { grid-template-columns: minmax(0, 1fr) !important; }
+}
+/* Newspaper columns, one per group up to three: a short group (CSS
+   parts, slots) sits under a table in the column beside, not alone in
+   half a row. */
+.element-api {
+  columns: 34rem var(--api-cols, 3);
+  column-gap: var(--site-gutter);
+}
+.element-api__group {
+  min-width: 0;
+  break-inside: avoid;
+  margin-bottom: 2rem;
+}
+.element-api__group:last-child { margin-bottom: 0; }
+.element-api__group > * + * { margin-top: 1rem; }
+.element-api__group--wide { column-span: all; }

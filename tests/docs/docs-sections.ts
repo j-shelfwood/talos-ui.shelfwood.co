@@ -1,7 +1,7 @@
 /**
  * Pins how rehype-docs-sections groups a docs body: which nodes pair up,
  * which flow as text and which tile. Runs on synthetic hast trees, no browser.
- *   bun tests/docs/docs-sections.ts
+ * Run: bun run test:docs-sections
  */
 import assert from "node:assert/strict";
 import rehypeDocsSections from "../../config/rehype-docs-sections.mjs";

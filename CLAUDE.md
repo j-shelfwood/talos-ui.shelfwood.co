@@ -37,17 +37,16 @@ bun install
 bun run dev                  # astro dev on :4321
 bun run check                # astro check (typecheck — also the CI gate)
 bun run build                # static build → dist
-bun run test                 # runs all functional suites against dist on an ephemeral port
-bun run test:docs-sections   # docs body grouping (pairs, flows, tiles); no browser
-# workbench browser check, against the served build (any static server on dist):
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:sandbox
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:workbench  # forms + components pages
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:forms      # form elements: control, stage value reaches the Form value readout
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:marketing  # marketing + Astro wrapper pages
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:pages      # actions, lists, page sandboxes
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:docs-nav  # docs navigation, filtering, history and no-script links
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:docs-variants  # input States fit at 1280, list at 430, overflow cue
+bun run test                 # every functional suite against dist
+bun run test:docs            # one group: docs, gallery, home or sandbox
+bun run test:forms           # one suite; package.json lists them all
 ```
+
+`scripts/test.mjs` serves `dist` on an ephemeral port for the suites it runs, so
+build first. Set `SANDBOX_BASE=http://127.0.0.1:<port>` to test a running server
+instead. Each suite's header says what it covers. Two read source files and need
+no build: `test:docs-sections` (docs body grouping) and `test:docs-references`
+(CDN pins and `--talos-*` tokens named in `src/`).
 
 ## Updating the design system
 
@@ -63,8 +62,9 @@ bun add @j_shelfwood/talos-ui@X.Y.Z --exact
 
 Before bumping, read the package's `CHANGELOG.md` for every version in between
 (local checkout `~/Projects/talos-ui`): pre-1.0, a minor version may remove
-classes or Astro components. Then `bun run check` and
-`bun run build`. A new CSS module needs a docs page and a `src/lib/docs/chapters.ts` entry
+classes or Astro components. Set the minor version in the docs' CDN snippets
+(`getting-started.md`, `blade.md`; `bun run test:docs-references` checks them).
+Then `bun run check` and `bun run build`. A new CSS module needs a docs page and a `src/lib/docs/chapters.ts` entry
 to show on the site; `BaseLayout.astro` loads it through `all.css` already.
 
 ## Component sandboxes and docs pages
@@ -153,7 +153,7 @@ sandbox scene. The build rejects missing cards, unknown IDs and redundant
 markup. Gallery chart feeds live in `src/lib/gallery/feeds.ts`.
 
 ```sh
-SANDBOX_BASE=http://127.0.0.1:<port> bun run test:gallery   # every card mounts, tabs, search, controls, Reset, Pause, stuck bar, readout precision
+bun run test:gallery
 SANDBOX_BASE=http://127.0.0.1:<port> bun tests/performance/gallery-perf.ts /gallery/ 4   # LCP / TBT at 4x CPU
 ```
 

@@ -28,9 +28,8 @@ function rehypeScrollTables() {
 }
 
 // https://astro.build
-// Docs are hand-built (DocsShell.astro + [...slug].astro) using the Talos
-// component library itself — no Starlight. MDX support is kept for the two
-// component-demo pages.
+// Docs are hand-built (DocsShell.astro + [...slug].astro) with the Talos
+// components themselves; pages with live demos are MDX.
 export default defineConfig({
   site: "https://talos-ui.shelfwood.co",
   // /manifesto is the front door — a memorable URL that resolves to the
@@ -46,8 +45,8 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   markdown: {
     rehypePlugins: [rehypeScrollTables, rehypeDocsSections],
-    // talos theme: every token colour is a var(--talos-code-*) defined in
-    // DocsShell, so code tracks the Talos palette. The transformer puts the
+    // talos theme: every token colour is a var(--talos-code-*) defined by
+    // the package, so code tracks the Talos palette. The transformer puts the
     // chamfer engine classes on every fenced <pre>, so code blocks draw their
     // cut like any other talos surface.
     shikiConfig: {

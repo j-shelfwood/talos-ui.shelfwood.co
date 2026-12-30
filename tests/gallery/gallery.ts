@@ -6,8 +6,8 @@
  * manifest element has a card, and every card mounts (scrolled to, one by
  * one) without a page error; a mounted element card holds its upgraded
  * element. No card carries settings controls or a workbench aid (event log,
- * form value readout), every card links to a docs page, the cards that used to
- * repeat their component hold it once (a radio as one group of two), and the
+ * form value readout), every card links to a docs page, each
+ * card holds its component once (a radio as one group of two), and the
  * masonry keeps natural card heights. A category
  * tab shows exactly its count, search narrows the cards, Reset mounts a
  * changed scene afresh, and Pause sets the package's motion switch. Scrolled
@@ -16,7 +16,7 @@
  * under a quarter of the time.
  * Screenshots at 375, 768 and 1440 px go to SHOTS when set.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:4882 bun tests/gallery/gallery.ts
+ * Run: bun run build && bun run test:gallery
  * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; SHOTS=/tmp/dir for screenshots)
  */
 import assert from "node:assert/strict";

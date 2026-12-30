@@ -1,7 +1,7 @@
 // Shiki theme for the docs' fenced code blocks. Every colour is a CSS variable
-// (set in DocsShell.astro), so tokens follow the Talos palette and a palette
+// (defined by the talos-ui package), so tokens follow the Talos palette and a palette
 // change needs no rebuild of the highlighter. Shiki's built-in `css-variables`
-// theme was dropped because it paints tag names and string literals with one
+// theme does not fit: it paints tag names and string literals with one
 // variable (token-string-expression), which leaves HTML and Astro samples
 // two-tone.
 const v = (name) => `var(--talos-code-${name})`;
