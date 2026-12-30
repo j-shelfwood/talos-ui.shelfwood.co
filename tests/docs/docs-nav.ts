@@ -85,6 +85,11 @@ try {
     assert.equal(await page.locator("main header talos-motion-switch").count(), 0);
     await page.close();
   }
+  const reference = await browser.newPage();
+  await reference.goto(base + "/docs/instruments/gauge/");
+  const settings = reference.locator(".sandbox-settings");
+  assert(await settings.locator("td:nth-child(2) code", { hasText: "updated-at" }).count() > 0, "descriptions set code as code");
+  assert(!(await settings.innerText()).includes("`"));
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(start);
   await plain.locator(".docs-nav summary").filter({hasText: "Instruments"}).click();

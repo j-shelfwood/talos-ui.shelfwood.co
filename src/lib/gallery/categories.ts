@@ -355,6 +355,7 @@ export const categories: Category[] = [
       ".talos-footer": { purpose: "The site footer: link columns, brand, contact and copyright." },
       ".talos-brand": {
         purpose: "The brand mark and its wordmark.",
+        docs: "astro/brand-mark",
       },
       ".talos-backbtn": { purpose: "A back link with an arrow." },
       ".talos-notfound": { purpose: "The not-found page: a big code and a way on." },

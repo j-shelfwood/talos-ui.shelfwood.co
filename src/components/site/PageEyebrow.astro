@@ -15,6 +15,7 @@ const { trail } = Astro.props;
 </nav>
 <style>
   .page-eyebrow {display:flex;flex-wrap:wrap;gap:.25rem .75em}
-  a {color:inherit;text-decoration:none}
+  /* The padding makes a line of small text tall enough to tap; the margin keeps its height. */
+  a {color:inherit;text-decoration:none;padding-block:.5rem;margin-block:-.5rem}
   a:hover {color:var(--talos-foreground);text-decoration:underline;text-underline-offset:.35em}
 </style>

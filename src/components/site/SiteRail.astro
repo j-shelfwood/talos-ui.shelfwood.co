@@ -118,12 +118,11 @@ const groups = indexed ? [primary, resources] : [[...primary, ...resources]];
   .categories {flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--talos-edge-default)}
   .categories > span {margin:1rem 1.25rem;font:11px var(--talos-font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--talos-text-secondary)}
   .indexed .brand {padding:0 1.25rem;min-height:4rem;justify-content:flex-start;gap:.5rem}
-  .indexed .brand :global(.talos-brand-word) {display:inline;font-size:.85rem;letter-spacing:.18em}
+  .indexed .brand :global(.talos-brand-word) {font-size:.85rem;letter-spacing:.18em}
   .indexed small {display:block;margin-left:auto;padding:0;font-size:11px}
   .indexed .panel {display:flex;flex-direction:column;min-height:0}
   .indexed nav {position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;padding:.5rem .75rem;gap:2px;flex:none;overflow:visible;background:none;border:0}
   .indexed nav a {justify-content:flex-start;gap:.5rem;margin:0;padding:0 .45rem;min-height:40px;font-size:.83rem;font-weight:400}
-  .indexed nav span {display:inline}
   .indexed nav svg {width:16px;flex:none}
   .indexed nav:last-child {display:flex;flex-direction:row;justify-content:space-between;border-top:1px solid var(--talos-edge-default);padding:.25rem .6rem}
   .indexed nav:last-child a {flex:1;flex-direction:column;justify-content:center;gap:.3rem;min-height:3.5rem;font-size:.72rem}
@@ -175,7 +174,7 @@ const groups = indexed ? [primary, resources] : [[...primary, ...resources]];
     background:linear-gradient(180deg,color-mix(in srgb,currentColor 5%,var(--talos-background)),var(--talos-background));
   }
   .floating .brand {padding:0;height:100%}
-  .floating .brand :global(.talos-brand-word) {display:inline;font-size:.73rem;letter-spacing:.18em}
+  .floating .brand :global(.talos-brand-word) {font-size:.73rem;letter-spacing:.18em}
   .floating :is(a,summary):focus-visible {outline-offset:-3px}
   @media(min-width:821px){
     .floating details {margin-left:clamp(1rem,4vw,3rem)}
@@ -192,7 +191,6 @@ const groups = indexed ? [primary, resources] : [[...primary, ...resources]];
       box-shadow:none;
       transition:opacity .15s ease;
     }
-    .floating nav span {display:inline}
     .floating nav a:is([aria-current],:focus-visible) {opacity:1}
     .floating nav [aria-current] {box-shadow:inset 0 -1px currentColor}
     .floating nav svg,.floating small {display:none}

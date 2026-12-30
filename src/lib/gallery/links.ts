@@ -4,6 +4,8 @@ import { chapters, sandboxHref, slugToHref } from "@lib/docs/chapters";
 import { categories } from "./categories";
 import { isElement } from "@lib/sandbox/schema";
 
+const shortName = (card: Card) => card.name.replace(/^talos-/, "");
+
 /** The `workbench` name of a card's own page: a block that shares its name with an element keeps its dot. */
 const benchOf = (card: Card) => (card.kind === "block" && isElement(card.name) ? card.id : card.name);
 
@@ -18,7 +20,7 @@ function docsPage(card: Card, docs: CollectionEntry<"docs">[]): string {
       throw new Error(`gallery: ${card.id} names docs/${card.docs}, which does not exist`);
     return card.docs;
   }
-  const short = card.name.replace(/^talos-/, "");
+  const short = shortName(card);
   const mention = card.kind === "element" ? `<${card.name}` : card.name;
   const word = new RegExp(`(?<![\\w-])${mention.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9])(?!-(?!-))`, "g");
   let best: { id: string; score: number } | undefined;
@@ -33,7 +35,18 @@ function docsPage(card: Card, docs: CollectionEntry<"docs">[]): string {
   return best.id;
 }
 
-/** A component's own page sits in the docs chapter named after its category. */
+/** The component chapters are the categories, in the same order, after the guides. */
+function assertChapters() {
+  const labels = categories.map((c) => c.label);
+  const last = chapters.slice(-labels.length).map((c) => c.label);
+  if (last.join() !== labels.join()) throw new Error(`docs chapters end in ${last.join(", ")}; the categories are ${labels.join(", ")}`);
+}
+
+/** Whether a page is about this card: it is the card's workbench, or named after it. */
+const isOwnPage = (card: Card, page: CollectionEntry<"docs">) =>
+  page.data.workbench ? page.data.workbench === benchOf(card) : page.id.split("/").pop() === shortName(card);
+
+/** A component's own page sits in the docs chapter of its category. */
 function assertChapter(card: Card, page: string) {
   const chapter = chapters.find((c) => c.slugs.includes(page))?.label;
   const category = categories.find((c) => c.key === card.category)!.label;
@@ -41,12 +54,13 @@ function assertChapter(card: Card, page: string) {
 }
 
 export function galleryLinks(cards: Card[], docs: CollectionEntry<"docs">[]) {
-  const benches = new Map(docs.filter((d) => d.data.workbench).map((d) => [d.id, d.data.workbench!]));
+  assertChapters();
+  const pages = new Map(docs.map((d) => [d.id, d]));
   return new Map(
     cards.map((c) => {
       const page = docsPage(c, docs);
-      if (benches.get(page) === benchOf(c)) assertChapter(c, page);
-      return [c.id, benches.has(page) ? sandboxHref(page) : slugToHref(page)];
+      if (isOwnPage(c, pages.get(page)!)) assertChapter(c, page);
+      return [c.id, pages.get(page)!.data.workbench ? sandboxHref(page) : slugToHref(page)];
     }),
   );
 }

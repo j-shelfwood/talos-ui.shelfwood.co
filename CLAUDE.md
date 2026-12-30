@@ -104,14 +104,14 @@ in gallery cards).
   modifiers (`__item--online`) get a control only where `hints.parts` names
   the element: one per element, written on the first matching descendant (or
   the part's `selector`), its values narrowed by the part's `values`.
-- **Scenarios** are grouped by the first part of the docs page id. Each
-  `lib/sandbox/scenarios/<chapter>.ts` exports a default object keyed by
+- **Scenarios** are grouped by the folder of the docs page (`src/content/docs/<folder>/`). Each
+  `lib/sandbox/scenarios/<folder>.ts` exports a default object keyed by
   the exact `workbench` string, checked with `satisfies Record<string, Scenario>`.
   `lib/sandbox/scenarios.ts` discovers the files and rejects duplicate keys.
   Unconfigured components render with manifest defaults.
 - **Scenes** share `components/sandbox/SceneRenderer.astro` across the gallery
   and sandbox. Use chart, field or marketing data for standard layouts. For custom markup
-  or events, import a view from `@components/sandbox/scenes/<chapter>/` and
+  or events, import a view from `@components/sandbox/scenes/<folder>/` and
   mark its target with `data-sandbox-target`. Reuse `InstrumentWindow` and
   `InstrumentMetric` for telemetry panels. Shared fixtures live in
   `lib/sandbox/data/`. The Live data control uses `lib/shared/live-driver.ts`.
@@ -146,7 +146,7 @@ Converting one page (`src/content/docs/<group>/<page>.mdx`):
    `## How to use it` (the existing prose and demos). A class reference table
    stays as its own `## Classes` section at the end of the body.
 4. For a custom scene, control order or labels, add an entry in
-   `lib/sandbox/scenarios/<chapter>.ts`.
+   `lib/sandbox/scenarios/<folder>.ts`.
 5. `bun run check`, `bun run build`, then open the sandbox and
    the docs page at 1280 and 430 px.
 

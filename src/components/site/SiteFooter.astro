@@ -18,14 +18,15 @@ const links = [
   <div class="site-footer__controls">
     <talos-theme-toggle label="Light mode"></talos-theme-toggle>
     <talos-motion-switch label="Motion"></talos-motion-switch>
-    <span class="talos-eyebrow">Talos UI v{talosVersion}</span>
+    <small>v{talosVersion}</small>
   </div>
 </footer>
 <style>
   .site-footer {position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.5rem var(--site-gutter) 2rem;border-top:1px solid var(--talos-edge-default);font-size:var(--talos-text-sm)}
   :global(body.exhibition-site) .site-footer {max-width:76rem;width:calc(100% - 2 * var(--site-gutter));margin-inline:auto;padding-inline:0}
-  nav,.site-footer__controls {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem clamp(1rem,2vw,1.5rem)}
+  nav,.site-footer__controls {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem clamp(.8rem,2vw,1.5rem)}
   .site-footer__controls {gap:.75rem 1rem}
+  small {font:11px var(--talos-font-mono);color:var(--talos-text-secondary)}
   a {display:inline-flex;align-items:center;min-height:44px;color:var(--talos-text-secondary);text-decoration:none}
   a:hover {color:var(--talos-foreground);text-decoration:underline;text-underline-offset:.35em}
 </style>
