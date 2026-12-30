@@ -12,7 +12,7 @@ are pure developer-experience sugar on top.
 | Layer | Reach for it when | You add | Cost |
 | --- | --- | --- | --- |
 | **CSS** | You want chamfered panels, buttons, the grid and the ambient backdrop — styled with classes. | one `<link>` / `import` | ~9 KB gzip (`talos.css` + tokens); ~27 KB for `all.css` |
-| **+ Web components** | You need notched panels or the live instruments (gauge, meter, trend, flow, orbital, readout). | a `<script type="module">` | +57 KB gzip (the `talos-ui.js` bundle; the `wc` entry splits the same code over 46 chunks) |
+| **+ Web components** | You need notched panels or the live instruments (gauge, meter, trend, flow, orbital, readout). | a `<script type="module">` | +57 KB gzip (the `talos-ui.js` bundle; the `wc` entry splits the same code over many chunks) |
 | **Astro wrappers** | You're on Astro and want `<GlassPanel>` / `<Button>` instead of raw markup. | a component import | 0 KB (DX only) |
 
 ## Install
@@ -220,4 +220,5 @@ one.
 | Page turns grey, panels near-white | the Dark Reader extension is repainting it | add `<meta name="darkreader-lock">` (see **Dark Reader**) |
 | Fonts 404 | the `@font-face` URLs can't resolve relative to your CSS | use the vendor copy so `fonts/` sits beside `talos.css` |
 
-See **Web components** for the full instrument set and **Tokens** to retheme.
+See [Instruments](/docs/instruments/overview/) for the full instrument set and
+[Tokens](/docs/tokens/) to retheme.

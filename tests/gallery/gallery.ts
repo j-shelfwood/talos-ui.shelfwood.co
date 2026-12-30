@@ -198,8 +198,8 @@ for (const width of [768, 1280, 1920]) {
     await current.press("Home");
   }
   const title = () => p.evaluate(() => {
-    const t = document.querySelector(".gallery__title")!.getBoundingClientRect();
-    return document.elementFromPoint(t.left + 4, t.top + t.height / 2)?.closest(".gallery__title") != null;
+    const t = document.querySelector(".page-head__title")!.getBoundingClientRect();
+    return document.elementFromPoint(t.left + 4, t.top + t.height / 2)?.closest(".page-head__title") != null;
   });
   assert.ok(await title(), `${width}px: at rest the page title is not covered`);
   await p.evaluate(() => window.scrollTo(0, 1500));

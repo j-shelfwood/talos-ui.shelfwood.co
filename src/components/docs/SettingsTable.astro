@@ -3,6 +3,7 @@
  * The Settings reference of a workbench page: one row per control, from the
  * same schema the panel renders, so the table and the controls cannot differ.
  */
+import Described from "./Described.astro";
 import { takes, workbenchSettings, writtenAs } from "@lib/sandbox/schema";
 import type { Workbench } from "@lib/sandbox/types";
 
@@ -18,7 +19,7 @@ const shown = (d: string | null) => (d === null || d === "" ? "—" : d);
     {settings.map((s) => (
       <tr>
         <td>{s.label}</td>
-        <td>{s.description ?? ""}</td>
+        <td><Described text={s.description} /></td>
         <td><code>{writtenAs(s)}</code></td>
         <td>{takes(s)}</td>
         <td>{s.kind === "switch" ? "off" : shown(s.default)}</td>

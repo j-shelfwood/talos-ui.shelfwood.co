@@ -76,9 +76,9 @@ try {
     }
     const scheme = () => page.locator("html").getAttribute("data-talos-scheme");
     const initial = await scheme();
-    await page.locator("#sun").click();
+    await page.locator(".site-footer talos-theme-toggle").click();
     assert.notEqual(await scheme(), initial);
-    await page.locator("#sun").click();
+    await page.locator(".site-footer talos-theme-toggle").click();
     assert.equal(await scheme(), initial);
     const title = page.locator("#caption");
     await title.fill("a".repeat(32) + "🎨");
@@ -120,14 +120,14 @@ try {
           document.body.dataset.swaps = String(++swaps);
         });
       });
-      await page.locator("#sun").click();
+      await page.locator(".site-footer talos-theme-toggle").click();
       await page.locator('a[href="/showcase/#mixer"]').click();
       await page.waitForSelector('body[data-swaps="1"] #wave[data]');
       assert.equal(await scheme(), "light");
       await nav.getByText("Overview").click();
-      await page.waitForSelector('body[data-swaps="2"] #sun');
+      await page.waitForSelector('body[data-swaps="2"] #caption');
       await checkMotion(true);
-      await page.locator("#sun").click();
+      await page.locator(".site-footer talos-theme-toggle").click();
       assert.equal(await scheme(), initial);
       await page.locator("[data-tune-motion]").uncheck();
       assert.equal(await page.locator("html").getAttribute("data-talos-motion"), "off");

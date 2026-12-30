@@ -88,7 +88,7 @@ interface FieldScene {
   help?: string;
 }
 
-/** Site examples and control overrides, grouped by documentation chapter. */
+/** Site examples and control overrides, grouped by the first part of the docs page id. */
 export interface Scenario {
   /** Custom templates receive card=true in the gallery to omit workbench aids. */
   scene?: MarketingScene | ChartScene | FieldScene | ((props: { card?: boolean }) => unknown);

@@ -223,7 +223,7 @@ export function mountGallery(root: HTMLElement) {
     });
     t.addEventListener("click", () => {
       if (bar.hasAttribute("data-stuck")) {
-        const top = root.querySelector(".gallery__head")!.getBoundingClientRect().bottom;
+        const top = root.querySelector(".page-head")!.getBoundingClientRect().bottom;
         window.scrollBy(0, top - bar.getBoundingClientRect().top);
       }
       view = t.dataset.galleryTab!;

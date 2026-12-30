@@ -1,6 +1,6 @@
 ---
 /**
- * The tune panel ("Every component"): presets and controls that restyle every
+ * The tune panel ("Appearance"): presets and controls that restyle every
  * talos component on the page at once through the package's own tokens and
  * switches, a data scenario every instrument follows, Reset, and an export of
  * the changed tokens as CSS. Any number of panels may sit on one page; they
@@ -11,15 +11,13 @@
 import { ACCENTS, BANDS, DATA_STATES, DEFAULTS, PRESETS, RANGES, SCHEMES } from "@lib/tune/tune-state";
 
 interface Props {
-  /** Heading of the disclosure. */
-  title?: string;
   /** "panel" stacks the controls; "bar" lays them in one compact strip. */
   variant?: "panel" | "bar";
   /** Force it open at every width (otherwise folded at phone width). */
   open?: boolean;
 }
 
-const { title = "Every component", variant = "panel", open = false } = Astro.props;
+const { variant = "panel", open = false } = Astro.props;
 const uid = `tune-${Math.random().toString(36).slice(2, 8)}`;
 const sliders = [
   { key: "density", label: "Density", token: "--talos-density-scale" },
@@ -31,7 +29,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 <details class:list={["tune", `tune--${variant}`]} data-tune data-tune-open={open ? "always" : undefined} open>
   <summary class="tune__head">
-    <span class="tune__title">{title}</span>
+    <span class="tune__title">Appearance</span>
     <span class="tune__look" data-tune-look>Console</span>
   </summary>
 

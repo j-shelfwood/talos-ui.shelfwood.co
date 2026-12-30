@@ -1,0 +1,8 @@
+---
+/** A manifest description, with its `code spans` set as code. */
+interface Props {
+  text?: string;
+}
+const parts = (Astro.props.text ?? "").split(/`([^`]+)`/);
+---
+{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}

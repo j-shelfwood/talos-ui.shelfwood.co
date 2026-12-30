@@ -7,12 +7,19 @@ import Meta from "@components/site/Meta.astro";
 import FontPreload from "@components/site/FontPreload.astro";
 import TuneBoot from "@components/tune/TuneBoot.astro";
 import SiteRail from "@components/site/SiteRail.astro";
+import SiteFooter from "@components/site/SiteFooter.astro";
 
 interface Props {
   title?: string;
   description?: string;
   /** Which nav link to mark active. */
   navActive?: string;
+  /**
+   * The chrome: "exhibition" floats the nav over a centred page, "indexed" is
+   * the rail with an index of the section in it, "compact" the icon rail
+   * around a full-screen tool.
+   */
+  shell: "exhibition" | "indexed" | "compact";
   /** "main" wraps the slot in a full-width, nav-offset <main>; "bare" leaves it raw. */
   frame?: "main" | "bare";
 }
@@ -20,10 +27,10 @@ const {
   title = "Talos UI",
   description = "Dark-monochrome HUD design system — chamfered panels, Oxanium type, ambient grid, composable web components.",
   navActive,
+  shell,
   frame = "main",
 } = Astro.props;
-const exhibition = navActive === "home" || navActive === "showcase";
-const indexed = navActive === "docs" || (navActive === "gallery" && frame === "main");
+const exhibition = shell === "exhibition";
 const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
 ---
 
@@ -40,10 +47,10 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
     {exhibition && <ClientRouter fallback="swap" />}
     <script is:inline defer src="https://analytics.shelfwood.co/script.js" data-website-id="e3c24b45-4c0e-46f5-8fba-bd6db09fcacd" data-domains="talos-ui.shelfwood.co"></script>
   </head>
-  <body class:list={{ "compact-site": frame === "bare" && !exhibition && !indexed, "indexed-site": indexed, "exhibition-site": exhibition }}>
+  <body class={`${shell}-site`}>
     <a class="skip-link" href="#content">Skip to content</a>
     {!exhibition && <div class="ambient-overlay"></div>}
-    <SiteRail active={navActive} indexed={indexed}><slot name="chapters" /></SiteRail>
+    <SiteRail active={navActive} shell={shell}><slot name="chapters" /></SiteRail>
 
     {
       frame === "main" ? (
@@ -52,6 +59,7 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
         <slot />
       )
     }
+    {shell !== "compact" && <SiteFooter />}
 
     <script>
       // Register package components and track pointer position for panel sheen.
@@ -71,16 +79,23 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
       :root {
         color-scheme: dark;
         --site-nav-h: 0px;
-        --rail: clamp(11rem, 15vw, 15rem);
+        --rail: 5rem;
         /* Inline page padding and column gutter. Pages use the full viewport
            width; this is the only space they keep at the edges. */
         --site-gutter: clamp(1rem, 2.5vw, 3rem);
+        /* Space between the top of the page (or the nav over it) and its head. */
+        --site-page-top: clamp(2rem, 4vw, 4rem);
+        /* The page titles: display on the exhibition pages, page on docs and
+           the component overview, compact in a sandbox's one-line head. The
+           viewport bound keeps a one-word display title inside a phone. */
+        --site-title-display: min(calc(clamp(1.7rem, 3.5vw + 0.9rem, 4.3rem) * var(--talos-type-scale)), 9.5vw);
+        --site-title-page: calc(clamp(1.8rem, 3.5vw, 2.6rem) * var(--talos-type-scale));
+        --site-title-compact: calc(clamp(1.3rem, 2vw, 1.9rem) * var(--talos-type-scale));
+        --site-title-section: clamp(1.45rem, 3vw, 2.4rem);
       }
-      body.compact-site { --rail: 5rem; }
-      @media(max-width:1099px) { body { --rail: 5rem; } }
       @media(min-width:821px) { body.indexed-site { --rail: clamp(17.5rem, 21vw, 20rem); } }
       @media(max-width:820px) {
-        body, body.compact-site { --rail: 0px; --site-nav-h: 4rem; }
+        body { --rail: 0px; --site-nav-h: 4rem; }
       }
       body.exhibition-site {
         --rail: 0px;
@@ -115,6 +130,8 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
           outline-offset: var(--talos-focus-ring-offset);
         }
       }
+      body.exhibition-site main h1 { font-size: var(--site-title-display); font-weight: 200; }
+      body.exhibition-site main h2 { font-size: var(--site-title-section); line-height: 1.25; letter-spacing: 0.12em; }
       /* Skip link: first tab stop, visible only while focused. */
       .skip-link {
         position: fixed;
@@ -136,7 +153,7 @@ const pageTitle = title === "Talos UI" ? title : `${title} — Talos UI`;
       .base-main {
         position: relative;
         z-index: 2;
-        padding: calc(var(--site-nav-h) + 2rem) var(--site-gutter) 6rem;
+        padding: calc(var(--site-nav-h) + var(--site-page-top)) var(--site-gutter) 6rem;
       }
 
     </style>

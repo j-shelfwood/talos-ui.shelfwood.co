@@ -55,7 +55,7 @@ try {
     await search.fill("tokens");
     await search.press("Enter");
     await check("/docs/tokens/");
-    assert.equal(await page.locator(".docs-title").innerText().then(s => s.toLowerCase()), "tokens");
+    assert.equal(await page.locator(".page-head__title").innerText().then(s => s.toLowerCase()), "tokens");
     await page.locator('.docs-steps [rel="prev"]').click();
     await check("/docs/getting-started/");
     await page.goBack();
