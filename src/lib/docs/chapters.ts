@@ -60,6 +60,9 @@ export const chapters = [
       "charts/ridge",
       "instruments/histogram",
       "instruments/matrix",
+      "views/timeline",
+      "views/graph",
+      "views/canvas",
     ],
   },
   {
@@ -195,9 +198,6 @@ export const chapters = [
       "page/speed",
       "page/gestures",
       "prose",
-      "views/timeline",
-      "views/graph",
-      "views/canvas",
     ],
   },
   {

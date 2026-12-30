@@ -71,6 +71,12 @@ export const categories: Category[] = [
       "talos-waterfall": {},
       "talos-histogram": {},
       "talos-matrix": {},
+      ".talos-timeline": {
+        purpose: "Runs of work as bars on a shared time axis, one lane per agent.",
+      },
+      ".talos-graph": {
+        purpose: "The chrome of a pannable, zoomable node-graph canvas.",
+      },
     },
   },
   {
@@ -325,12 +331,6 @@ export const categories: Category[] = [
       "talos-motion-switch": {},
       ".prose": {
         purpose: "Long-form article typography in the talos palette.",
-      },
-      ".talos-timeline": {
-        purpose: "Runs of work as bars on a shared time axis, one lane per agent.",
-      },
-      ".talos-graph": {
-        purpose: "The chrome of a pannable, zoomable node-graph canvas.",
       },
       ".talos-page-heading": { purpose: "A page title with its crumbs, lead and actions." },
     },
