@@ -30,8 +30,9 @@ function names(list: string | undefined, path: string) {
  * Ends the process with the result.
  */
 export async function sweep(paths: string[], check: (page: Page, path: string) => Promise<string>) {
-  const browser = await launchBrowser();
   const chosen = paths.filter((path) => names(process.env.ONLY, path));
+  assert.ok(chosen.length > 0, `ONLY=${process.env.ONLY} names a page of this suite`);
+  const browser = await launchBrowser();
   let failed = 0;
   for (const path of chosen) {
     const context = await browser.newContext({
