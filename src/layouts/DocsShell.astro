@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import { navNeighbours, slugToHref } from "@lib/docs/navigation";
+import PageHead from "@components/site/PageHead.astro";
 import DocsNav from "@components/docs/DocsNav.astro";
 import "../styles/docs-sections.css";
 import "../styles/docs-prose.css";
@@ -18,26 +19,22 @@ const { title, description, slug, headings, sandbox } = Astro.props;
 const { group, prev, next } = navNeighbours(slug);
 ---
 
-<BaseLayout title={title} description={description} navActive="docs" frame="bare">
+<BaseLayout title={title} description={description} navActive="docs" shell="indexed" frame="bare">
   <DocsNav slot="chapters" slug={slug} headings={headings} />
   <div class="docs-frame">
-
-      <main class="docs-main" id="content">
-        <div class="docs-head talos-stack">
-          <span class="talos-eyebrow">Docs &nbsp; / &nbsp; {group?.label}</span>
-          <h1 class="docs-title">{title}</h1>
-          {description && <p class="talos-muted docs-lede">{description}</p>}
-          {sandbox && (
-            <a class="talos-button talos-button--secondary talos-button--sm docs-sandbox" href={sandbox}>Open the sandbox →</a>
-          )}
-        </div>
-        <article class="docs-prose">
-          <slot />
-        </article>
-        <nav class="docs-steps" aria-label="Chapter pages">
-          {prev && <a rel="prev" href={slugToHref(prev.slug)}><small>← Previous</small>{prev.label}</a>}
-          {next && <a rel="next" href={slugToHref(next.slug)}><small>Next →</small>{next.label}</a>}
-        </nav>
-      </main>
-    </div>
+    <main class="docs-main" id="content">
+      <PageHead trail={[{ label: "Docs", href: "/docs/getting-started/" }, { label: group!.label }]} title={title} lead={description}>
+        {sandbox && (
+          <a class="talos-button talos-button--secondary talos-button--sm docs-sandbox" href={sandbox}>Open the sandbox →</a>
+        )}
+      </PageHead>
+      <article class="docs-prose">
+        <slot />
+      </article>
+      <nav class="docs-steps" aria-label="Chapter pages">
+        {prev && <a rel="prev" href={slugToHref(prev.slug)}><small>← Previous</small>{prev.label}</a>}
+        {next && <a rel="next" href={slugToHref(next.slug)}><small>Next →</small>{next.label}</a>}
+      </nav>
+    </main>
+  </div>
 </BaseLayout>

@@ -71,6 +71,12 @@ export const categories: Category[] = [
       "talos-waterfall": {},
       "talos-histogram": {},
       "talos-matrix": {},
+      ".talos-timeline": {
+        purpose: "Runs of work as bars on a shared time axis, one lane per agent.",
+      },
+      ".talos-graph": {
+        purpose: "The chrome of a pannable, zoomable node-graph canvas.",
+      },
     },
   },
   {
@@ -326,12 +332,6 @@ export const categories: Category[] = [
       ".prose": {
         purpose: "Long-form article typography in the talos palette.",
       },
-      ".talos-timeline": {
-        purpose: "Runs of work as bars on a shared time axis, one lane per agent.",
-      },
-      ".talos-graph": {
-        purpose: "The chrome of a pannable, zoomable node-graph canvas.",
-      },
       ".talos-page-heading": { purpose: "A page title with its crumbs, lead and actions." },
     },
   },
@@ -355,6 +355,7 @@ export const categories: Category[] = [
       ".talos-footer": { purpose: "The site footer: link columns, brand, contact and copyright." },
       ".talos-brand": {
         purpose: "The brand mark and its wordmark.",
+        docs: "astro/brand-mark",
       },
       ".talos-backbtn": { purpose: "A back link with an arrow." },
       ".talos-notfound": { purpose: "The not-found page: a big code and a way on." },

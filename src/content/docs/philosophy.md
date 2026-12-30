@@ -77,5 +77,5 @@ decoration wearing a function's coat.
 The center of gravity is the **data-binding primitive layer** — components that
 take a value and render its *meaning* (gauges, trend lines, threshold meters,
 flow lines) — and the **non-document layouts** that show the alternative to the
-A4 column. The chamfered panels and the card gallery are the frame and the
+A4 column. The chamfered panels and the component collection are the frame and the
 reference. The point is the instruments.

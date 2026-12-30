@@ -76,9 +76,9 @@ try {
     }
     const scheme = () => page.locator("html").getAttribute("data-talos-scheme");
     const initial = await scheme();
-    await page.locator("#sun").click();
+    await page.locator(".site-footer talos-theme-toggle").click();
     assert.notEqual(await scheme(), initial);
-    await page.locator("#sun").click();
+    await page.locator(".site-footer talos-theme-toggle").click();
     assert.equal(await scheme(), initial);
     const title = page.locator("#caption");
     await title.fill("a".repeat(32) + "🎨");
@@ -120,17 +120,22 @@ try {
           document.body.dataset.swaps = String(++swaps);
         });
       });
-      await page.locator("#sun").click();
+      await page.locator(".site-footer talos-theme-toggle").click();
       await page.locator('a[href="/showcase/#mixer"]').click();
       await page.waitForSelector('body[data-swaps="1"] #wave[data]');
       assert.equal(await scheme(), "light");
       await nav.getByText("Overview").click();
-      await page.waitForSelector('body[data-swaps="2"] #sun');
+      await page.waitForSelector('body[data-swaps="2"] #caption');
       await checkMotion(true);
-      await page.locator("#sun").click();
+      await page.locator(".site-footer talos-theme-toggle").click();
       assert.equal(await scheme(), initial);
-      await page.locator("[data-tune-motion]").uncheck();
+      await page.locator(".site-footer talos-motion-switch").click();
       assert.equal(await page.locator("html").getAttribute("data-talos-motion"), "off");
+      assert(!(await page.locator("[data-tune-motion]").isChecked()));
+      for (const path of ["/showcase/", "/gallery/", "/docs/tokens/", "/404.html"]) {
+        const html = await (await page.request.get(base + path)).text();
+        assert.match(html, /<talos-theme-toggle[^]*<talos-motion-switch/, `${path} ends in the site footer`);
+      }
       await page.locator("[data-tune-motion]").check();
       await title.fill("Hi");
       assert.equal(await page.locator("#remaining").textContent(), "30 characters left");

@@ -5,15 +5,16 @@
  * ways back in a panel on the right. Narrow screens stack the two.
  */
 import Landing from "../layouts/Landing.astro";
+import PageEyebrow from "../components/site/PageEyebrow.astro";
 import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
 ---
 
-<Landing title="Signal lost">
+<Landing title="Signal lost" shell="exhibition">
   <div class="lost">
     <div class="lost__signal">
-      <span class="talos-eyebrow">// ERR — 404 · NO SIGNAL</span>
+      <PageEyebrow trail={[{ label: "Talos UI", href: "/" }, { label: "Error 404" }]} />
       <span class="lost__code" aria-hidden="true">404</span>
-      <h1 class="lost__title">SIGNAL LOST</h1>
+      <h1 class="lost__title">Signal lost</h1>
     </div>
 
     <GlassPanel>
@@ -23,9 +24,9 @@ import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
           either never existed or has been re-zoned.
         </p>
         <div class="talos-row lost__actions">
-          <a class="talos-button" href="/">Return to console</a>
+          <a class="talos-button" href="/">Overview</a>
           <a class="talos-button talos-button--ghost" href="/docs/getting-started/">Read the docs</a>
-          <a class="talos-button talos-button--ghost" href="/gallery/">See components</a>
+          <a class="talos-button talos-button--ghost" href="/gallery/">Browse components</a>
         </div>
         <div class="talos-status" aria-hidden="true">
           <span class="talos-status__item talos-status__item--offline">Route offline</span>
@@ -38,6 +39,8 @@ import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
 
 <style>
   .lost {
+    max-width: 76rem;
+    margin-inline: auto;
     display: grid;
     gap: clamp(1.5rem, 4vw, 5rem);
     align-items: center;
@@ -49,7 +52,7 @@ import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
     min-width: 0;
   }
   .lost__code {
-    font-size: calc(clamp(6rem, 24vw, 30rem) * var(--talos-type-scale, 1));
+    font-size: calc(clamp(6rem, 20vw, 17rem) * var(--talos-type-scale, 1));
     font-weight: 300;
     line-height: 0.85;
     letter-spacing: -0.02em;
@@ -59,9 +62,8 @@ import GlassPanel from "@j_shelfwood/talos-ui/astro/GlassPanel.astro";
   }
   .lost__title {
     margin: 0;
-    font-size: calc(clamp(2.5rem, 6vw, 8rem) * var(--talos-type-scale, 1));
-    line-height: 1;
-    letter-spacing: 0.01em;
+    line-height: 1.1;
+    letter-spacing: 0.22em;
   }
   .lost__body {
     gap: 1.5rem;

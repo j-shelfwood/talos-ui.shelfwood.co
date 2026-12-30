@@ -7,12 +7,11 @@ import Studies from "@components/home/Studies.astro";
 import Exhibition from "@components/home/Exhibition.astro";
 import TunePanel from "@components/tune/TunePanel.astro";
 import {buildCatalog} from "@lib/gallery/catalog";
-import {talosVersion} from "@lib/talos-version";
 const snippet = `<talos-rating label="Score" value="3" max="5"></talos-rating>`;
 const {cards}=buildCatalog();
 const elements=cards.filter(c=>c.kind==="element").length;
 ---
-<BaseLayout navActive="home" frame="bare" description="Explore Talos UI, a collection of web components and CSS for interactive tools.">
+<BaseLayout navActive="home" shell="exhibition" frame="bare" description="Explore Talos UI, a collection of web components and CSS for interactive tools.">
   <LightField/>
   <main id="content">
     <header>
@@ -22,25 +21,21 @@ const elements=cards.filter(c=>c.kind==="element").length;
       </div>
       <p>Web components and CSS for interactive tools.</p>
       <a class="talos-button" href="#components">Explore components <span aria-hidden="true">↓</span></a>
-      <div class="utilities">
-        <small>Talos UI &nbsp; / &nbsp; v{talosVersion}</small>
-        <button id="sun" aria-label="Switch between light and dark themes"><span aria-hidden="true">◐</span> Theme</button>
-      </div>
     </header>
     <section id="components">
-      <small>01 / Collection</small>
+      <span class="talos-eyebrow">01 / Collection</span>
       <h2>Component samples</h2>
       <p>Try a control, then select its name to edit settings and view code.</p>
       <Exhibition/>
       <a class="more" href="/gallery/">Browse {elements} web components and {cards.length-elements} CSS families →</a>
     </section>
     <section>
-      <small>02 / Composition</small>
+      <span class="talos-eyebrow">02 / Composition</span>
       <h2>Working interfaces</h2>
       <ShowcaseLinks home/>
     </section>
     <section>
-      <small>03 / Interaction</small>
+      <span class="talos-eyebrow">03 / Interaction</span>
       <h2>Live character count</h2>
       <p>Edit the title to see how the counter responds near the 32-character limit.</p>
       <div class="demo">
@@ -51,25 +46,25 @@ const elements=cards.filter(c=>c.kind==="element").length;
       </div>
     </section>
     <section>
-      <small>04 / Design studies</small>
+      <span class="talos-eyebrow">04 / Design studies</span>
       <h2>Everyday interactions</h2>
       <p>Two ways to turn a visual choice into a form value. Try them directly on the page.</p>
       <Studies/>
     </section>
     <section id="appearance">
-      <small>05 / Appearance</small>
+      <span class="talos-eyebrow">05 / Appearance</span>
       <h2>Customize appearance</h2>
       <p>Adjust the design tokens, inspect the result and copy your CSS.</p>
-      <TunePanel title="Appearance settings" variant="bar" open/>
+      <TunePanel variant="bar" open/>
       <div class="preview">
         <talos-gauge label="Mix" value="64" max="100" warn="75" crit="90" unit="%" size="130"/>
         <talos-meter label="Level" value="45" max="100" warn="75" crit="90" width="210"/>
         <talos-toggle label="View" options="one:Mono,two:Stereo" value="two"/>
-        <a class="talos-button" href="/gallery/">Open gallery</a>
+        <a class="talos-button" href="/gallery/">Browse components</a>
       </div>
     </section>
     <section>
-      <small>06 / Installation</small>
+      <span class="talos-eyebrow">06 / Installation</span>
       <h2>Start building</h2>
       <p>Install the package, load the styles and register the web components once in your app.</p>
       <div class="install"><code>bun add @j_shelfwood/talos-ui</code><talos-copy value="bun add @j_shelfwood/talos-ui"><button class="talos-button">Copy</button></talos-copy></div>
@@ -89,12 +84,8 @@ import "@j_shelfwood/talos-ui/wc";</code></pre>
   </main>
 </BaseLayout>
 <script>
-  import {setTune} from "@lib/tune/tune";
   document.addEventListener("astro:page-load", () => {
-    if (!document.querySelector("#sun")) return;
-    document.querySelector("#sun")!.addEventListener("click", () => {
-      setTune({scheme:document.documentElement.dataset.talosScheme === "light" ? "dark" : "light"});
-    });
+    if (!document.querySelector("#caption")) return;
     const caption = document.querySelector<HTMLInputElement>("#caption")!;
     const bar = document.querySelector<HTMLProgressElement>(".demo progress")!;
     const counter = document.querySelector<HTMLOutputElement>("#remaining")!;
@@ -115,22 +106,18 @@ import "@j_shelfwood/talos-ui/wc";</code></pre>
   main {position:relative;max-width:76rem;margin:auto;padding-inline:clamp(1.25rem,5vw,4rem)}
   header {position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
     min-height:max(100svh,32rem);padding:var(--site-nav-h) 0;box-sizing:border-box}
-  .identity {display:flex;align-items:center;gap:.22em;font-size:clamp(1.9rem,3.8vw + 1rem,5.25rem)}
-  h1 {font-size:inherit;line-height:1;font-weight:200;letter-spacing:.35em;white-space:nowrap;word-spacing:-.24em}
+  .identity {display:flex;align-items:center;gap:.22em;font-size:var(--site-title-display)}
+  .identity h1 {font-size:inherit;line-height:1;letter-spacing:.35em;white-space:nowrap;word-spacing:-.24em}
   .identity img {width:1.28em;height:auto;filter:drop-shadow(0 0 .04em white) drop-shadow(0 0 .22em #ffffff80)}
   :global([data-talos-scheme="light"]) .identity img {filter:invert(1)}
   header p {font-size:clamp(.94rem,1.1vw,1.1rem);letter-spacing:.04em;margin:1.35rem 0 2.5rem;opacity:.85}
   header a {background:color-mix(in srgb,currentColor 7%,transparent);gap:1.25rem;min-height:44px}
   header a:hover {background:color-mix(in srgb,currentColor 15%,transparent)}
-  .utilities,#sun {display:flex;align-items:center;gap:1.25rem}
-  .utilities {position:absolute;inset:auto 0 1.6rem;justify-content:space-between}
-  #sun {font:11px var(--talos-font-mono);background:none;border:0;color:inherit;cursor:pointer;gap:.6rem;min-height:44px;letter-spacing:.1em;text-transform:uppercase}
-  #sun span {font-size:1.2rem}
-  small,.demo label {font:11px var(--talos-font-mono);letter-spacing:.14em;text-transform:uppercase;opacity:.72}
+  .demo label {font:11px var(--talos-font-mono);letter-spacing:.14em;text-transform:uppercase;opacity:.72}
   section {text-align:center;border-top:1px solid var(--talos-edge-default);padding-block:clamp(3.5rem,6vw,6rem);scroll-margin-top:var(--site-nav-h)}
   #components {scroll-margin-top:0;padding-top:calc(var(--site-nav-h) + 2rem)}
   section > :global(div),section > :global(details) {text-align:left}
-  h2 {font-size:clamp(1.45rem,3vw,2.4rem);line-height:1.3;letter-spacing:.09em;margin:1rem auto 1.25rem;text-wrap:balance}
+  h2 {margin:1rem auto 1.25rem;text-wrap:balance}
   p {font-size:1rem;line-height:1.65;max-width:58ch;letter-spacing:normal;text-wrap:balance;text-align:center;margin:0 auto 3rem;opacity:.8}
   a:not(.talos-button) {color:inherit;text-underline-offset:.4em}
   .more,.actions a {display:inline-flex;align-items:center;min-height:44px;text-wrap:balance}
@@ -154,10 +141,7 @@ import "@j_shelfwood/talos-ui/wc";</code></pre>
   pre {white-space:pre-wrap;line-height:1.75;text-align:left}
   @media(max-width:600px){
     header p {max-width:30ch}
-    .utilities {justify-content:center}
     .actions {gap:.5rem 1.5rem}
-    .utilities small {display:none}
-    h2 {letter-spacing:.08em}
   }
   @media(prefers-reduced-motion:no-preference) {
     .identity {animation:focus .9s ease-out backwards}

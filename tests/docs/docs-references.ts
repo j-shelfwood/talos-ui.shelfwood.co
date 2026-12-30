@@ -6,13 +6,16 @@
  * Run: bun run test:docs-references
  */
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import pkg from "../../package.json";
 
-const read = async (pattern: string) =>
-  Promise.all([...new Bun.Glob(pattern).scanSync(".")].map(async (file) => ({ file, text: await Bun.file(file).text() })));
+const read = (dir: string) =>
+  readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((name) => /\.(astro|css|mdx?|mjs|ts)$/.test(name))
+    .map((name) => ({ file: `${dir}/${name}`, text: readFileSync(`${dir}/${name}`, "utf8") }));
 
-const site = await read("{src,config}/**/*.{astro,css,md,mdx,mjs,ts}");
-const talos = await read("node_modules/@j_shelfwood/talos-ui/src/**/*.{astro,css,ts}");
+const site = [...read("src"), ...read("config")];
+const talos = read("node_modules/@j_shelfwood/talos-ui/src");
 
 const minor = pkg.dependencies["@j_shelfwood/talos-ui"].split(".").slice(0, 2).join(".");
 const pins = site.flatMap(({ file, text }) => [...text.matchAll(/npm\/@j_shelfwood\/talos-ui@([\d.]+)/g)].map((m) => ({ file, pin: m[1] })));

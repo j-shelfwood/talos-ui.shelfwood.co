@@ -1,0 +1,23 @@
+---
+/** The head of a docs page and of the component overview: trail, title, lead and what the page offers first (the slot). */
+import type { ComponentProps } from "astro/types";
+import PageEyebrow from "./PageEyebrow.astro";
+
+interface Props {
+  trail: ComponentProps<typeof PageEyebrow>["trail"];
+  title: string;
+  lead?: string;
+}
+const { trail, title, lead } = Astro.props;
+---
+<header class="page-head">
+  <PageEyebrow trail={trail} />
+  <h1 class="page-head__title">{title}</h1>
+  {lead && <p class="talos-muted page-head__lead">{lead}</p>}
+  <slot />
+</header>
+<style>
+  .page-head {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;justify-items:start;margin-bottom:2.5rem}
+  .page-head__title {font-size:var(--site-title-page);line-height:1.05;overflow-wrap:anywhere}
+  .page-head__lead {max-width:60ch;margin:.5rem 0;font-size:var(--talos-text-md)}
+</style>

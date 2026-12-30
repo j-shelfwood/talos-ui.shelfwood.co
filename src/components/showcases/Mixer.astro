@@ -11,7 +11,7 @@ const presets = [
 ];
 ---
 <section id="mixer">
-  <small>01 / Sound</small>
+  <span class="talos-eyebrow">01 / Sound</span>
   <h2>Audio mixer</h2>
   <p>Layer three sine waves into a chord. Mute a voice to hear its contribution or compare the blends below.</p>
   <div class="deck">
@@ -47,9 +47,9 @@ const presets = [
   </div>
 </section>
 <style>
-  small,h2,p {display:block;text-align:center}
-  small {font:11px monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.72}
-  h2 {font-size:clamp(1.45rem,3vw,2.4rem);font-weight:300;line-height:1.2;letter-spacing:.14em;margin:1.15rem auto}
+  h2,p {display:block;text-align:center}
+  .talos-eyebrow {display:block;text-align:center}
+  h2 {margin:1.15rem auto}
   p {line-height:1.6;opacity:.8;max-width:50ch;margin:0 auto 2.5rem;text-wrap:balance;font-size:1rem}
   @media(pointer:coarse){button,select,input {min-height:44px}}
   .deck {container-type:inline-size;border-block:1px solid var(--talos-edge-default);max-width:66rem;margin:auto}
@@ -75,7 +75,7 @@ const presets = [
   .voice {display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;padding-top:.5rem}
   label,input {grid-column:1/-1}
   label {font-size:1rem}
-  span,output {font:13px monospace}
+  .voice span,output {font:13px monospace}
   input {min-width:0;width:100%;margin:0;cursor:pointer}
   .voice:has([aria-pressed=true]) label {text-decoration:line-through;opacity:.7}
   a {color:inherit;text-underline-offset:.35em;font-size:.95rem}

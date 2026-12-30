@@ -4,13 +4,14 @@
  * `workbench:` frontmatter gets one at /sandbox/<group>/<name>/. The stage,
  * control panel and code pane fill the viewport under the nav; the header
  * names the component and links to its technical docs, which carry no
- * sandbox of their own. The gallery opens here.
+ * sandbox of their own. The component overview opens here.
  */
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Sandbox from "@components/sandbox/Sandbox.astro";
 import SceneRenderer from "@components/sandbox/SceneRenderer.astro";
 import DefaultScene from "@components/sandbox/DefaultScene.astro";
+import PageEyebrow from "@components/site/PageEyebrow.astro";
 import TunePanel from "@components/tune/TunePanel.astro";
 import { workbenchFor } from "@lib/sandbox/scenarios";
 import { navNeighbours, sandboxHref, slugToHref } from "@lib/docs/navigation";
@@ -32,22 +33,22 @@ const link = (i: { label: string; slug: string } | null) => (i ? { label: i.labe
 const name = workbench.tag ? `<${workbench.tag}>` : `.${workbench.block}`;
 ---
 
-<BaseLayout title={`${entry.data.title} sandbox`} description={entry.data.description} navActive="gallery" frame="bare">
+<BaseLayout title={`${entry.data.title} sandbox`} description={entry.data.description} navActive="gallery" shell="compact" frame="bare">
   <main class="sandbox-page" id="content">
     <header class="sandbox-page__head">
       <div class="sandbox-page__name">
-        <span class="talos-eyebrow">// Sandbox{group ? ` · ${group.label}` : ""}</span>
+        <PageEyebrow trail={[{ label: "Components", href: "/gallery/" }, { label: group!.label }]} />
         <h1 class="sandbox-page__title">{entry.data.title} <code>{name}</code></h1>
       </div>
       {entry.data.description && <p class="talos-muted sandbox-page__lede">{entry.data.description}</p>}
       <nav class="sandbox-page__links" aria-label="Elsewhere">
-        <a class="talos-button talos-button--ghost talos-button--sm" href="/gallery/">← Gallery</a>
+        <a class="talos-button talos-button--ghost talos-button--sm" href="/gallery/">← Components</a>
         <a class="talos-button talos-button--secondary talos-button--sm" href={slugToHref(entry.id)}>Docs →</a>
       </nav>
     </header>
     <Sandbox {...workbench} group={group?.label} prev={link(prev)} next={link(next)}>
       {scene ? <SceneRenderer name={workbench.tag ?? workbench.block!} scene={scene} /> : <DefaultScene tag={workbench.tag} block={workbench.block} />}
-      <TunePanel slot="every-component" />
+      <TunePanel slot="appearance" />
     </Sandbox>
   </main>
   {workbench.pageScroll && <div class="sandbox-runway" aria-hidden="true"></div>}
@@ -62,7 +63,7 @@ const name = workbench.tag ? `<${workbench.tag}>` : `.${workbench.block}`;
     grid-template-rows: auto minmax(0, 1fr);
     gap: 1rem;
     height: 100dvh;
-    padding: calc(var(--site-nav-h) + 0.5rem) var(--site-gutter) var(--site-gutter);
+    padding: calc(var(--site-nav-h) + 1rem) var(--site-gutter) var(--site-gutter);
   }
   .sandbox-page__head {
     display: grid;
@@ -75,7 +76,7 @@ const name = workbench.tag ? `<${workbench.tag}>` : `.${workbench.block}`;
     gap: 0.25rem;
   }
   .sandbox-page__title {
-    font-size: calc(clamp(1.3rem, 2vw, 1.9rem) * var(--talos-type-scale));
+    font-size: var(--site-title-compact);
     line-height: 1.1;
     white-space: nowrap;
   }

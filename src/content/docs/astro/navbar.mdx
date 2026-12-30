@@ -7,8 +7,7 @@ description: The marketing navbar from talos-marketing.css, a fixed HUD pill tha
 ## How to use it
 
 `Navbar` renders `<header class="talos-navbar">`: a fixed, auto-width glass pill
-with the brand, a hairline separator and the links. The pill on top of this page
-is this component. It is opt-in marketing chrome: it needs
+with the brand, a hairline separator and the links. It is opt-in marketing chrome: it needs
 `talos-marketing.css`, which `all.css` does not import, because most app and
 docs shells do not want page-level `position: fixed` chrome injected for them.
 Application shells use the [sidebar](/docs/nav/sidebar/) and
@@ -20,7 +19,7 @@ mark; at 640px and below the link strip becomes a **Menu** disclosure that opens
 the links as a card under the pill (Escape closes it and returns focus).
 Without the script the strip scrolls sideways, so every link stays reachable.
 The stage gives the fixed pill a containing block so it renders inside it,
-and holds it expanded; scroll this page to watch the site's own pill compact.
+and holds it expanded.
 The script sets `--menu-open` and `--toc-open`; the panel's Menu open switch
 shows the first without a click (the stage has no contents toggle, which would
 widen the pill past it).

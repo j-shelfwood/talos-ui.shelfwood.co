@@ -68,6 +68,8 @@ const masonry = new ResizeObserver((entries) => {
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
     card.style.gridRowEnd = `span ${Math.ceil((card.offsetHeight + gap) / ROW)}`;
   }
+  // Cards mount as they come near, so a jump to the footer pushes it down again.
+  if (document.activeElement?.closest(".site-footer")) document.activeElement.scrollIntoView({ block: "nearest" });
 });
 
 /** Attributes that point at an element id. */
@@ -223,7 +225,7 @@ export function mountGallery(root: HTMLElement) {
     });
     t.addEventListener("click", () => {
       if (bar.hasAttribute("data-stuck")) {
-        const top = root.querySelector(".gallery__head")!.getBoundingClientRect().bottom;
+        const top = root.querySelector(".page-head")!.getBoundingClientRect().bottom;
         window.scrollBy(0, top - bar.getBoundingClientRect().top);
       }
       view = t.dataset.galleryTab!;

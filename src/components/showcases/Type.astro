@@ -11,7 +11,7 @@ const axes = [
 ] as const;
 ---
 <section id="type" aria-labelledby="type-title">
-  <small class="talos-eyebrow">02 / Typography</small>
+  <span class="talos-eyebrow">02 / Typography</span>
   <h2 id="type-title">Type press</h2>
   <p>Set a word in Oxanium, shape its shadow and print a poster.</p>
   <div class="press">
@@ -119,8 +119,8 @@ const axes = [
   });
 </script>
 <style>
-  small {display:block;text-align:center;font:11px var(--talos-font-mono);letter-spacing:.14em}
-  h2 {text-align:center;margin:1.2rem 0;font-size:clamp(1.45rem,3vw,2.4rem);font-weight:300;letter-spacing:.14em;line-height:1.2}
+  .talos-eyebrow {display:block;text-align:center}
+  h2 {text-align:center;margin:1.2rem 0;}
   p {margin-inline:auto;text-align:center;max-width:50ch;font-size:1rem;line-height:1.6;opacity:.8}
   .press {display:grid;grid-template-columns:minmax(0,1fr) clamp(20rem,31%,27rem);align-items:center;margin-block:2rem;border:1px solid var(--talos-edge-default);background:var(--talos-surface-1)}
   canvas {width:100%;display:block}

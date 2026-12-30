@@ -55,7 +55,7 @@ try {
     await search.fill("tokens");
     await search.press("Enter");
     await check("/docs/tokens/");
-    assert.equal(await page.locator(".docs-title").innerText().then(s => s.toLowerCase()), "tokens");
+    assert.equal(await page.locator(".page-head__title").innerText().then(s => s.toLowerCase()), "tokens");
     await page.locator('.docs-steps [rel="prev"]').click();
     await check("/docs/getting-started/");
     await page.goBack();
@@ -85,6 +85,11 @@ try {
     assert.equal(await page.locator("main header talos-motion-switch").count(), 0);
     await page.close();
   }
+  const reference = await browser.newPage();
+  await reference.goto(base + "/docs/instruments/gauge/");
+  const settings = reference.locator(".sandbox-settings");
+  assert(await settings.locator("td:nth-child(2) code", { hasText: "updated-at" }).count() > 0, "descriptions set code as code");
+  assert(!(await settings.innerText()).includes("`"));
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(start);
   await plain.locator(".docs-nav summary").filter({hasText: "Instruments"}).click();

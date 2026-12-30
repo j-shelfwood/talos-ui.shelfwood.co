@@ -30,6 +30,15 @@ Dockerfile          build (bun) → nginx serve; built by Coolify from repo root
 The site pins `@j_shelfwood/talos-ui` in `package.json`.
 See [README.md](README.md) for Chromium setup and chapter ordering.
 
+## Page structure
+
+`BaseLayout.astro` takes a `shell`: `exhibition` (homepage, showcases, 404),
+`indexed` (docs, components) or `compact` (sandbox). It holds the title sizes
+(`--site-title-*`). The line above a title is `PageEyebrow.astro`; docs and
+components share `PageHead.astro`. Every page but a sandbox ends in
+`SiteFooter.astro`, which carries the theme and motion controls. The panel of
+design settings is called Appearance everywhere.
+
 ## Develop
 
 ```sh
@@ -95,14 +104,14 @@ in gallery cards).
   modifiers (`__item--online`) get a control only where `hints.parts` names
   the element: one per element, written on the first matching descendant (or
   the part's `selector`), its values narrowed by the part's `values`.
-- **Scenarios** are grouped by docs chapter. Each
-  `lib/sandbox/scenarios/<chapter>.ts` exports a default object keyed by
+- **Scenarios** are grouped by the folder of the docs page (`src/content/docs/<folder>/`). Each
+  `lib/sandbox/scenarios/<folder>.ts` exports a default object keyed by
   the exact `workbench` string, checked with `satisfies Record<string, Scenario>`.
-  `lib/sandbox/scenarios.ts` discovers chapters and rejects duplicate keys.
+  `lib/sandbox/scenarios.ts` discovers the files and rejects duplicate keys.
   Unconfigured components render with manifest defaults.
 - **Scenes** share `components/sandbox/SceneRenderer.astro` across the gallery
   and sandbox. Use chart, field or marketing data for standard layouts. For custom markup
-  or events, import a view from `@components/sandbox/scenes/<chapter>/` and
+  or events, import a view from `@components/sandbox/scenes/<folder>/` and
   mark its target with `data-sandbox-target`. Reuse `InstrumentWindow` and
   `InstrumentMetric` for telemetry panels. Shared fixtures live in
   `lib/sandbox/data/`. The Live data control uses `lib/shared/live-driver.ts`.
@@ -127,7 +136,7 @@ Converting one page (`src/content/docs/<group>/<page>.mdx`):
 1. Add `workbench: <tag or block>` to the frontmatter, e.g.
    `workbench: talos-meter` or `workbench: talos-badge`.
    A CSS block that shares its name with an element takes a leading dot
-   (`workbench: .talos-range`) and keeps that dot in the chapter key.
+   (`workbench: .talos-range`) and keeps that dot in the scenario key.
 2. Delete the page's own `<Sandbox>`, `<SettingsTable>`, `<ElementApi>` and any
    attribute table, with their imports: the sandbox route renders the stage,
    and `ComponentReference.astro` puts `## Settings` plus the element API
@@ -137,11 +146,16 @@ Converting one page (`src/content/docs/<group>/<page>.mdx`):
    `## How to use it` (the existing prose and demos). A class reference table
    stays as its own `## Classes` section at the end of the body.
 4. For a custom scene, control order or labels, add an entry in
-   `lib/sandbox/scenarios/<chapter>.ts`.
+   `lib/sandbox/scenarios/<folder>.ts`.
 5. `bun run check`, `bun run build`, then open the sandbox and
    the docs page at 1280 and 430 px.
 
-## Card gallery (`/gallery`)
+## Component overview (`/gallery/`)
+
+The site calls it **Components**; `gallery` is its address and its folder in the
+code. Its categories name the docs chapters too: a component's page belongs in
+the chapter (`src/lib/docs/chapters.ts`) with the name of its category, and the
+build fails when they differ.
 
 The pinned manifests drive `src/lib/gallery/catalog.ts`. Each custom element
 and CSS block family gets a card. `families.ts` groups blocks and `MEMBER_OF`

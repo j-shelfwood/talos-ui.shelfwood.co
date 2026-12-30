@@ -13,7 +13,7 @@
  * (`--scene-room`, read by the scene frames). At phone width the page scrolls
  * and the panel is a sheet behind "Tune" that leaves the stage in view.
  *
- * The panel's "Every component" section is the named slot `every-component`,
+ * The panel's "Appearance" section is the named slot `appearance`,
  * where a page mounts the site tune panel (`tune/TunePanel.astro`). With
  * `live` (default: the live driver knows the element) the stage runs the
  * live-driver feed behind a "Live data" switch. `pages/sandbox/[...slug].astro`
@@ -45,7 +45,7 @@ const more = first.length ? rest : [];
 
 const name = tag ?? `.${block}`;
 const config = JSON.stringify({ tag: tag ?? null, settings: all, live });
-const hasEvery = Astro.slots.has("every-component");
+const hasAppearance = Astro.slots.has("appearance");
 ---
 
 <section class="sandbox" data-sandbox aria-label={`${name} workbench`}>
@@ -95,9 +95,9 @@ const hasEvery = Astro.slots.has("every-component");
         </div>
       </details>
     )}
-    {hasEvery && (
+    {hasAppearance && (
       <div class="sandbox__every" data-sandbox-every>
-        <slot name="every-component" />
+        <slot name="appearance" />
       </div>
     )}
   </aside>
@@ -178,6 +178,9 @@ const hasEvery = Astro.slots.has("every-component");
   }
   .sandbox__pager {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
     gap: 0.5rem;
     margin-left: auto;
   }
@@ -228,18 +231,18 @@ const hasEvery = Astro.slots.has("every-component");
   /* The site tune panel in a narrow column: one-line head, each label above
      its control, button groups in two even columns so no button sits alone
      on a row. */
-  .sandbox__every :global(.tune__head) {
+  .sandbox .sandbox__every :global(.tune__head) {
     white-space: nowrap;
     letter-spacing: var(--talos-tracking-hud-tight);
   }
-  .sandbox__every :global(.tune__row) {
+  .sandbox .sandbox__every :global(.tune__row) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .sandbox__every :global(.tune__row:not(.talos-check-row) > .tune__k),
-  .sandbox__every :global(.tune__row > :nth-child(2):last-child) {
+  .sandbox .sandbox__every :global(.tune__row:not(.talos-check-row) > .tune__k),
+  .sandbox .sandbox__every :global(.tune__row > :nth-child(2):last-child) {
     grid-column: 1 / -1;
   }
-  .sandbox__every :global(.tune__row .talos-button-group) {
+  .sandbox .sandbox__every :global(.tune__row .talos-button-group) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -198,8 +198,8 @@ for (const width of [768, 1280, 1920]) {
     await current.press("Home");
   }
   const title = () => p.evaluate(() => {
-    const t = document.querySelector(".gallery__title")!.getBoundingClientRect();
-    return document.elementFromPoint(t.left + 4, t.top + t.height / 2)?.closest(".gallery__title") != null;
+    const t = document.querySelector(".page-head__title")!.getBoundingClientRect();
+    return document.elementFromPoint(t.left + 4, t.top + t.height / 2)?.closest(".page-head__title") != null;
   });
   assert.ok(await title(), `${width}px: at rest the page title is not covered`);
   await p.evaluate(() => window.scrollTo(0, 1500));
@@ -245,6 +245,16 @@ for (const width of [768, 1280, 1920]) {
   const decimals = new Set(settled.map((s) => s.split(".")[1]?.length ?? 0));
   assert.equal(decimals.size, 1, `spacecraft readouts hold one precision across 5 samples (${settled.join(" ")})`);
   assert.ok(scrambled / polls < 0.25, `spacecraft readouts are mid-scramble ${scrambled} of ${polls} polls`);
+  await p.close();
+}
+
+// --- footer: cards that mount on the way down do not push the focused link away ---
+{
+  const p = await open(1440);
+  await p.locator(".site-footer a").first().focus();
+  await p.waitForTimeout(1500);
+  const box = (await p.locator(".site-footer a").first().boundingBox())!;
+  assert.ok(box.y >= 0 && box.y + box.height <= 901, `the focused footer link stays in view: y=${box.y}`);
   await p.close();
 }
 

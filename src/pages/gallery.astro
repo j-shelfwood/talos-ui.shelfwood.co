@@ -1,6 +1,6 @@
 ---
 /**
- * The card gallery: every custom element and every CSS block family of the
+ * The component overview: every custom element and every CSS block family of the
  * pinned package as a live card, generated from its manifests
  * (`lib/gallery/catalog.ts`). It opens on the hand-ordered Picks
  * (`lib/gallery/picks.ts`); All and each category tab group the cards
@@ -12,11 +12,11 @@ import { getCollection } from "astro:content";
 import Landing from "../layouts/Landing.astro";
 import "@j_shelfwood/talos-ui/talos-motion.css";
 import "@j_shelfwood/talos-ui/talos-prose.css";
+import PageHead from "@components/site/PageHead.astro";
 import TunePanel from "@components/tune/TunePanel.astro";
 import GalleryCard from "@components/gallery/GalleryCard.astro";
 import { buildCatalog } from "@lib/gallery/catalog";
 import { galleryLinks } from "@lib/gallery/links";
-import { talosVersion } from "@lib/talos-version";
 
 const { cards, picks, categories } = buildCatalog();
 const docs = await getCollection("docs");
@@ -26,16 +26,15 @@ const elements = cards.filter((c) => c.kind === "element").length;
 const families = cards.length - elements;
 ---
 
-<Landing title="Gallery" navActive="gallery">
+<Landing title="Components" navActive="gallery" shell="indexed">
   <div class="gallery" data-gallery>
-    <header class="gallery__head">
-      <span class="talos-eyebrow">// Gallery · v{talosVersion}</span>
-      <h1 class="gallery__title">Every component, live</h1>
-      <p class="talos-muted gallery__lead">
-        {elements} elements and {families} CSS families, each running in a small scene of real use. Open a card for its settings, or tune them all at once.
-      </p>
-      <div class="gallery__tune"><TunePanel variant="bar" title="Tune every card" /></div>
-    </header>
+    <PageHead
+      trail={[{ label: "Talos UI", href: "/" }, { label: "Live collection" }]}
+      title="Components"
+      lead={`${elements} elements and ${families} CSS families, each running in a small scene of real use. Open one for its settings, or tune them all at once.`}
+    >
+      <div class="gallery__tune"><TunePanel variant="bar" /></div>
+    </PageHead>
 
     <div class="gallery__bar">
       <div class="talos-tabs gallery__tabs" role="tablist" aria-label="Categories">
@@ -95,20 +94,8 @@ const families = cards.length - elements;
     display: grid;
     gap: 1.5rem;
   }
-  .gallery__head {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .gallery__title {
-    margin: 0;
-    font-size: calc(2rem * var(--talos-type-scale, 1));
-  }
-  .gallery__lead {
-    max-width: 62ch;
-    margin: 0;
-  }
   .gallery__tune {
-    margin-top: 0.75rem;
+    justify-self: stretch;
   }
   .gallery__bar {
     position: sticky;

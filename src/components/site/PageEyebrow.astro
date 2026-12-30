@@ -1,0 +1,21 @@
+---
+/**
+ * The line above a page title: where the page sits, from the site down to its
+ * group. The page's own name is the title, so it is not repeated here.
+ */
+interface Props {
+  trail: { label: string; href?: string }[];
+}
+const { trail } = Astro.props;
+---
+<nav class="talos-eyebrow page-eyebrow" aria-label="Breadcrumb">
+  {trail.map(({ label, href }, i) => (
+    <>{i > 0 && <span aria-hidden="true">/</span>}{href ? <a href={href}>{label}</a> : <span>{label}</span>}</>
+  ))}
+</nav>
+<style>
+  .page-eyebrow {display:flex;flex-wrap:wrap;gap:.25rem .75em}
+  /* The padding makes a line of small text tall enough to tap; the margin keeps its height. */
+  a {color:inherit;text-decoration:none;padding-block:.5rem;margin-block:-.5rem}
+  a:hover {color:var(--talos-foreground);text-decoration:underline;text-underline-offset:.35em}
+</style>
