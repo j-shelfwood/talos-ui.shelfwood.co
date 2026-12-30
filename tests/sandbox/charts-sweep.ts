@@ -1,23 +1,21 @@
 /**
- * Browser sweep of the chart workbench pages: per page, the stage chart and every
- * Variants instance draw SVG shapes, the control panel has controls, the label
- * text control and a slider write their attributes, and no page error fires.
- * Variants instances get their data through `props` (Variants.astro `data-props`).
- * SHOTS=dir writes 1280 and 430 px screenshots of the pages named in SHOT_PAGES.
+ * Browser sweep of the chart sandboxes: per page, the stage chart and every
+ * Variants instance on its docs page draw SVG shapes, the chart stays inside
+ * its window, and the label text control and the first slider write their
+ * attributes. Variants instances get their data through `props`
+ * (Variants.astro `data-props`).
  *
  * Run: bun run build && bun run test:charts
+ * (ONLY, SHOTS and SHOT_PAGES: see tests/support/sandbox-probe.ts)
  */
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
-import { base, launchBrowser, trackErrors } from "../support/browser";
-import { type Page } from "playwright-core";
+import type { Page } from "playwright-core";
+import { assertRendered, changeSetting, openPage, openStage, sweep } from "../support/sandbox-probe";
 
-const SHOTS = process.env.SHOTS;
-const SHOT_PAGES = (process.env.SHOT_PAGES ?? "").split(",").filter(Boolean);
-const PAGES = (process.env.PAGES ??
-  "chart,stat-chart,multiples,horizon,bars,waterfall,share,treemap,sunburst,rings,ribbon,slope,scatter,swarm,ridge").split(",");
-
-const browser = await launchBrowser();
+const CHARTS = [
+  "chart", "stat-chart", "multiples", "horizon", "bars", "waterfall", "share", "treemap",
+  "sunburst", "rings", "ribbon", "slope", "scatter", "swarm", "ridge",
+];
 
 /**
  * Painted marks under each matching element, through nested shadow roots: SVG
@@ -51,86 +49,46 @@ const shapes = (page: Page, selector: string) =>
     return out;
   }, selector);
 
-const failures: string[] = [];
-const rows: string[] = [];
-for (const name of PAGES) {
-  const path = `/sandbox/charts/${name}/`;
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const errors = trackErrors(page);
-  try {
-    const res = await page.goto(base + path);
-    assert.equal(res?.status(), 200, `${path} status`);
-    await page.waitForFunction(() => !!document.querySelector("[data-sandbox-code]")?.textContent);
-    await page.waitForTimeout(400);
-    const tag = await page.locator("[data-sandbox-target]").evaluate((e) => e.localName);
-    if (tag === "talos-stat-chart") {
-      await page.locator("[data-sandbox-target]").evaluate((e: any) => (e.open = true));
-      await page.waitForTimeout(600);
-    }
-    const [stage] = await shapes(page, "[data-sandbox-target]");
-    assert.ok(stage > 0, `${path} stage chart draws no marks`);
-    const spill = await page.locator("[data-sandbox-target]").evaluate((e) => {
-      const box = e.closest("section")!.getBoundingClientRect();
-      const r = e.getBoundingClientRect();
-      const inner = e.shadowRoot ? Math.max(...[...e.shadowRoot.querySelectorAll("*")].map((c) => c.getBoundingClientRect().right)) : r.right;
-      return Math.round(Math.max(r.right, inner) - box.right);
-    });
-    assert.ok(spill <= 1, `${path} stage chart spills ${spill}px past its window`);
-    const docs = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    docs.on("pageerror", (e) => errors.push(e.message));
-    await docs.goto(`${base}/docs/charts/${name}/`);
-    await docs.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector(`.variants ${t}`), tag);
-    await docs.waitForTimeout(800);
-    const variants = await shapes(docs, `.variants ${tag}`);
-    await docs.close();
-    assert.ok(variants.length > 0, `${path} has no Variants instances`);
-    assert.ok(variants.every((n) => n > 0), `${path} a Variants instance draws nothing: ${variants.join(",")}`);
-    const controls = await page.locator(".sandbox__panel [data-setting]").count();
-    assert.ok(controls > 0, `${path} empty control panel`);
+/** How far the chart, its shadow content included, reaches past the right edge of its window. */
+const spill = (page: Page) =>
+  page.locator("[data-sandbox-target]").evaluate((e) => {
+    const box = e.closest("section")!.getBoundingClientRect();
+    const parts = [e, ...(e.shadowRoot?.querySelectorAll("*") ?? [])];
+    return Math.round(Math.max(...parts.map((p) => p.getBoundingClientRect().right)) - box.right);
+  });
 
-    await page.locator('.sandbox__panel input[type="text"][data-setting="label"]').fill("probe caption");
-    assert.equal(await page.locator("[data-sandbox-target]").getAttribute("label"), "probe caption", `${path} label control`);
-    assert.match((await page.locator("[data-sandbox-code]").textContent()) ?? "", /label="probe caption"/, `${path} code pane`);
+/** A value at 60% of the first slider's range, on its step. */
+const sliderTarget = (page: Page) =>
+  page.locator('.sandbox__controls input[type="range"][data-setting]').first().evaluate((i: HTMLInputElement) => {
+    const [min, max, step] = [i.min, i.max, i.step].map(Number);
+    return { name: i.dataset.setting!, value: String(Math.round((min + (max - min) * 0.6) / step) * step) };
+  });
 
-    const slider = page.locator('.sandbox__controls input[type="range"][data-setting]').first();
-    let sliderNote = "no slider";
-    if (await slider.count()) {
-      const [attr, min, max, step] = await slider.evaluate((i: HTMLInputElement) => [i.dataset.setting!, i.min, i.max, i.step]);
-      const v = String(Math.round((Number(min) + (Number(max) - Number(min)) * 0.6) / Number(step)) * Number(step));
-      const visible = await slider.isVisible();
-      if (!visible) await page.locator(".sandbox__more > summary").click();
-      await slider.fill(v);
-      const got = await page.locator("[data-sandbox-target]").getAttribute(attr);
-      assert.equal(Number(got), Number(v), `${path} slider ${attr}`);
-      sliderNote = `${attr}=${got}`;
-      const [after] = await shapes(page, "[data-sandbox-target]");
-      assert.ok(after > 0, `${path} stage draws nothing after ${attr}=${got}`);
-    }
-    assert.deepEqual(errors, [], `${path} page errors`);
-    rows.push(`${name.padEnd(11)} stage=${stage} variants=[${variants.join(",")}] controls=${controls} label✓ ${sliderNote}`);
-  } catch (e) {
-    failures.push((e as Error).message);
-    rows.push(`${name.padEnd(11)} FAIL ${(e as Error).message.split("\n")[0]}`);
+await sweep(CHARTS.map((name) => `/sandbox/charts/${name}/`), async (page, path) => {
+  const stage = await openStage(page, path);
+  await assertRendered(stage.target);
+  await page.waitForTimeout(400);
+  const tag = await stage.target.evaluate((e) => e.localName);
+  if (tag === "talos-stat-chart") {
+    await stage.target.evaluate((e: any) => (e.open = true));
+    await page.waitForTimeout(600);
   }
-  await page.close();
-}
+  const [marks] = await shapes(page, "[data-sandbox-target]");
+  assert.ok(marks > 0, "the stage chart draws marks");
+  const past = await spill(page);
+  assert.ok(past <= 1, `the stage chart spills ${past}px past its window`);
 
-if (SHOTS) {
-  mkdirSync(SHOTS, { recursive: true });
-  for (const name of SHOT_PAGES) {
-    for (const width of [1280, 430]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.goto(`${base}/docs/charts/${name}/`);
-      await page.waitForTimeout(900);
-      await page.screenshot({ path: `${SHOTS}/${name}-${width}.png` });
-      await page.locator(".variants").first().scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: `${SHOTS}/${name}-${width}-variants.png` });
-      await page.close();
-    }
-  }
-}
-await browser.close();
-console.log(rows.join("\n"));
-console.log(failures.length ? `${failures.length} failing` : `all ${PAGES.length} pages pass`);
-process.exit(failures.length ? 1 : 0);
+  const docs = await openPage(page.context(), path.replace("/sandbox/", "/docs/"));
+  await docs.waitForTimeout(800);
+  const variants = await shapes(docs, `.variants ${tag}`);
+  await docs.close();
+  assert.ok(variants.length > 0, "the docs page has Variants instances");
+  assert.ok(variants.every((n) => n > 0), `every Variants instance draws: ${variants.join(",")}`);
+
+  const label = await changeSetting(stage, "label", "probe caption");
+  const slider = await sliderTarget(page);
+  const slid = await changeSetting(stage, slider.name, slider.value);
+  const [after] = await shapes(page, "[data-sandbox-target]");
+  assert.ok(after > 0, `the stage chart still draws after ${slid}`);
+  return `stage=${marks} variants=[${variants.join(",")}] ${label} ${slid}`;
+});
