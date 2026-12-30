@@ -1,26 +1,18 @@
 /**
- * Browser sweep of the form element workbench pages against a served build.
- *
- * Per page: the target element is defined and rendered, the control panel has
- * controls, one control writes its attribute on the live element, a value
- * typed or clicked on the stage appears in the "Form value" readout (what
- * `new FormData(form)` submits), and the page logs no error. Screenshots at
- * 1280 and 430 px go to SHOTS for the pages named in SHOT_PAGES.
+ * Browser sweep of the form element sandboxes: per page the element renders, a
+ * value typed or clicked on the stage appears in the "Form value" readout (what
+ * `new FormData(form)` submits), one switch writes its attribute, and a
+ * disabled element submits nothing.
  *
  * Run: bun run build && bun run test:forms
- * (ONLY=number-field,rating to run some pages; PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium)
+ * (ONLY, SHOTS and SHOT_PAGES: see tests/support/sandbox-probe.ts)
  */
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
-import { base, launchBrowser, trackErrors } from "../support/browser";
-import { type Locator, type Page } from "playwright-core";
-
-const SHOTS = process.env.SHOTS;
-const SHOT_PAGES = (process.env.SHOT_PAGES ?? "").split(",").filter(Boolean);
-const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
+import type { Locator, Page } from "playwright-core";
+import { assertRendered, changeSetting, openStage, sweep, waitForText } from "../support/sandbox-probe";
 
 interface Case {
-  /** The `switch` control the sweep turns on, and the attribute it must write. */
+  /** The switch the sweep flips. */
   toggle: string;
   /** Interact with the live element on the stage. */
   act: (target: Locator, page: Page) => Promise<void>;
@@ -29,7 +21,7 @@ interface Case {
 }
 
 const CASES: Record<string, Case> = {
-  "number-field": {
+  "/sandbox/forms/number-field/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator("input").focus();
@@ -37,7 +29,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^replicas=4$/m,
   },
-  "money-input": {
+  "/sandbox/forms/money-input/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator("input").focus();
@@ -45,7 +37,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^monthly_cap=1251$/m,
   },
-  "phone-number": {
+  "/sandbox/forms/phone-number/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator("input").fill("020 794 6000");
@@ -53,14 +45,14 @@ const CASES: Record<string, Case> = {
     },
     expect: /^oncall_phone=\+31207946000$/m,
   },
-  "password-field": {
+  "/sandbox/forms/password-field/": {
     toggle: "strength",
     act: async (t) => {
       await t.locator("input").fill("Correct-Horse-9");
     },
     expect: /^password=Correct-Horse-9$/m,
   },
-  "one-time-code": {
+  "/sandbox/forms/one-time-code/": {
     toggle: "disabled",
     act: async (t, page) => {
       await t.locator("input").first().click();
@@ -68,7 +60,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^code=482913$/m,
   },
-  "tag-input": {
+  "/sandbox/forms/tag-input/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part="input"]').fill("sev1");
@@ -76,7 +68,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^labels=database\nlabels=eu-west\nlabels=sev1$/m,
   },
-  "edit-in-place": {
+  "/sandbox/forms/edit-in-place/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part="display"]').click();
@@ -85,14 +77,14 @@ const CASES: Record<string, Case> = {
     },
     expect: /^title=Patch Tuesday$/m,
   },
-  "number-pad": {
+  "/sandbox/forms/number-pad/": {
     toggle: "disabled",
     act: async (t) => {
       await t.getByRole("button", { name: "7", exact: true }).click();
     },
     expect: /^affected_hosts=127$/m,
   },
-  "range-slider": {
+  "/sandbox/forms/range-slider/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part~="low"]').focus();
@@ -100,7 +92,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^replicas=3\nreplicas=8$/m,
   },
-  rating: {
+  "/sandbox/forms/rating/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part="marks"]').focus();
@@ -108,7 +100,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^runbook_score=4$/m,
   },
-  "color-picker": {
+  "/sandbox/forms/color-picker/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part="hex"]').fill("#E4572E");
@@ -116,14 +108,14 @@ const CASES: Record<string, Case> = {
     },
     expect: /^accent=#e4572e$/m,
   },
-  "file-upload": {
+  "/sandbox/forms/file-upload/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('input[type="file"]').setInputFiles({ name: "replica-lag.log", mimeType: "text/plain", buffer: Buffer.from("lag 9s\n") });
     },
     expect: /^attachments=File\(replica-lag\.log, 7 bytes\)$/m,
   },
-  "signature-pad": {
+  "/sandbox/forms/signature-pad/": {
     toggle: "disabled",
     act: async (t, page) => {
       const box = (await t.locator('[part="canvas"]').boundingBox())!;
@@ -135,7 +127,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^signature=data:image\/png;base64,/m,
   },
-  "time-picker": {
+  "/sandbox/forms/time-picker/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part~="hour"]').focus();
@@ -143,7 +135,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^start=03:00$/m,
   },
-  "wheel-picker": {
+  "/sandbox/forms/wheel-picker/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part="wheel"]').focus();
@@ -151,7 +143,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^duration=75$/m,
   },
-  "arc-picker": {
+  "/sandbox/forms/arc-picker/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part="dial"]').focus();
@@ -159,7 +151,7 @@ const CASES: Record<string, Case> = {
     },
     expect: /^cpu_limit=70$/m,
   },
-  "expanding-picker": {
+  "/sandbox/forms/expanding-picker/": {
     toggle: "disabled",
     act: async (t) => {
       await t.locator('[part~="header"]').nth(2).click();
@@ -169,66 +161,22 @@ const CASES: Record<string, Case> = {
   },
 };
 
-const browser = await launchBrowser();
-const results: string[] = [];
-let failed = 0;
+await sweep(Object.keys(CASES), async (page, path) => {
+  const c = CASES[path];
+  const stage = await openStage(page, path);
+  const tag = path.replace("/sandbox/forms/", "talos-").slice(0, -1);
+  assert.equal(await stage.target.evaluate((el) => el.localName), tag, "the stage target is the element");
+  await assertRendered(stage.target);
+  const readout = page.locator("[data-form-value]");
+  await waitForText(readout, /\S/);
 
-for (const [slug, c] of Object.entries(CASES)) {
-  if (ONLY.length && !ONLY.includes(slug)) continue;
-  const tag = `talos-${slug}`;
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const errors = trackErrors(page);
-  try {
-    await page.goto(`${base}/sandbox/forms/${slug}/`);
-    await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag, { timeout: 10000 });
-    const target = page.locator(`[data-sandbox] [data-sandbox-target]`);
-    const readout = page.locator("[data-form-value]");
+  await c.act(stage.target, page);
+  const submitted = await waitForText(readout, c.expect);
 
-    assert.equal(await target.evaluate((el) => el.localName), tag, "the stage target is the element");
-    const box = await target.boundingBox();
-    assert.ok(box && box.width > 0 && box.height > 0, `the element renders a box: ${JSON.stringify(box)}`);
-    const controls = await page.locator("[data-sandbox-panel] [data-setting]").count();
-    assert.ok(controls > 0, "the control panel has controls");
-    assert.notEqual((await readout.textContent())?.trim(), "", "the readout is filled on load");
-
-    await c.act(target, page);
-    await page.waitForFunction(
-      ([re, flags]) => new RegExp(re, flags).test(document.querySelector("[data-form-value]")?.textContent ?? ""),
-      [c.expect.source, c.expect.flags] as const,
-      { timeout: 3000 },
-    ).catch(() => {});
-    const after = (await readout.textContent()) ?? "";
-    assert.match(after, c.expect, `the readout shows the stage value: ${after}`);
-
-    const toggle = page.locator(`[data-sandbox-panel] [data-setting="${c.toggle}"]`);
-    if (!(await toggle.isVisible())) await page.locator(".sandbox__more > summary").click();
-    const was = await target.evaluate((el, a) => el.hasAttribute(a), c.toggle);
-    await toggle.setChecked(!was);
-    assert.equal(await target.evaluate((el, a) => el.hasAttribute(a), c.toggle), !was, `the ${c.toggle} switch writes its attribute`);
-    assert.equal((await page.locator("[data-sandbox-code]").textContent())!.includes(` ${c.toggle}`), !was, "the code pane follows it");
-    if (c.toggle === "disabled") {
-      await page.waitForTimeout(100);
-      assert.doesNotMatch((await readout.textContent()) ?? "", c.expect, "a disabled control submits nothing");
-    }
-
-    if (SHOTS && SHOT_PAGES.includes(slug)) {
-      mkdirSync(SHOTS, { recursive: true });
-      await toggle.setChecked(was);
-      await page.locator("[data-sandbox]").screenshot({ path: `${SHOTS}/${slug}-1280.png` });
-      await page.setViewportSize({ width: 430, height: 932 });
-      await page.waitForTimeout(150);
-      await page.locator(".sandbox__stage").screenshot({ path: `${SHOTS}/${slug}-430.png` });
-    }
-    assert.deepEqual(errors, [], "no page errors");
-    results.push(`ok   ${slug}  ${after.split("\n").join(" | ")}`);
-  } catch (e) {
-    failed++;
-    results.push(`FAIL ${slug}  ${(e as Error).message.split("\n")[0]}${errors.length ? `  errors: ${errors.join("; ")}` : ""}`);
+  const changed = await changeSetting(stage, c.toggle);
+  if (c.toggle === "disabled") {
+    await page.waitForTimeout(100);
+    assert.doesNotMatch((await readout.textContent()) ?? "", c.expect, "a disabled control submits nothing");
   }
-  await page.close();
-}
-
-await browser.close();
-console.log(results.join("\n"));
-console.log(`${results.length - failed}/${results.length} pages pass`);
-process.exit(failed ? 1 : 0);
+  return `${changed}  ${submitted.split("\n").join(" | ")}`;
+});
