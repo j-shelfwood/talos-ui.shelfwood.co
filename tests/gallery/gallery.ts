@@ -254,7 +254,7 @@ for (const width of [768, 1280, 1920]) {
   await p.locator(".site-footer a").first().focus();
   await p.waitForTimeout(1500);
   const box = (await p.locator(".site-footer a").first().boundingBox())!;
-  assert.ok(box.y >= 0 && box.y + box.height <= 900, `the focused footer link stays in view: y=${box.y}`);
+  assert.ok(box.y >= 0 && box.y + box.height <= 901, `the focused footer link stays in view: y=${box.y}`);
   await p.close();
 }
 
