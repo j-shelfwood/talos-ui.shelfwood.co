@@ -28,6 +28,7 @@ import Variants from "@components/docs/Variants.astro";
   rows={[
     { label: "grid", attrs: { class: "talos-dl" }, html: "<dt>cpu</dt><dd>42%</dd><dt>mem</dt><dd>6.1 / 16 GB</dd><dt>net</dt><dd>118 Mb/s</dd>" },
     { label: "inline", attrs: { class: "talos-dl talos-dl--inline" }, html: "<div><dt>cpu</dt><dd>42%</dd></div><div><dt>mem</dt><dd>6.1 / 16 GB</dd></div><div><dt>net</dt><dd>118 Mb/s</dd></div>" },
+    { label: "text", attrs: { class: "talos-dl talos-dl--text" }, html: "<dt>cause</dt><dd>Disk filled by an unrotated log</dd><dt>next</dt><dd>Rotate daily, alert at 80%</dd>" },
   ]}
   cols={[{ label: "", attrs: {} }]}
 />
@@ -47,6 +48,9 @@ an invoice) where a table would have a single row.
 </dl>
 ```
 
+Add `--text` where the values are sentences: they read from the start and wrap
+anywhere, since right-aligned prose reads badly.
+
 The grid is `max-content 1fr`: terms size to the longest, values take the
 rest. `--inline` needs each pair in its own `<div>` (HTML allows it) and lays
 every pair out as a flex row, term left, value pushed right, with the rule per
@@ -60,5 +64,6 @@ panel because it needs that different markup; the Variants row shows it.
 | --- | --- |
 | `.talos-dl` | two-column `max-content 1fr` grid; hairline rule per row |
 | `.talos-dl--inline` | flat key/value rows — each pair wrapped in a `<div>`, value pushed right |
+| `.talos-dl--text` | values start-aligned and wrapping anywhere, for sentence-length values |
 | `dt` | uppercase HUD term, tracked, secondary colour |
 | `dd` | right-aligned value, tabular figures, primary colour |

@@ -5,7 +5,7 @@
       "name": "talos-ui-site",
       "dependencies": {
         "@astrojs/mdx": "4.3.3",
-        "@j_shelfwood/talos-ui": "0.19.2",
+        "@j_shelfwood/talos-ui": "0.20.0",
         "@xyflow/system": "^1",
         "astro": "^5.3.0",
         "sharp": "^0.33.5",
@@ -170,7 +170,7 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.33.5", "", { "os": "win32", "cpu": "x64" }, "sha512-MpY/o8/8kj+EcnxwvrP4aTJSWw/aZ7JIGR4aBeZkZw5B7/Jn+tY9/VNwtcoGmdT7GfggGIU4kygOMSbYnOrAbg=="],
 
-    "@j_shelfwood/talos-ui": ["@j_shelfwood/talos-ui@0.19.2", "", { "peerDependencies": { "@xyflow/system": "^1.0.1", "astro": ">=5" }, "optionalPeers": ["@xyflow/system", "astro"] }, "sha512-riCQeaybaORpFPonj5c7vdFKpx1m/PUAxwba6XIKz/NR4Z7EKJQnJki60CN5xNGmjA49ntcE6lNkkJSCGJnZOw=="],
+    "@j_shelfwood/talos-ui": ["@j_shelfwood/talos-ui@0.20.0", "", { "peerDependencies": { "@xyflow/system": "^1.0.1", "astro": ">=5" }, "optionalPeers": ["@xyflow/system", "astro"] }, "sha512-ByrGMGNGV9eiXrg7ZcKyki9+suw1gZQI5vRqr78vDKmK24g9101Bq6PGifAES+UmBLtpoDm7uM8FRcboS7Tcxw=="],
 
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.5.5", "", {}, "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og=="],
 
