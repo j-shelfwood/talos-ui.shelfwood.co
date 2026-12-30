@@ -108,8 +108,8 @@ Without a bundler, two prebuilt files carry the whole package:
 `dist/talos-ui.js` (every web component in one self-registering module):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.20/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.20/dist/talos-ui.js"></script>
 ```
 
 unpkg serves the same paths. From npm the two files are also exported as
@@ -138,7 +138,7 @@ Import the whole surface with `all.css`, or pull only the modules you use:
 | --- | --- |
 | `@j_shelfwood/talos-ui/all.css` | everything below, in dependency order |
 | `@j_shelfwood/talos-ui/talos.css` | tokens + core: panels, button, chamfer, ambient |
-| `@j_shelfwood/talos-ui/talos-layout.css` | grid + spans, padding, flex, eyebrow, dot |
+| `@j_shelfwood/talos-ui/talos-layout.css` | grid + spans, padding, flex, eyebrow (`talos-eyebrow--tight` in dense rows), dot |
 | `@j_shelfwood/talos-ui/talos-forms.css` | inputs, select, checkbox/radio/switch, range |
 | `@j_shelfwood/talos-ui/talos-feedback.css` | badges, alerts, toasts, progress, spinner |
 | `@j_shelfwood/talos-ui/talos-data.css` | tables, stats, code, log, avatar, meter |
