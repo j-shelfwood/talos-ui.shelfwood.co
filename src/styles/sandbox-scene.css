@@ -51,21 +51,6 @@
   font-size: var(--talos-text-xs);
   color: var(--talos-muted-foreground);
 }
-.hud-scene__list {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hud-scene__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  font-family: var(--talos-font-mono);
-  font-size: var(--talos-text-xs);
-}
 .hud-scene__foot {
   display: flex;
   flex-wrap: wrap;

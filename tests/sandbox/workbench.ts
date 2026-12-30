@@ -10,12 +10,12 @@
  * `new FormData(form)` submits) shows it. Screenshots at 1280 and 430 px go to
  * SHOTS for the pages named in SHOT_PAGES.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun tests/sandbox/workbench.ts
+ * Run: bun run build && bun run test:workbench
  * (ONLY=forms/input,components/chip to run some pages; PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium)
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { base, launchBrowser } from "../support/browser";
+import { base, launchBrowser, trackErrors } from "../support/browser";
 import { type Locator, type Page } from "playwright-core";
 import type { Setting } from "@lib/sandbox/types";
 
@@ -158,10 +158,8 @@ let failed = 0;
 
 for (const [slug, c] of Object.entries(CASES)) {
   if (ONLY.length && !ONLY.includes(slug)) continue;
-  const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const errors = trackErrors(page);
   try {
     await page.goto(`${base}/sandbox/${slug}/`);
     await page.waitForFunction(() => !!customElements.get("talos-toggle") && !!document.querySelector("[data-sandbox-code]")?.textContent, null, {

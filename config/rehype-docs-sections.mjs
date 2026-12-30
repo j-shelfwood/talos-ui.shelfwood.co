@@ -1,5 +1,5 @@
 /**
- * Regroups a docs body so DocsShell can lay it across the whole viewport
+ * Regroups a docs body so docs-sections.css can lay it across the whole viewport
  * instead of one centred text column.
  *
  * Every `h2` opens a `section.docs-section`; content before the first `h2` is
@@ -14,7 +14,7 @@
  * artifact is marked `docs-section--wide` (it spans the row; its pairs sit
  * side by side when there is room), and its consecutive text-only pairs are
  * wrapped in one `div.docs-flow`. Consecutive text-only sections are wrapped
- * in a `div.docs-flow` too: DocsShell flows each into reading-width columns
+ * in a `div.docs-flow` too: docs-sections.css flows each into reading-width columns
  * across the row, at most as many as its text fills (`--flow-cols`).
  * Two or more consecutive short sections whose only artifacts are tables (and
  * code) share a `div.docs-tiles` grid, unless one is much taller than the
@@ -82,7 +82,7 @@ const holdsArtifact = (n) =>
  * Puts each short flow (one or two columns of text) beside the artifact
  * block after it, or, with none after it, the one before it, in a
  * `div.docs-beside`. Alone it would fill a third of a wide row; beside an
- * artifact the row is full. DocsShell sets them side by side only where the
+ * artifact the row is full. docs-sections.css sets them side by side only where the
  * artifact keeps room (`docs-beside--<cols>`), and stacks them otherwise.
  */
 function besides(list) {
@@ -196,7 +196,7 @@ const TILE_RATIO = 1.5;
 /**
  * Splits a run of table sections where one is much taller than the others:
  * beside it the shorter tiles would leave half the row empty. That section
- * spans the row, and is no table tile any more (DocsShell would set it in
+ * spans the row, and is not a table tile (docs-sections.css would set it in
  * half a row beside a short Settings table); the runs before and after it
  * tile on their own.
  */

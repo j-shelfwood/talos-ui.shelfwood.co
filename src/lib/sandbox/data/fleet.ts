@@ -26,9 +26,6 @@ export const throughput = [
   { id: "ap", label: "ap-south", values: HOURS.map((_, h) => round(1500 * diurnal(h + 7) + noise(h + 80) * 160, 10)) },
 ];
 
-/** The same regions yesterday, as a ghost of the first series. */
-export const throughputYesterday = { id: "eu-prev", label: "eu-west yesterday", ghost: true, values: HOURS.map((_, h) => round(3900 * diurnal(h) + noise(h + 120) * 340, 10)) };
-
 /** API p95 latency in ms, one reading per hour; the last hours climb into the warning band. */
 export const p95 = HOURS.map((_, h) => round(150 + noise(h + 7) * 50 + (h > 18 ? (h - 18) * 22 : 0)));
 
@@ -71,15 +68,6 @@ export const costByService = [
   { label: "observability", value: 640 },
   { label: "cdn", value: 410 },
   { label: "queues", value: 230 },
-];
-
-/** The same costs per service as a share of budget used, %. */
-export const budgetUsed = [
-  { label: "compute", value: 71 },
-  { label: "database", value: 88 },
-  { label: "storage", value: 54 },
-  { label: "egress", value: 93 },
-  { label: "observability", value: 40 },
 ];
 
 /** Where this month's error budget went, minutes of downtime by cause. */

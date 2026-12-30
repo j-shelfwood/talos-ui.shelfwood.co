@@ -7,7 +7,7 @@
  * list with no sideways scroll, every state inside the box. The size x state
  * matrix still overflows at 430 px and shows its cue on the side that scrolls.
  *
- * Run: SANDBOX_BASE=http://127.0.0.1:4881 bun tests/docs/docs-variants.ts
+ * Run: bun run build && bun run test:docs-variants
  */
 import assert from "node:assert/strict";
 import { base, launchBrowser } from "../support/browser";

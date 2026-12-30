@@ -22,8 +22,8 @@ public/vendor/talos-ui/
 ```
 
 Copy `dist/` as a directory, not `dist/wc/index.js` on its own: `index.js`
-imports its components from `../chunk-*.js` (46 shared chunks in 0.17.3), so
-a lone copy fails in the browser with 404s on every chunk.
+imports its components from `../chunk-*.js`, so a lone copy fails in the browser with 404s on every
+chunk.
 
 A Bun/npm postinstall keeps the copy in sync:
 
@@ -70,8 +70,8 @@ installs the [dialog opener](/docs/components/dialog/). Pin the minor version:
 pre-1.0, a minor may break.
 
 ```blade
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.17/dist/talos-ui.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.17/dist/talos-ui.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.js"></script>
 ```
 
 With Vite (`laravel-vite-plugin`), import the package instead and let Vite

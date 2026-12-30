@@ -17,7 +17,7 @@
  * Screenshots of both pages at desktop
  * and phone width go to SHOTS when set.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun tests/sandbox/sandbox.ts
+ * Run: bun run build && bun run test:sandbox-page
  * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; SHOTS=/tmp/dir for screenshots)
  */
 import assert from "node:assert/strict";

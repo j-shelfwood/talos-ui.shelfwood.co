@@ -7,12 +7,12 @@
  * interaction on the stage puts the expected event in the page's event log.
  * Screenshots of the SHOT pages at desktop and phone width go to SHOTS when set.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:4887 bun tests/sandbox/workbench-pages.ts
+ * Run: bun run build && bun run test:pages
  * (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium; ONLY=<path part> to run one page)
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { base, launchBrowser } from "../support/browser";
+import { base, launchBrowser, trackErrors } from "../support/browser";
 import { type Page } from "playwright-core";
 
 const SHOTS = process.env.SHOTS;
@@ -303,10 +303,8 @@ const browser = await launchBrowser();
 const failures: string[] = [];
 
 async function open(path: string, width = 1280): Promise<{ page: Page; errors: string[] }> {
-  const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const errors = trackErrors(page);
   const res = await page.goto(base + path);
   assert.equal(res?.status(), 200, `${path} answers 200`);
   await page.waitForFunction(() => !!customElements.get("talos-copy"));

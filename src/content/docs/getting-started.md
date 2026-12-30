@@ -108,8 +108,8 @@ Without a bundler, two prebuilt files carry the whole package:
 `dist/talos-ui.js` (every web component in one self-registering module):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.17/dist/talos-ui.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.17/dist/talos-ui.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.js"></script>
 ```
 
 unpkg serves the same paths. From npm the two files are also exported as

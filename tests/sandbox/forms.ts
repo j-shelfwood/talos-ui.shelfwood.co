@@ -7,12 +7,12 @@
  * `new FormData(form)` submits), and the page logs no error. Screenshots at
  * 1280 and 430 px go to SHOTS for the pages named in SHOT_PAGES.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:4881 bun tests/sandbox/forms.ts
+ * Run: bun run build && bun run test:forms
  * (ONLY=number-field,rating to run some pages; PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium)
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { base, launchBrowser } from "../support/browser";
+import { base, launchBrowser, trackErrors } from "../support/browser";
 import { type Locator, type Page } from "playwright-core";
 
 const SHOTS = process.env.SHOTS;
@@ -176,10 +176,8 @@ let failed = 0;
 for (const [slug, c] of Object.entries(CASES)) {
   if (ONLY.length && !ONLY.includes(slug)) continue;
   const tag = `talos-${slug}`;
-  const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const errors = trackErrors(page);
   try {
     await page.goto(`${base}/sandbox/forms/${slug}/`);
     await page.waitForFunction((t) => !!customElements.get(t) && !!document.querySelector("[data-sandbox-code]")?.textContent, tag, { timeout: 10000 });

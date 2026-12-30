@@ -1,5 +1,5 @@
 /**
- * Lane check for the feedback, data and nav workbench pages: per page the
+ * Browser sweep of the feedback, data and nav workbench pages: per page the
  * stage target renders with a size, the control panel has controls, one
  * control (the page's first switch, else its first text field) writes its
  * attribute or modifier class on the live element and the code pane follows,
@@ -7,11 +7,11 @@
  * palette, tabs, toast) one interaction on the stage lands in the event log.
  * SHOTS=dir writes 1280 and 430 px screenshots of the pages in SHOT_PAGES.
  *
- * Run: bun run build && (serve dist) && SANDBOX_BASE=http://127.0.0.1:<port> bun tests/sandbox/feedback-data-nav.ts
+ * Run: bun run build && bun run test:feedback-data-nav
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { base, launchBrowser } from "../support/browser";
+import { base, launchBrowser, trackErrors } from "../support/browser";
 import { type Page } from "playwright-core";
 import type { Setting } from "@lib/sandbox/types";
 
@@ -117,10 +117,8 @@ const failures: string[] = [];
 const rows: string[] = [];
 for (const name of PAGES) {
   const path = `/sandbox/${name}/`;
-  const errors: string[] = [];
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const errors = trackErrors(page);
   try {
     const res = await page.goto(base + path);
     assert.equal(res?.status(), 200, `${path} status`);
